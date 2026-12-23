@@ -49,6 +49,14 @@ internal sealed class DungeonCanvas : FrameworkElement
     internal int ProjectPreview=-1;
     internal DungeonDefinition? Dungeon { get; set; }
     internal double TileSize => size;
+    internal MapPosition Position=>new(size,(ActualWidth/2-origin.X)/size,(ActualHeight/2-origin.Y)/size);
+    internal void RestorePosition(MapPosition state){
+        if(state.Size is <MinTileSize or >MaxTileSize || Dungeon==null || state.X<0 || state.Y<0 ||
+            state.X>Dungeon.Width || state.Y>Dungeon.Height){Fit();return;}
+        size=state.Size;
+        origin=new(ActualWidth/2-state.X*size,ActualHeight/2-state.Y*size);
+        RefreshZoom();
+    }
     internal bool CanZoomIn => Dungeon is not null && size < MaxTileSize;
     internal bool CanZoomOut => Dungeon is not null && size > MinTileSize;
     internal event Action? ZoomChanged;
@@ -193,6 +201,13 @@ internal sealed class DungeonCanvas : FrameworkElement
         }
 
         Playtest?.Fog.Draw(drawing, origin, size, ActualWidth, ActualHeight);
+        if(Playtest==null)foreach(var poi in map.WorldEvents??[]){
+            var first=Bounds(new(poi.X,poi.Y));
+            var frame=new Rect(first.X,first.Y,size*poi.Width,size*poi.Height);
+            var color=poi.Enabled?Colors.DarkTurquoise:Colors.Gray;
+            drawing.DrawRectangle(new SolidColorBrush(Color.FromArgb(52,color.R,color.G,color.B)),new Pen(new SolidColorBrush(color),2),frame);
+            Mark(drawing,new(poi.X+poi.Width/2,poi.Y+poi.Height/2),poi.Name,Brushes.DarkCyan);
+        }
         if(map.ProjectSite is {} site)ProjectDesigner.Draw(drawing,Bounds(new(site.X,site.Y)),site,ProjectPreview);
         if (map.Entrance is { } entrance && Playtest?.Visible(entrance)!=false)
             {
@@ -293,11 +308,11 @@ internal sealed class DungeonCanvas : FrameworkElement
                     if (ReferenceEquals(obj, SelectedObject) && Playtest is null)
                         drawing.DrawRectangle(null, Selected, occupied);
                 }
-                if(obj.ArenaRole is "blue" or "red" or "clock"){
+                if(obj.ArenaRole is "blue" or "red" or "clock" or "blueName" or "redName" or "blueScore" or "redScore"){
                     int seconds=map.Arena?.Seconds??0;
                     var (label,value,color)=obj.ArenaRole switch {
-                        "blue"=>("Frostfangs","0",Brushes.DarkBlue),
-                        "red"=>("Emberbells","0",Brushes.DarkRed),
+                        "blue" or "blueName" or "blueScore"=>(map.Arena?.Team1??"Frostfangs","0",Brushes.DarkBlue),
+                        "red" or "redName" or "redScore"=>(map.Arena?.Team2??"Emberbells","0",Brushes.DarkRed),
                         _=>("TIME",$"{seconds/60}:{seconds%60:00}",Brushes.Black)};
                     void Line(string s,double dy,double scale){
                         var text=new FormattedText(s,CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
@@ -306,7 +321,9 @@ internal sealed class DungeonCanvas : FrameworkElement
                         drawing.DrawGeometry(Brushes.White,new Pen(Brushes.White,size*.055),path);
                         drawing.DrawGeometry(color,null,path);
                     }
-                    Line(label,.43,.245);Line(value,.89,.44);
+                    if(obj.ArenaRole.EndsWith("Name"))Line(label,.62,.245);
+                    else if(obj.ArenaRole.EndsWith("Score"))Line(value,.70,.44);
+                    else {Line(label,.43,.245);Line(value,.89,.44);}
                 }
                 continue;
             }

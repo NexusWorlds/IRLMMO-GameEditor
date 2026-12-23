@@ -2,13 +2,23 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json.Serialization;
 
 namespace IRLMMO.Activities;
 
-// Shared between Dungeon Editor, publication validation and the authoritative simulation.
+// Shared between Map Editor, publication validation and the authoritative simulation.
 public sealed record ArenaRules
 {
     public string Title {get;set;}="Frostlight Snowgrounds";
+    public static readonly string[] QueueModes=["teams","duel","solo","guild","practice"];
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string[]? Modes {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Team1 {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Team2 {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Extended {get;set;}
+    [JsonIgnore] public int Columns=>Rows[0].Length;
+    [JsonIgnore] public int Height=>Rows.Length;
+    [JsonIgnore] public bool RequiresUpdate=>Extended||Columns!=32||Height!=24||Team1!=null||Team2!=null||Modes!=null;
+    public bool Allows(string mode)=>(Modes??QueueModes).Contains(mode);
     public int Seconds {get;set;}=180;
     public int TeamSize {get;set;}=5;
     public int Capacity {get;set;}=5;
@@ -49,8 +59,14 @@ public sealed record ArenaRules
            ShieldMs is <500 or >4000||WallHits is <1 or >20||RebuildSeconds is <5 or >60||
            Completion is <0 or >10||Win is <0 or >10||First is <0 or >20||DailyCap is <0 or >50)
             throw new InvalidDataException("Check the arena title, timers, speeds and reward limits.");
-        if(Rows is not {Length:24}||Rows.Any(r=>r is not {Length:32}||r.Any(c=>!"#.oABTW".Contains(c))))
-            throw new InvalidDataException("Use a 32 × 24 arena with valid terrain.");
+        if(Modes!=null&&(Modes.Length==0||Modes.Any(m=>!QueueModes.Contains(m))||Modes.Distinct().Count()!=Modes.Length))
+            throw new InvalidDataException("Choose at least one valid queue mode.");
+        if(new[]{Team1,Team2}.Any(s=>s!=null&&(string.IsNullOrWhiteSpace(s)||s.Length>12||s.Any(char.IsControl)))||
+            string.Equals(Team1??"Frostfangs",Team2??"Emberbells",StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("Use distinct team names of 1 to 12 characters.");
+        if(Rows is not {Length:>=12 and <=64}||Rows[0] is not {Length:>=12 and <=64}||
+            Rows.Any(r=>r==null||r.Length!=Columns||r.Any(c=>!"#.oABTW".Contains(c))))
+            throw new InvalidDataException("Use a rectangular arena, 12 to 64 tiles on each side.");
         if(Layout!=null){
             if(Layout.Length is <1 or >48000)throw new InvalidDataException("Reduce the arena map detail to fit the season.");
             using var stream=new MemoryStream(Convert.FromBase64String(Layout));
@@ -64,7 +80,7 @@ public sealed record ArenaRules
             }
             using var parsed=System.Text.Json.JsonDocument.Parse(raw.ToArray());
             var map=parsed.RootElement.GetProperty("dungeon");
-            if(map.GetProperty("width").GetInt32()!=32||map.GetProperty("height").GetInt32()!=24||
+            if(map.GetProperty("width").GetInt32()!=Columns||map.GetProperty("height").GetInt32()!=Height||
                 map.GetProperty("id").GetString()!=MapId)throw new InvalidDataException("Arena map mismatch.");
         }
         var all=string.Concat(Rows);
@@ -74,7 +90,7 @@ public sealed record ArenaRules
         var open=new HashSet<int>();var todo=new Queue<int>();todo.Enqueue(all.IndexOf('A'));
         while(todo.TryDequeue(out int p)){
             if("#TW".Contains(all[p])||!open.Add(p))continue;
-            foreach(int step in new[]{1,-1,32,-32})todo.Enqueue(p+step);
+            foreach(int step in new[]{1,-1,Columns,-Columns})todo.Enqueue(p+step);
         }
         if(Enumerable.Range(0,all.Length).Any(i=>"ABo".Contains(all[i])&&!open.Contains(i)))
             throw new InvalidDataException("Every spawn and pickup needs a walkable route with all walls intact.");

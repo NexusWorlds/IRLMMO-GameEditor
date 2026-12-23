@@ -11,6 +11,7 @@ namespace IRLMMO.GameEditor;
 internal sealed record SeasonStatus(string Id,bool Published,string? Revision,bool Enabled,bool StaffOnly,
     string? ProjectKey,string? Edition,string? Title,long Total,long Goal,long Contributors,int Stage,DateTimeOffset AsOfUtc)
 {
+    public string? EffectiveGuildEdition {get;init;}
     public bool ChangesJournal(SeasonDefinition draft)=>Published&&ProjectKey!=null&&
         (draft.Project?.Key!=ProjectKey||draft.Project.Edition!=Edition||draft.StaffOnly!=StaffOnly);
 }
@@ -61,7 +62,7 @@ internal static class SeasonSync
         using var header=JsonDocument.Parse(Read(zip.GetEntry("definition.json"),65536));
         var meta=header.RootElement;
         var doc=meta.Deserialize<SeasonDefinition>(JsonSerializerOptions.Web)??throw new InvalidDataException();
-        if(zip.Entries.Count!=2||meta.GetProperty("schema").GetInt32()!=1||doc.Id!=s.Id||s.ChangesJournal(doc)
+        if(zip.Entries.Count!=2||meta.GetProperty("schema").GetInt32()!=(doc.MapPlan==null?1:2)||doc.Id!=s.Id||s.ChangesJournal(doc)
             ||doc.Project?.Key!=s.ProjectKey||doc.StaffOnly!=s.StaffOnly||doc.Enabled!=s.Enabled)
             throw new InvalidDataException("Publication and journal do not match.");
         var hash=meta.GetProperty("sha256").GetString();
@@ -84,6 +85,8 @@ internal static class SeasonSync
             doc.Art.Add(k,Read(entry,Math.Min(left,8388608)));
             left-=entry.Length;
         }
+        if(doc.Id=="frostlight"&&doc.Enabled&&doc.GuildProject==null&&s.EffectiveGuildEdition is {} edition)
+            doc.GuildProject=new(){Edition=edition};
         doc.ServerRevision=s.Revision;
         doc.Validate();
         return doc;
@@ -96,36 +99,46 @@ internal partial class SeasonWorkspace
     bool loadingSeason;
     bool initialPreset=true;
     async void OnSeasonLoaded(object sender,RoutedEventArgs args){
-        if(initialPreset&&!dirty&&!loadingSeason)await LoadSeason(true,true);
+        if(initialPreset&&!Pending&&!OpenLatest())await LoadSeason(true,true);
     }
     async void PullSeason(object sender,RoutedEventArgs args)=>await LoadSeason(true,false);
     async void RefreshTotals(object sender,RoutedEventArgs args)=>await LoadSeason(false,false);
-    internal async Task LoadSeason(bool full,bool auto){
+    async void InspectSeason(object sender,RoutedEventArgs args)=>await LoadSeason(true,false,inspectOnly:true);
+    internal async Task LoadSeason(bool full,bool auto,bool inspectOnly=false){
         if(loadingSeason||ReadSeason==null)return;
         string id=EventId.Text.Trim();
-        if(id!="frostlight"){Status.Text="Server sync is available for Frostlight.";return;}
-        if(full&&!auto&&!CanLeave())return;
+        if(!System.Text.RegularExpressions.Regex.IsMatch(id,@"\A[a-z][a-z0-9_]{0,47}\z")){Status.Text="Enter a valid event ID.";return;}
+        if(full&&!auto&&!inspectOnly&&!CanLeave())return;
         var original=doc;
-        int tab=Tabs.SelectedIndex;
         loadingSeason=true;IsEnabled=false;
         try{
             Status.Text="Reading the published season…";
             var result=await ReadSeason(id,full,auto);
             if(result==null){
-                Status.Text=auto?"Local preset. Use Sync from server to open an existing season.":"Sync cancelled. Local content unchanged.";
+                Status.Text=auto?"Local preset. Use More > Reload from server to open an existing season.":"Sync cancelled. Local content unchanged.";
                 return;
             }
-            if(doc!=original||auto&&dirty)return;
-            if(result.Event is {} remote&&full){
-                ShowEvent(remote,null);
-                Tabs.SelectedIndex=tab;
-                initialPreset=false;
-            }
+            if(doc!=original||auto&&dirty&&!inspectOnly)return;
+            if(result.Event!=null&&full){
+                Publications[id]=result;
+                if(!inspectOnly){
+                    LocalEvents?.Remove(id);
+                    AcceptIncoming(result);
+                }
+                WorkspaceChanged?.Invoke();
+            }else if(!result.Info.Published)Publications.Remove(id);
+            // Progress metadata contains the community project only. Never infer guild settings from it.
+            if(full||!result.Info.Published)guildSnapshot=GuildCheck.Capture(result);
+            else if(guildSnapshot?.Info.Revision!=result.Info.Revision)guildSnapshot=null;
+            UpdateGuildStatus();
             DisplayProgress(result.Info);
             Status.Text=!result.Info.Published?"No season published at this portal. Local content unchanged.":
+                inspectOnly?"Published settings checked. Your draft is unchanged.":
                 full?"Loaded the published event. Edits stay local until you publish.":"Refreshed progress only. Local settings preserved.";
         }catch(Exception ex){
-            ServerNote.Text="Sync failed. Local content unchanged. "+ex.Message;
+            guildSnapshot=null;
+            UpdateGuildStatus();
+            ServerNote.Text="Read failed. Local content unchanged. "+ex.Message;
             Status.Text=ServerNote.Text;
         }finally{loadingSeason=false;IsEnabled=true;}
     }
@@ -141,8 +154,8 @@ internal partial class SeasonWorkspace
             ProjectMeter.Visibility=Visibility.Visible;
             ServerNote.Text=$"{s.Total:N0} / {s.Goal:N0} Spirit   ·   {Math.Floor(ProjectMeter.Value)}%   ·   {s.Contributors:N0} contributors   ·   Stage {s.Stage}%\n";
         }else if(s.ProjectKey!=null)ServerNote.Text="The server has not set a goal yet.\n";
-        ServerNote.Text+=$"Server snapshot at {s.AsOfUtc:yyyy-MM-dd HH:mm:ss} UTC   ·   {s.Revision![..8]}";
-        if(s.Revision!=doc.ServerRevision)ServerNote.Text+="\nYour local copy differs from the publication. Sync before publishing.";
+        ServerNote.Text+=$"Server snapshot at {VancouverClock.Local(s.AsOfUtc):yyyy-MM-dd HH:mm:ss} Vancouver   ·   {s.Revision![..8]}";
+        if(s.Revision!=doc.ServerRevision)ServerNote.Text+="\nDifferent base revision. Save a local copy, sync and reapply your edits before publishing.";
     }
 }
 
@@ -158,11 +171,11 @@ public partial class MainWindow
             var site=new TextBox{Text=editorPortalAddress};
             var key=new PasswordBox{MaxLength=64,Padding=new Thickness(5)};
             site.TextChanged+=(_,_)=>key.Clear();
-            panel.Children.Add(ExplainRelease(site,"Staff portal","Use the same portal as Publish Frostlight. Only use the default HTTP address on your trusted local network."));
+            panel.Children.Add(ExplainRelease(site,"Staff portal","Use the same portal as Publish now. Only use the default HTTP address on your trusted local network."));
             panel.Children.Add(ExplainRelease(key,"Dungeon testing code","Use a current code with Manage dungeon releases. This only reads the current publication."));
             var dialog=new Window{Title="Sync seasonal event",Owner=this,WindowStartupLocation=WindowStartupLocation.CenterOwner,
                 Content=panel,SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize};
-            var submit=Button(full?"Load from server":"Refresh progress",()=>dialog.DialogResult=true);
+            var submit=Button(full?"Read published season":"Refresh progress",()=>dialog.DialogResult=true);
             submit.IsEnabled=false;
             key.PasswordChanged+=(_,_)=>submit.IsEnabled=ServerSnapshotClient.IsConnectionKey(key.Password.Trim());
             panel.Children.Add(Buttons(submit,new Button{Content="Cancel",IsCancel=true}));

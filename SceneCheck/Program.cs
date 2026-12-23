@@ -14,6 +14,14 @@ internal partial class SceneCheck {
     }
     [STAThread] static void Main() {
         var app=new App{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+        if(Environment.GetCommandLineArgs().Contains("--feed-rehearsal")){CheckQuickWindow(true);app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs().Contains("--quick-window")){CheckQuickWindow();app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs().Contains("--quick-release")){CheckQuickRelease();app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs().Contains("--locations")){CheckLocations();app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs() is [_, "--workspace",var repo]){CheckSingleWorkspace(repo);app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs() is [_, "--guild-project",var assets, var outputDir]){
+            CheckGuild(assets,outputDir);return;
+        }
         if(Environment.GetCommandLineArgs() is [_, "--arena",var output]){
             var season=SeasonWorkspace.Festival();
             Check(season.Arena==null,"old festival remains optional");
@@ -26,6 +34,7 @@ internal partial class SceneCheck {
             var project=new DungeonProject();
             var arenaMap=DungeonFiles.Snowgrounds(project,library,images,"frostlight_snowgrounds");
             project.Dungeons.Add(arenaMap);
+            CheckMapTypes(project,arenaMap);
             var history=new DungeonEditHistory(arenaMap);
             arenaMap.Arena!.PickupMs=950;
             history.Record(arenaMap);

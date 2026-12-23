@@ -193,16 +193,8 @@ public partial class MainWindow
                 var row=new DockPanel();row.Children.Add(label);row.Children.Add(control);return row;
             }
             var zone=source.Zone??new();
-            var enabled=new CheckBox{Content="Public adventure zone",IsChecked=source.Zone!=null,Margin=gap,VerticalAlignment=VerticalAlignment.Center,Foreground=ink};
-            var entry=new CheckBox{Content="List as entrance",IsChecked=zone.Entry,Margin=gap,VerticalAlignment=VerticalAlignment.Center,Foreground=ink};
-            var soft=new TextBox{Text=zone.SoftCap.ToString(),Width=45,VerticalContentAlignment=VerticalAlignment.Center};
-            var hard=new TextBox{Text=zone.HardCap.ToString(),Width=45,VerticalContentAlignment=VerticalAlignment.Center};
             var note=Text("");
-            var settings=new Expander{Margin=gap,Foreground=ink,Header="Access and player limits for "+source.Name};
-            var save=Action("Apply settings");
-            settings.Content=new StackPanel{Children={
-                new WrapPanel{Children={enabled,Text("Soft cap"),soft,Text("Hard cap"),hard,entry,save}},
-                Text("Both maps must be public or both private. Public zones share players. List only starting maps as entrances. Private maps stay with the party.")}};
+            var settings=new Expander{Margin=gap,Foreground=ink,Header="Map access",Content=Text("Set map type, player limits and entrance listing in Map Info. Link maps with the same access.")};
             var existing=MapTravel.Routes(source,Project).OrderBy(x=>x.Issue()==null).ToArray();
             var picker=new ComboBox{Margin=gap,MinHeight=30,VerticalContentAlignment=VerticalAlignment.Center};
             foreach(var route in existing){
@@ -227,7 +219,7 @@ public partial class MainWindow
             row.Children.Add(Row(Text("1   Choose a link",true),picker));bar.Children.Add(row);
             var help=new Expander{Header="How to link maps",Margin=gap,Foreground=ink};
             help.Content=new Border{Padding=new Thickness(5),Background=Brushes.White,Child=new StackPanel{Children={
-                Text("1. Put both maps in the same draft. Use Pull maps for existing releases. Set an entrance on each map and match their access settings."),
+                Text("1. Use Sync catalogue to load existing releases. Set an entrance on each map and match their access settings."),
                 Text("2. Choose + New link. Click the tile where players should leave this map. Pick the other map on the right and click its return tile."),
                 Text("3. Check both arrival areas. Create two-way link places both markers. A player or party leader uses one marker to travel to the other."),
                 Text("4. To move or repair a link, select it above. Click a replacement tile on either map. Apply the change once. Remove link deletes the pair."),
@@ -296,7 +288,7 @@ public partial class MainWindow
                 apply.Foreground=apply.IsEnabled?Brushes.White:ink;
                 suggest.IsEnabled=dest!=null&&!mismatch&&(a!=null||b!=null);
                 if(dest==null)Message(current?.Issue()??"Create or open another dungeon or adventure zone in this draft. Arenas use matchmaking.",true);
-                else if(mismatch)Message("Access differs. Expand Access and player limits above or open the other map to change its settings.",true);
+                else if(mismatch)Message("Access differs. Choose matching access in Map Info.",true);
                 else if(missing&&broken)Message(current!.Issue()!,true);
                 else if(a!=null||b!=null)Message(missing?"Select both marker tiles or use Suggest safe tiles to preview a starting point.":"Choose a new tile on the side marked in red, or preview a nearby safe tile.",!missing);
                 else if(current!=null&&!moved&&!broken)Message("Linked both ways. Click a map to move its marker, or select + New link to connect another map.");
@@ -312,17 +304,6 @@ public partial class MainWindow
                 }
                 Pick(left,current?.Local);Pick(right,current?.Remote);Refresh();
                 if(left.Selection==null||right.Selection==null)Message("No safe arrival found. Add a walkable five-tile cross away from entrances, exits and hazards.",true);
-            }
-            void Save(){
-                if(!int.TryParse(soft.Text,out var s)||!int.TryParse(hard.Text,out var h)||s<1||h<5||h>50||s>h){
-                    Message("Hard cap must be 5-50. Soft cap must be 1 through the hard cap.",true);return;}
-                bool makePublic=enabled.IsChecked==true;
-                if(makePublic!=(source.Zone!=null)&&existing.Any(x=>x.Target!=null&&(x.Target.Zone!=null)!=makePublic)){
-                    Message("Changing access would break an existing link. Remove the affected link first.",true);return;}
-                source.Zone=makePublic?new(s,h,entry.IsChecked==true):null;
-                if(source.Zone!=null)source.ExplorationEnabled=true;
-                Changed();settings.IsExpanded=false;Refresh();
-                Message("Map settings applied to the draft. "+note.Text);
             }
             void Apply(){
                 if(!apply.IsEnabled||right.Dungeon is not {} d||left.Selection is not {} a||right.Selection is not {} b)return;
@@ -368,7 +349,7 @@ public partial class MainWindow
                 status.Text=result+" Save the draft, playtest both ways and publish "+changed+".";
                 close();
             }
-            save.Click+=(_,_)=>Save();suggest.Click+=(_,_)=>Suggest();
+            suggest.Click+=(_,_)=>Suggest();
             remove.Click+=(_,_)=>Remove();apply.Click+=(_,_)=>Apply();
             picker.SelectionChanged+=(_,_)=>Locate();
             destination.SelectionChanged+=(_,_)=>{

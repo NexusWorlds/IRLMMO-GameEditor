@@ -1,0 +1,117 @@
+@page
+@model IRLMMO.Admin.Pages.IndexModel
+@{
+    var find = ViewContext.HttpContext.Request.Query["findTool"].ToString().Trim();
+    if (find.Length > 60) find = find[..60];
+    var tools = IRLMMO.Admin.Services.StaffTool.Visible(Model.Access, User).ToArray();
+    ViewData["Title"] = find.Length > 0 ? "Find a tool" : "Dashboard";
+}
+@if (find.Length > 0)
+{
+    var matches = tools.Where(tool => tool.Matches(find)).ToArray();
+    <div class="page-heading">
+        <h1>Find a tool</h1>
+        <a asp-page="/Index">Back to dashboard</a>
+    </div>
+    @if (Model.ErrorMessage is { } failure)
+    {
+        <p class="notice error" role="alert">@failure</p>
+    }
+    else if (matches.Length == 0)
+    {
+        <p class="panel">No tool available to your roles matches “@find”. Try a shorter task or check your permissions with an Owner.</p>
+    }
+    else
+    {
+        <p>Tools matching <strong>@find</strong></p>
+        <div class="tool-matches">
+            @foreach (var tool in matches)
+            {
+                <a asp-page="@tool.Page"><small>@tool.Group</small><strong>@tool.Label</strong><span>@tool.Help</span></a>
+            }
+        </div>
+    }
+    return;
+}
+<div class="page-heading">
+    <div>
+        <h1>Staff dashboard</h1>
+        <p><strong title="Running game API build">Server @(Model.ServerBuild ?? "version unavailable")</strong></p>
+        @if (Model.Access.Roles.Count > 0)
+        {
+            <p>@string.Join(", ", Model.Access.Roles)</p>
+        }
+    </div>
+
+</div>
+
+@if (!Model.Access.Allows(StaffGamePermission.LookupPlayers) && !Model.Access.AllowsAny(StaffPortalPermissions.Reports) && Model.ErrorMessage == null)
+{
+    @if (tools.Length == 0)
+    {
+        <p class="panel">No tools are available for these roles. Contact an Owner to review your access.</p>
+    }
+    else
+    {
+        <h2>Your tools</h2>
+        <div class="tool-matches">
+            @foreach (var tool in tools)
+            {
+                <a asp-page="@tool.Page"><small>@tool.Group</small><strong>@tool.Label</strong><span>@tool.Help</span></a>
+            }
+        </div>
+    }
+}
+@if (Model.Access.Allows(StaffGamePermission.LookupPlayers))
+{
+    @await Component.InvokeAsync("PlayerRoster")
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+{
+    <div class="notice error" role="alert">@Model.ErrorMessage</div>
+}
+
+@if (Model.ErrorMessage == null && Model.Access.AllowsAny(StaffPortalPermissions.Reports))
+{
+<section class="panel">
+    <div class="section-heading">
+        <div>
+            <h2>Newest open reports</h2>
+        </div>
+        <a asp-page="/Reports/Index">View full queue</a>
+    </div>
+    @if (Model.Reports.Count == 0)
+    {
+        <p class="empty-state">No open reports are currently in the queue.</p>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Created</th>
+                    <th>Category</th>
+                    <th>Target</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var report in Model.Reports)
+                {
+                    <tr>
+                        <td>@report.CreatedAt.ToString("u")</td>
+                        <td>@report.Category</td>
+                        <td>@report.TargetType</td>
+                        <td><span class="status-chip">@report.Status</span></td>
+                        <td><a asp-page="/Reports/Details" asp-route-id="@report.Id">Review</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+}

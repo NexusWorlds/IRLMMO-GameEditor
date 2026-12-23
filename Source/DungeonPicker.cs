@@ -74,6 +74,7 @@ public partial class MainWindow
 
         private void PasteEnemy()
         {
+            if(map?.CombatTools!=true)return;
             if (copiedEnemy is { } enemy)
                 PlaceEnemyTemplate(enemy);
             else

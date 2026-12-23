@@ -24,7 +24,7 @@ public partial class MainWindow
         var android=androidDirectory;
         void Report(string text){
             scanText=text;
-            if(activeSection is LibrarySection or AuditSection && library!=null)library.Footer.Text=text+"    |    "+(File.Exists(SourceReader.Overrides)?"Imported":"Bundled")+" server references + open draft";
+            if(activeSection is LibrarySection or AuditSection && library!=null)library.Footer.Text=text+"    |    "+(File.Exists(SourceReader.Overrides)?"Imported":"Bundled")+" server references + workspace";
         }
         try{
             Report("Reading art catalogue...");
@@ -97,7 +97,7 @@ public partial class MainWindow
         var rows=audit.Rows.Values.Where(r=>dashboard||r.Kind is "Avatar" or "Icon" or "LayerLab").ToArray();
         var view=library=new LibraryView(dashboard?"Game content":"Browse art",rows,UseRow,Visit,!dashboard,
             usage??(dashboard?"Unused":"All"),category,key==null?null:audit.Rows.GetValueOrDefault(key),type);
-        view.Footer.Text=scanText+"    |    "+(File.Exists(SourceReader.Overrides)?"Imported":"Bundled")+" server references + open draft";
+        view.Footer.Text=scanText+"    |    "+(File.Exists(SourceReader.Overrides)?"Imported":"Bundled")+" server references + workspace";
         view.Tool("Rescan art",()=>_=RefreshArt(true));
         view.Tool("Load server references",ImportSources);
         if(artScan is {Warnings.Count:>0})view.Tool("Scan warnings",()=>ShowText("Artwork",string.Join("\n",artScan.Warnings)));

@@ -1,0 +1,232 @@
+using System.IO.Compression;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text.Json;
+using IRLMMO.Core.Gameplay;
+using IRLMMO.Infrastructure.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace IRLMMO.Api.Endpoints;
+
+internal static class SeasonPublication
+{
+    internal sealed record Link(string Kind,string Id);
+    internal sealed record Definition(int Schema,string Id,string Title,bool Enabled,bool StaffOnly,
+        DateTimeOffset? StartsUtc,DateTimeOffset? EndsUtc,Link[] Links,string Sha256,long Bytes){ public string? BaseRevision {get;init;} }
+    internal sealed record Published(Definition Info,byte[] Pack,Frostlight.Calendar Calendar, IRLMMO.Activities.ArenaRules? Arena=null, IRLMMO.Activities.ProjectRules? Project=null, IRLMMO.Activities.GuildProjectRules? GuildProject=null);
+    private static volatile Published? current;
+    internal static readonly Link[] Required=[
+        new("Dungeon","frostlight_bellrunner"),
+        new("Dungeon","frostlight_forest"),
+        new("Dungeon","frostlight_market_preview"),
+        new("NPC","adventure.frostlight_bellrunner.santa"),
+        new("Quest","adventure.frostlight_bellrunner.heart_of_frostlight"),
+        new("Vendor","adventure.frostlight_market_preview.merchant"),
+        new("World boss","kragthorn"),
+        new("Currency","frostlight"),
+        new("Reward item","frostlight.idol"),
+        new("Reward item","frostlight.winterberry_sprig"),
+        new("Reward item","frostlight.rimeglass_shard"),
+        new("Reward item","frostlight.solstice_ember"),
+        new("Reward item","world_boss_pet_cage_pip"),
+        new("Reward item","companion_pet_pip"),
+        new("Reward item","frostlight_warrior_ring"),
+        new("Reward item","frostlight_paladin_ring"),
+        new("Reward item","frostlight_dark_knight_ring"),
+        new("Reward item","frostlight_hunter_ring"),
+        new("Reward item","frostlight_bard_ring"),
+        new("Reward item","frostlight_chloromancer_ring"),
+        new("Reward item","frostlight_mage_ring"),
+        new("Reward item","frostlight_priest_ring"),
+        new("Reward item","frostlight_necromancer_ring"),
+        new("Reward item","frostlight_warlock_ring"),
+        new("Reward item","item.home.furniture.frostlight_gifts"),
+        new("Reward item","item.home.furniture.frostlight_stool"),
+        new("Reward item","item.home.furniture.frostlight_sapling"),
+        new("Reward item","item.home.furniture.frostlight_stockings"),
+        new("Reward item","item.home.furniture.frostlight_star"),
+        new("Reward item","item.home.furniture.frostlight_garland"),
+        new("Reward item","item.home.furniture.frostlight_icicles"),
+        new("Reward item","item.home.furniture.frostlight_lights"),
+        new("Reward item","item.home.furniture.frostlight_bell_wreath"),
+        new("Reward item","item.home.furniture.frostlight_ice_wreath"),
+        new("Reward item","item.home.furniture.frostlight_pine"),
+        new("Reward item","item.home.furniture.frostlight_snowman"),
+        new("Reward item","item.home.furniture.frostlight_tree"),
+        new("Reward item","item.home.furniture.frostlight_antlers"),
+        new("Reward item","item.home.furniture.frostlight_tapestry"),
+        new("Reward item","item.home.furniture.frostlight_sleigh"),
+        new("Reward item","item.home.furniture.frostlight_tree_grand")
+    ];
+    internal static bool IsSeason(byte[] bytes){
+        try{using var zip=new ZipArchive(new MemoryStream(bytes));return zip.GetEntry("definition.json")!=null;}
+        catch(InvalidDataException){return false;}
+    }
+    static byte[] Read(ZipArchiveEntry? entry,int max){
+        if(entry==null||entry.Length<1||entry.Length>max)throw new InvalidDataException("Missing or oversized season file.");
+        using var stream=entry.Open();
+        var data=new byte[checked((int)entry.Length)];stream.ReadExactly(data);
+        if(stream.ReadByte()!=-1)throw new InvalidDataException("Invalid length.");
+        return data;
+    }
+    internal static Published Parse(byte[] bytes){
+        using var zip=new ZipArchive(new MemoryStream(bytes));
+        var header=Read(zip.GetEntry("definition.json"),65536);
+        using var meta=JsonDocument.Parse(header);
+        foreach(var key in new[]{"enabled","staffOnly","startsUtc","endsUtc","links"})_ = meta.RootElement.GetProperty(key);
+        var d=JsonSerializer.Deserialize<Definition>(header,JsonSerializerOptions.Web)??throw new InvalidDataException();
+        if(zip.Entries.Count!=2||d.Schema!=1||d.Id!="frostlight"||string.IsNullOrWhiteSpace(d.Title)||d.Title.Length>80||
+           d.StartsUtc>=d.EndsUtc||d.Links==null||d.Links.Length>256||d.Enabled&&!Required.All(d.Links.Contains))
+            throw new InvalidDataException("Check the Frostlight ID, links and calendar.");
+        var payload=Read(zip.GetEntry(d.Sha256+".irlseason"),33554432);
+        if(payload.LongLength!=d.Bytes||Convert.ToHexString(SHA256.HashData(payload))!=d.Sha256)
+            throw new InvalidDataException("Season pack mismatch.");
+        using var pack=new ZipArchive(new MemoryStream(payload));
+        using var scene=JsonDocument.Parse(Read(pack.GetEntry("scene.json"),4096));
+        var root=scene.RootElement;
+        if(root.GetProperty("schema").GetInt32()!=1||root.GetProperty("id").GetString()!=d.Id||
+            root.GetProperty("snow").GetInt32() is <0 or >100||pack.Entries.Count>21)
+            throw new InvalidDataException("Invalid outdoor scene.");
+        foreach(var k in new[]{"world","home","guild"})_=root.GetProperty(k).GetBoolean();
+        long pixels=0;
+        var names=new HashSet<string>(StringComparer.Ordinal);
+        foreach(var entry in pack.Entries){
+            if(!names.Add(entry.FullName))throw new InvalidDataException("Duplicate art.");
+            if(entry.FullName=="scene.json")continue;
+            var img=Read(entry,8388608);
+            if(!System.Text.RegularExpressions.Regex.IsMatch(entry.FullName,@"\Aart/[a-z0-9_]+\.png\z")||
+                img.Length<24||!img.AsSpan(0,8).SequenceEqual(new byte[]{137,80,78,71,13,10,26,10}))
+                throw new InvalidDataException("Invalid seasonal PNG.");
+            var w=System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(img.AsSpan(16));
+            var h=System.Buffers.Binary.BinaryPrimitives.ReadInt32BigEndian(img.AsSpan(20));
+            if(w<=0||h<=0||(pixels+=(long)w*h)>8000000)throw new InvalidDataException("Invalid seasonal image size.");
+        }
+        var activity=meta.RootElement.TryGetProperty("arena",out var node)
+            ? node.Deserialize<IRLMMO.Activities.ArenaRules>(JsonSerializerOptions.Web) : null;
+        activity?.Validate();
+        var project=meta.RootElement.TryGetProperty("project",out var projectNode)
+            ? projectNode.Deserialize<IRLMMO.Activities.ProjectRules>(JsonSerializerOptions.Web) : null;
+        var guild=meta.RootElement.TryGetProperty("guildProject",out var guildNode)
+            ? guildNode.Deserialize<IRLMMO.Activities.GuildProjectRules>(JsonSerializerOptions.Web) : null;
+        guild?.Validate();
+        if(d.Enabled)project?.Validate(d.StartsUtc,d.EndsUtc);
+        return new(d,payload,new(d.Enabled,d.StaffOnly,d.StartsUtc,d.EndsUtc),activity,project,guild);
+    }
+    static void Install(Published revision){current=revision;Frostlight.Schedule=revision.Calendar;ArenaService.Current=revision.Arena;ProjectService.Configure(revision);GuildSite.Configure(revision);}
+    internal static void Restore(IrlmmoDbContext db){
+        db.Database.ExecuteSqlRaw("""
+            CREATE TABLE IF NOT EXISTS authored_season_current (
+                id text PRIMARY KEY, archive bytea NOT NULL, revision text NOT NULL,
+                actor uuid NOT NULL, changed_at timestamptz NOT NULL DEFAULT now())
+            """);
+        ProjectService.Schema(db);GuildSite.Schema(db);
+        var data=db.Database.SqlQueryRaw<byte[]>("select archive as \"Value\" from authored_season_current where id='frostlight'").ToList().SingleOrDefault();
+        if(data!=null)Install(Parse(data));
+    }
+    internal sealed class ReleaseRow {
+        public string Id {get;set;}="";
+        public string Revision {get;set;}="";
+        public string Stage {get;set;}="";
+    }
+    internal static IQueryable<ReleaseRow> Releases(IrlmmoDbContext db) =>
+        db.Database.SqlQueryRaw<ReleaseRow>("""
+            SELECT id AS "Id", revision AS "Revision", stage AS "Stage"
+            FROM authored_dungeon_current
+            WHERE id IN ('frostlight_bellrunner','frostlight_forest','frostlight_market_preview')
+            ORDER BY id FOR SHARE
+            """);
+
+    // The caller holds the finder gate. Never apply a saved stage to different map content.
+    internal static string? CheckMaps(IReadOnlyList<PublishedDungeon> loaded, IReadOnlyList<ReleaseRow> saved,
+        bool staffOnly, List<(PublishedDungeon Map,string Stage)> refresh){
+        var errors=new List<string>();
+        var changes=new List<(PublishedDungeon Map,string Stage)>();
+        foreach(var link in Required.Where(l=>l.Kind=="Dungeon")){
+            var id=link.Id;
+            var rows=saved.Where(r=>r.Id==id).ToArray();
+            var maps=loaded.Where(d=>d.Id==id).ToArray();
+            if(rows.Length!=1){errors.Add($"{id} has no unique saved release. Check Dungeon Testing.");continue;}
+            var row=rows[0];
+            if(maps.Length!=1 || maps[0].Revision!=row.Revision || row.Revision.Length!=64){
+                errors.Add($"{id} is out of sync with the saved revision. Restart the API and check the release.");continue;
+            }
+            var map=maps[0];
+            var label=map.Layout.Map.Name+" ("+row.Revision[..8]+")";
+            if(row.Stage is not ("Published" or "Pre-Release" or "Test"))
+                errors.Add($"{label} has an unknown release stage.");
+            else if(!staffOnly && row.Stage!="Published")
+                errors.Add($"{label} is still {row.Stage}. Publish this map in game.");
+            else if(row.Stage!=map.Stage)changes.Add((map,row.Stage));
+            if(map.Layout.Map.Zone==null)errors.Add($"{label} must be an adventure zone.");
+            if(id=="frostlight_bellrunner" && map.Layout.HandIn?.Key!="adventure.frostlight_bellrunner.heart_of_frostlight")
+                errors.Add($"{label} is missing Santa's Heart of Frostlight daily quest.");
+            if(id=="frostlight_market_preview" && !map.Layout.Map.Objects.Any(o=>o.ContentId=="adventure.frostlight_market_preview.merchant"))
+                errors.Add($"{label} is missing Merry's merchant link.");
+        }
+        if(errors.Count!=0)return string.Join(" ",errors);
+        refresh.AddRange(changes);
+        return null;
+    }
+    internal static async Task<IResult> Apply(IrlmmoDbContext db,byte[] bytes,Guid user,ILoggerFactory logs,CancellationToken ct){
+        Published season;
+        try{season=Parse(bytes);}
+        catch(Exception ex) when(ex is InvalidDataException or JsonException or InvalidOperationException or KeyNotFoundException or IOException or FormatException or OverflowException){
+            return Results.Conflict(new{message="Invalid season export. "+ex.Message});
+        }
+        var refresh=new List<(PublishedDungeon Map,string Stage)>();
+        await using var tx=await db.Database.BeginTransactionAsync(ct);
+        if(season.Info.BaseRevision is {} expected){
+            await db.Database.ExecuteSqlRawAsync("LOCK TABLE authored_season_current IN SHARE ROW EXCLUSIVE MODE",ct);
+            var prior=await db.Database.SqlQueryRaw<string>("""SELECT revision AS "Value" FROM authored_season_current WHERE id='frostlight'""").SingleOrDefaultAsync(ct);
+            if((prior??"")!=expected)return Results.Conflict(new{message="Season changed on the server. Sync before publishing again."});
+        }
+        if(season.Info.Enabled){
+            if(season.Project is {} project && !PublishedDungeonCatalog.All.Any(map=>map.Id=="frostlight_bellrunner"&&map.Layout.Map.ProjectSite?.Key==project.Key))
+                return Results.Conflict(new{message="Place the matching project in the village and upload the map first."});
+            var saved=await Releases(db).ToListAsync(ct);
+            var problem=CheckMaps(PublishedDungeonCatalog.All,saved,season.Info.StaffOnly,refresh);
+            if(problem!=null){
+                logs.CreateLogger("SeasonPublication").LogWarning("Frostlight schedule unchanged. {Problem}",problem);
+                return Results.Conflict(new{message="Schedule unchanged. "+problem});
+            }
+        }
+        var hash=Convert.ToHexStringLower(SHA256.HashData(bytes));
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO authored_season_current(id,archive,revision,actor) VALUES ('frostlight',{bytes},{hash},{user})
+            ON CONFLICT(id) DO UPDATE SET archive=excluded.archive,revision=excluded.revision,actor=excluded.actor,changed_at=now()
+            """,ct);
+        await tx.CommitAsync(ct);
+        foreach(var (map,savedStage) in refresh){
+            logs.CreateLogger("SeasonPublication").LogInformation("Refreshing {Map} from {Old} to saved stage {New}",map.Id,map.Stage,savedStage);
+            map.Stage=savedStage;
+        }
+        if(refresh.Count>0)PublishedDungeonCatalog.Activate(PublishedDungeonCatalog.All);
+        Install(season);
+        var d=season.Info;
+        var stage=!d.Enabled?"Disabled":!season.Calendar.Open(DateTimeOffset.UtcNow)?"Outside schedule":d.StaffOnly?"Staff only":"Public";
+        logs.CreateLogger("SeasonPublication").LogInformation("Staff {User} applied Frostlight {Hash} ({Stage})",user,hash,stage);
+        return Results.Ok(new{id=d.Id,name=d.Title,stage,revision=hash});
+    }
+    internal static async Task<bool> Visible(ClaimsPrincipal principal,IrlmmoDbContext db,Guid user,DateTimeOffset now,CancellationToken ct){
+        if(Frostlight.Active(now))return true;
+        return Frostlight.Active(now,true)&&principal.HasClaim("mfa","true")&&TestDungeonEndpoints.HasStaffRole(principal)
+            &&await DungeonReleases.For(db,user,ct)!=DungeonReleases.Access.None;
+    }
+    internal static void Map(IEndpointRouteBuilder endpoints){
+        endpoints.MapGet("/api/editor/seasons/{id}",DungeonReleases.SeasonDownload).AllowAnonymous();
+        endpoints.MapPost("/api/game/guild/project",GuildSite.Handle).RequireAuthorization();
+        endpoints.MapGet("/api/game/seasonal-events/current",Current).RequireAuthorization();
+        endpoints.MapGet("/content/seasons/{hash}.irlseason",(string hash)=>{
+            var s=current;
+            if(s==null||!s.Calendar.Open(DateTimeOffset.UtcNow)||hash!=s.Info.Sha256)return Results.NotFound();
+            return Results.File(s.Pack,"application/octet-stream");
+        }).AllowAnonymous();
+    }
+    private static async Task<IResult> Current(ClaimsPrincipal principal,IrlmmoDbContext db,CancellationToken ct){
+        var s=current;
+        if(s!=null&&Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier)??principal.FindFirstValue("sub"),out var id)
+            &&await Visible(principal,db,id,DateTimeOffset.UtcNow,ct))
+            return Results.Ok(new{active=new{id=s.Info.Id,sha256=s.Info.Sha256,bytes=s.Info.Bytes,leaseSeconds=90,guildCourt=s.GuildProject?.TemporaryCourt==true}});
+        return Results.Json(new Dictionary<string,object?>{{"active",null}});
+    }
+}

@@ -1,0 +1,17 @@
+namespace IRLMMO.Api.Endpoints;
+
+internal static class ServerBuild
+{
+    // Update this single value when preparing the next GameServer patch.
+    internal const int Number = 774;
+
+    internal static void MapServerBuild(this IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapGet("/admin/server-build", (HttpContext context) =>
+        {
+            context.Response.Headers["Cache-Control"] = "no-store";
+            return Results.Ok(new { build = Number });
+        }).RequireAuthorization(policy => policy.RequireAuthenticatedUser().RequireClaim("mfa", "true")
+            .RequireAssertion(context => TestDungeonEndpoints.HasStaffRole(context.User)));
+    }
+}

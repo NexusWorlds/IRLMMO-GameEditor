@@ -1,0 +1,217 @@
+using System.Security.Claims;
+using System.Text.Json;
+using IRLMMO.Activities;
+using IRLMMO.Core.Entities;
+using IRLMMO.Core.Gameplay;
+using IRLMMO.Core.Housing;
+using IRLMMO.Core.Party;
+using IRLMMO.Infrastructure.Data;
+using IRLMMO.Infrastructure.Gameplay;
+using IRLMMO.Infrastructure.Party;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
+
+namespace IRLMMO.Api.Endpoints;
+
+internal static partial class DungeonFinderEndpoints
+{
+    internal static async Task<(Contestant Actor,string Look)> ArenaSeat(ClaimsPrincipal principal,
+        AuthenticatedCharacterContextResolver resolver,IrlmmoDbContext db,string mode,CancellationToken ct){
+        var auth=await resolver.ResolveSelectedAsync(principal,ct);
+        if(!auth.Success)throw new HubException("Sign in again.");
+        var c=auth.Context!.Character;
+        if(!await FestivalOpenAsync(principal,db,DateTimeOffset.UtcNow,ct))throw new HubException("Frostlight is closed.");
+        var party=await RosterAsync(db,c.Id,ct);
+        if(!party.IsValid||!party.HumanIds().Contains(c.Id))throw new HubException("Check your party.");
+        var guild=await db.GuildMembers.AsNoTracking().Where(x=>x.CharacterId==c.Id)
+            .Select(x=>(Guid?)x.GuildId).FirstOrDefaultAsync(ct);
+        if(mode=="guild"&&guild==null)throw new HubException("Join a guild first.");
+        if(mode=="practice"&&party.HumanIds().Length<2)throw new HubException("Practice needs two or more humans in your party.");
+        await DungeonFinderRegistry.Gate.WaitAsync(ct);
+        try{
+            await DungeonFinderRegistry.LoadAsync(db,ct);
+            if(!DungeonFinderRegistry.Assigned.TryGetValue(c.Id,out var run)||run.Dungeon.Id!=FestivalVillage||
+               !run.Arrived.TryGetValue(c.Id,out var member)||member.Completed||member.CombatEncounterId!=null||!run.Roster.ContainsKey(c.Id))
+                throw new HubException("Return to Frostlight Village first.");
+            return (new(c.Id,c.Name,mode=="solo"?[c.Id]:party.HumanIds().Order().ToArray(),guild),run.Arrived[c.Id].Look?.Values.GetProperty("effectiveAppearance").GetRawText() ?? run.Roster[c.Id].Appearance);
+        }finally{DungeonFinderRegistry.Gate.Release();}
+    }
+}
+
+internal sealed class ArenaHub(ArenaService games,IServiceScopeFactory services) : Hub
+{
+    public async Task Join(string mode){
+        if(ArenaService.Current?.Layout is not null){
+            var headers=Context.GetHttpContext()?.Request.Headers;
+            string version=headers?["X-IRLMMO-Version"].ToString()??"";
+            bool supported=headers?["X-IRLMMO-Platform"].ToString() switch {
+                "android"=>int.TryParse(version,out var code)&&code>=743,
+                "windows"=>Version.TryParse(version,out var client)&&client>=new Version(0,0,153),
+                _=>false
+            };
+            if(!supported)throw new HubException("Update the game to play the Dungeon Editor arena.");
+        }
+        if(mode is not ("duel" or "teams" or "solo" or "guild" or "practice"))throw new HubException("Choose an arena mode.");
+        await using var scope=services.CreateAsyncScope();
+        var seat=await DungeonFinderEndpoints.ArenaSeat(Context.User!,
+            scope.ServiceProvider.GetRequiredService<AuthenticatedCharacterContextResolver>(),
+            scope.ServiceProvider.GetRequiredService<IrlmmoDbContext>(),mode,Context.ConnectionAborted);
+        games.Join(Context.ConnectionId,seat.Actor,seat.Look,mode);
+    }
+    public void Control(string action,double x,double y,int pile)=>games.Control(Context.ConnectionId,new(x,y,action,pile));
+    public void Leave()=>games.Disconnect(Context.ConnectionId,true);
+    public override Task OnDisconnectedAsync(Exception? error){games.Disconnect(Context.ConnectionId,false);return Task.CompletedTask;}
+}
+
+internal sealed class ArenaService(IHubContext<ArenaHub> hub,IServiceScopeFactory scopes,ILogger<ArenaService> log):BackgroundService
+{
+    internal static volatile ArenaRules? Current;
+    internal static ArenaService? Active;
+    internal object? ChatRoom(Guid id){lock(gate)return seats.GetValueOrDefault(id)?.Game;}
+    internal bool Busy(Guid id){lock(gate)return seats.ContainsKey(id);}
+    sealed class Seat(Contestant who,string look,string mode,string client,ArenaRules rules){
+        internal readonly Contestant Who=who;
+        internal readonly string Look=look,Mode=mode;
+        internal readonly ArenaRules Rules=rules;
+        internal string Client=client;
+        internal ArenaMatch? Game;
+        internal int Index,Absent,Age;
+        internal bool Intro=true;
+        internal long LastMove,LastAction;
+    }
+    readonly object gate=new();
+    readonly Dictionary<Guid,Seat> seats=[];
+    readonly Dictionary<string,Seat> connected=[];
+    readonly List<ArenaMatch> matches=[];
+    internal void Join(string client,Contestant who,string look,string mode){
+        lock(gate){
+            if(connected.ContainsKey(client))throw new HubException("Already queued.");
+            if(seats.TryGetValue(who.Id,out var old)){
+                if(old.Client!="")throw new HubException("Already playing on another connection.");
+                old.Client=client;old.Absent=0;old.Intro=true;connected[client]=old;return;
+            }
+            var rules=Current;
+            if(rules==null||!Frostlight.Active(DateTimeOffset.UtcNow,true))throw new HubException("Snowgrounds closed.");
+            if(mode=="duel"&&who.Party.Length>2)throw new HubException("For 1v1, queue alone or in a two-player party.");
+            if(mode!="practice"&&who.Party.Length>rules.TeamSize)throw new HubException("This party is too large for the arena.");
+            if(mode=="guild"&&who.Party.Length<2)throw new HubException("Queue with a party of guildmates.");
+            var s=new Seat(who,look,mode,client,rules);
+            connected[client]=seats[who.Id]=s;
+        }
+    }
+    internal void Control(string client,ArenaInput command){
+        lock(gate){
+            if(!connected.TryGetValue(client,out var s)||s.Game==null)return;
+            ref long last=ref (command.Action=="move"?ref s.LastMove:ref s.LastAction);
+            long now=Environment.TickCount64;if(now-last<30)return;last=now;
+            s.Game.Input(s.Index,command);
+        }
+    }
+    internal void Disconnect(string client,bool leave){
+        lock(gate){
+            if(!connected.Remove(client,out var s))return;
+            s.Client="";
+            if(s.Game==null){seats.Remove(s.Who.Id);return;}
+            var p=s.Game.Players[s.Index];p.Move=default;p.Pile=-1;p.Collect=0;
+            if(leave){p.Left=true;seats.Remove(s.Who.Id);}
+        }
+    }
+    record Packet(string[] Targets,string Method,object Data);
+    static Task Deliver(IHubContext<ArenaHub> hub,Packet p,CancellationToken ct)=>
+        hub.Clients.Clients(p.Targets).SendAsync(p.Method,JsonSerializer.Serialize(p.Data,JsonSerializerOptions.Web),ct);
+    void Form(List<Packet> packets){
+        foreach(var s in seats.Values.Where(x=>x.Game==null).ToArray()){
+            if(!ReferenceEquals(Current,s.Rules)||!Frostlight.Active(DateTimeOffset.UtcNow,true)){
+                packets.Add(new([s.Client],"Closed","Festival settings changed. Reopen the arena."));
+                Disconnect(s.Client,true);continue;
+            }
+            s.Age++;
+        }
+        foreach(var group in seats.Values.Where(s=>s.Game==null).GroupBy(s=>s.Mode).ToArray()){
+            var waiting=group.OrderByDescending(s=>s.Age).ToArray();
+            var rules=waiting[0].Rules;
+            var choice=ArenaQueue.Select(group.Key,waiting.Select(s=>s.Who).ToArray(),rules.TeamSize);
+            if(choice==null||group.Key=="teams"&&choice.Value.Blue.Length<rules.TeamSize&&waiting[0].Age<8){
+                packets.Add(new(waiting.Select(s=>s.Client).ToArray(),"Waiting",new{count=waiting.Length,mode=group.Key}));
+                continue;
+            }
+            var game=new ArenaMatch(rules,group.Key,choice.Value.Blue,choice.Value.Red);
+            matches.Add(game);
+            for(int i=0;i<game.Players.Length;i++){
+                var seat=seats[game.Players[i].Who.Id];seat.Game=game;seat.Index=i;
+            }
+        }
+    }
+    protected override async Task ExecuteAsync(CancellationToken ct){
+        Active=this;using var tick=new PeriodicTimer(TimeSpan.FromMilliseconds(50));int frame=0;
+        while(await tick.WaitForNextTickAsync(ct)){
+            var packets=new List<Packet>();
+            var ends=new List<(ArenaMatch Game,Seat[] Roster)>();
+            lock(gate){
+                if(++frame%20==0)Form(packets);
+                foreach(var game in matches.ToArray()){
+                    var roster=game.Players.Select(p=>seats.GetValueOrDefault(p.Who.Id)).OfType<Seat>().Where(s=>s.Game==game).ToArray();
+                    bool full=false;
+                    foreach(var s in roster){
+                        var p=game.Players[s.Index];
+                        if(s.Client==""){
+                            if((s.Absent+=50)>15000){p.Left=true;seats.Remove(s.Who.Id);}
+                        }else{
+                            p.Active+=50;
+                            if(s.Intro){
+                                packets.Add(new([s.Client],"StartRound",new{me=s.Index,mode=s.Mode,rules=game.Rules,
+                                    actors=game.Players.Select(x=>new{name=x.Who.Name,appearance=seats.GetValueOrDefault(x.Who.Id)?.Look??"{}"}).ToArray()}));
+                                s.Intro=false;full=true;
+                            }
+                        }
+                    }
+                    if(game.Players.All(p=>p.Left)){matches.Remove(game);continue;}
+                    game.Tick();
+                    if(full||frame%2==0||game.Done)packets.Add(new(roster.Select(s=>s.Client).Where(x=>x!="").ToArray(),"Frame",game.State(full)));
+                    if(!game.Done)continue;
+                    matches.Remove(game);
+                    foreach(var s in roster){seats.Remove(s.Who.Id);connected.Remove(s.Client);}
+                    ends.Add((game,roster));
+                }
+            }
+            try{
+                foreach(var packet in packets)if(packet.Targets.Length!=0)await Deliver(hub,packet,ct);
+            }catch(Exception ex)when(!ct.IsCancellationRequested){log.LogWarning(ex,"Arena frame delivery failed");}
+            foreach(var (game,roster) in ends)_=Settle(game,roster,ct);
+        }
+    }
+    async Task Settle(ArenaMatch game,Seat[] roster,CancellationToken ct){
+        var now=DateTimeOffset.UtcNow;
+        foreach(var s in roster){
+            var p=game.Players[s.Index];bool eligible=game.Eligible(p);long credit=0;
+            if(eligible)for(int i=0;i<3;i++){
+                try{
+                    await using var scope=scopes.CreateAsyncScope();
+                    credit=await Pay(scope.ServiceProvider.GetRequiredService<IrlmmoDbContext>(),game,p,now,ct);break;
+                }catch(Exception ex){credit=-1;log.LogError(ex,"Arena receipt {Match} for {Character}",game.Id,p.Who.Id);}
+            }
+            if(s.Client!="")try{await Deliver(hub,new([s.Client],"Reward",new{credit,eligible}),ct);}
+            catch(Exception ex){log.LogWarning(ex,"Arena result delivery failed");}
+        }
+    }
+    static async Task<long> Pay(IrlmmoDbContext db,ArenaMatch game,ArenaMatch.Player p,DateTimeOffset now,CancellationToken ct){
+        const string source="frostlight_arena";
+        var id=p.Who.Id;var day=new DateTimeOffset(now.UtcDateTime.Date,TimeSpan.Zero);
+        await using var tx=await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable,ct);
+        var rows=await db.CurrencyLedgerEntries.AsNoTracking().Where(x=>x.CharacterId==id&&x.CurrencyType==Frostlight.Currency&&
+            x.SourceType==source&&(x.ClientActionId==game.Id||x.CreatedAt>=day&&x.CreatedAt<day.AddDays(1)))
+            .Select(x=>new{x.ClientActionId,x.Amount}).ToListAsync(ct);
+        if(rows.FirstOrDefault(x=>x.ClientActionId==game.Id) is {} prior)return prior.Amount;
+        var amount=game.Rules.Credit((int)rows.Sum(x=>x.Amount),game.Winner==p.Team,rows.Count==0);
+        await ProjectService.Match(db,id,game.Id,game.Winner==p.Team,now,ct);
+        await new IRLMMO.Infrastructure.Guilds.GuildProgressionService(db).StageExperienceContributionAsync(id,game.Winner==p.Team?100:50,"snowgrounds",game.Id.ToString(),game.Id,now,ct);
+        if(amount==0){await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return 0;}
+        var wallet=await db.CharacterCurrencyBalances.SingleOrDefaultAsync(x=>x.CharacterId==id&&x.CurrencyType==Frostlight.Currency,ct);
+        if(wallet==null){
+            wallet=new CharacterCurrencyBalanceEntity{CharacterId=id,CurrencyType=Frostlight.Currency};
+            db.CharacterCurrencyBalances.Add(wallet);
+        }
+        FrostlightWallet.Stage(db,wallet,amount,game.Id,source,game.Id.ToString("D"),now);
+        await db.SaveChangesAsync(ct);await tx.CommitAsync(ct);return amount;
+    }
+}

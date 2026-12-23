@@ -24,10 +24,22 @@ internal partial class SceneCheck
             Calls.Add(id);
             if(eventFile==null){
                 using var expected=ZipFile.OpenRead(Path.Combine(root,"Docs","Frostlight",version,id+".zip"));
-                Check(expected.Entries.Count==zip.Entries.Count,id+" file count");
+                Check(expected.Entries.Count+1==zip.Entries.Count,id+" original files and one editor source");
+                using var source=zip.GetEntry("authoring.json")!.Open();
+                var authored=JsonSerializer.Deserialize<DungeonDefinition>(source,JsonSerializerOptions.Web);
+                Check(authored?.Id==id&&authored.Tiles.Count>0,id+" missing authoring data");
                 foreach(var entry in expected.Entries){
                     using var original=entry.Open();
                     using var upload=zip.GetEntry(entry.FullName)!.Open();
+                    if(entry.FullName=="dungeon.json"&&authored!.Kind==MapKind.AdventureZone){
+                        // Only the new active-class policy and initial enemy display level differ from the legacy release.
+                        var reference=System.Text.Json.Nodes.JsonNode.Parse(original)!;
+                        reference["enemyLevelPolicy"]="activeClass";
+                        foreach(var obj in reference["dungeon"]!["objects"]!.AsArray())
+                            if(obj!["kind"]!.GetValue<int>()==0)obj["level"]=1;
+                        Check(System.Text.Json.Nodes.JsonNode.DeepEquals(reference,System.Text.Json.Nodes.JsonNode.Parse(upload)),id+" differs beyond the active-class policy");
+                        continue;
+                    }
                     Check(SHA256.HashData(original).SequenceEqual(SHA256.HashData(upload)),id+" differs in "+entry.FullName);
                 }
             }else Check(info.GetProperty("staffOnly").GetBoolean(),"Staff only");
@@ -63,6 +75,18 @@ internal partial class SceneCheck
         season.StaffOnly=false;
         try{Send(only);throw new Exception("Expected public refusal");}catch(InvalidDataException){}
         Check(only.Calls.Count==1,"Never send maps while enabling public mode");
+        var zone=project.Dungeons.First(m=>m.Kind==MapKind.AdventureZone&&m.Objects.Any(o=>o.Kind==DungeonObjectKind.Harvest));
+        var node=zone.Objects.First(o=>o.Kind==DungeonObjectKind.Harvest);
+        Check(node.Prize is {ZoneHarvestLimit:0,Charges:3,ZoneDelay:120},"legacy forest timers");
+        node.Prize!.ZoneHarvestLimit=6;
+        node.Prize.ZoneDelay=35;
+        DungeonFiles.Export("harvest-zone.zip",zone,project,draft.Baseline,draft.Working,images);
+        using var archive=ZipFile.OpenRead("harvest-zone.zip");
+        using var parsed=JsonDocument.Parse(archive.GetEntry("dungeon.json")!.Open());
+        var settings=parsed.RootElement.GetProperty("dungeon").GetProperty("objects").EnumerateArray()
+            .Single(row=>row.GetProperty("id").GetString()==node.Id).GetProperty("prize");
+        Check(settings.GetProperty("zoneHarvestLimit").GetInt32()==6&&settings.GetProperty("respawn").GetInt32()==35,"zone harvest publication");
+        Console.WriteLine("PASS legacy zone defaults and explicit harvest settings export");
         Console.WriteLine("PASS verified three matching archives, staff publication, partial failure, schedule-only update and public guard");
     }
 }

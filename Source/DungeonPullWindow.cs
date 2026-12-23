@@ -20,13 +20,13 @@ public partial class MainWindow
         if(dungeonPortal==address.Text)key.Password=dungeonKey;
         var notice=Hint("Load the current Test, Pre-Release and Published maps. Check the ones you want to edit.");
         var rows=new StackPanel();
-        var dialog=new Window{Owner=this,Title="Pull dungeon maps",Content=panel,Width=780,Height=640,
+        var dialog=new Window{Owner=this,Title="Recover or import maps",Content=panel,Width=780,Height=640,
             MinWidth=600,MinHeight=460,WindowStartupLocation=WindowStartupLocation.CenterOwner,FontFamily=FontFamily};
         var checks=new List<(CheckBox Box,DungeonReleaseInfo Map)>();
         void Clear(){rows.Children.Clear();checks.Clear();}
         address.TextChanged+=(_,_)=>{key.Clear();Clear();};
         key.PasswordChanged+=(_,_)=>Clear();
-        fields.Children.Add(Hint("Destination • "+Path.GetFileName(path)+"\nThis only changes your local draft. Your current draft is backed up first."));
+        fields.Children.Add(Hint("Import maps into the workspace. A recovery copy is saved first."));
         fields.Children.Add(Labeled("Trusted staff portal address",address));
         fields.Children.Add(Labeled("Dungeon testing code • requires Manage dungeon releases",key));
         var load=new Button{Content="List server maps",IsDefault=true};
@@ -108,7 +108,7 @@ public partial class MainWindow
         if(dialog.ShowDialog()!=true || selected==null || draftPath!=path || !PersistBeforeSwitch())return;
         try{
             var merge=DungeonDownload.Merge(dungeonProject,working,selected,Path.Combine(AppContext.BaseDirectory,"dungeon-assets"),true);
-            var backup=storage.NewDraftPath("Before map import");
+            var backup=storage.BackupPath("Before map import");
             File.Copy(path,backup);
             ContentFiles.SaveDraft(path,baseline,merge.Working,graphLayouts,storyboard,null,merge.Project,awards);
             InstallDocument(baseline,merge.Working,path,graphLayouts,storyboard,merge.Project,awards);

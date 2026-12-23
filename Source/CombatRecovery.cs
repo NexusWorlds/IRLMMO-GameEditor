@@ -55,7 +55,7 @@ public partial class MainWindow
             try{
                 var latest=backups.Files().FirstOrDefault();
                 recoveryStatus.Content=latest==null?"Recovery":"Recovery  "+latest.LastWriteTime.ToString("HH:mm");
-                recoveryStatus.ToolTip=latest==null?"Changes are backed up every 15 seconds.":$"Latest copy · {latest.LastWriteTime:g}. Click to recover.";
+                recoveryStatus.ToolTip=latest==null?"Changes are backed up every 15 seconds.":$"Latest copy · {VancouverClock.Local(latest.LastWriteTimeUtc):g} Vancouver. Click to recover.";
             }catch(Exception e){recoveryStatus.Content="Check recovery";recoveryStatus.ToolTip=e.Message;}
         }
         private void RestoreCopy(string path)
@@ -73,7 +73,7 @@ public partial class MainWindow
             DockAt(body,Readout("Recovery copies",18,"#153D4D",true),Dock.Top);
             DockAt(body,Label("Changed layouts are backed up every 15 seconds. The eight newest copies are kept. Open a copy to review it, then save it under a new name."),Dock.Top);
             var list=new ListBox{Margin=new(4)};
-            foreach(var info in files)list.Items.Add($"{info.LastWriteTime:G}     {LayoutRecovery.Label(info)}");
+            foreach(var info in files)list.Items.Add($"{VancouverClock.Local(info.LastWriteTimeUtc):G} Vancouver     {LayoutRecovery.Label(info)}");
             list.SelectedIndex=files.Length>0?0:-1;
             var restore=Btn("Open copy","Reopen this copy as an unsaved design.",()=>{if(list.SelectedIndex>=0)window.DialogResult=true;});
             restore.IsEnabled=files.Length>0;

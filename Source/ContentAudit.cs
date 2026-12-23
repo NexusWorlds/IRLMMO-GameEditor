@@ -445,8 +445,8 @@ internal sealed partial class ContentAudit
                 using var meta=JsonDocument.Parse(File.ReadAllBytes(path));
                 if(meta.RootElement.TryGetProperty("source",out var origin)){
                     var pack=Field(origin,"package");
-                    var match=Regex.Match(pack,@"(?:Pack|Monster) (\d)");
-                    if(match.Success)v.Pack=(pet?"Pets ":"Enemies ")+match.Groups[1].Value;
+                    var match=Regex.Match(pack,@"(?:Pack|Monsters?) (\d)");
+                    if(match.Success)v.Pack=(pet?"Pets ":v.Boss?"Bosses ":"Enemies ")+match.Groups[1].Value;
                 }
             }
             var node=Add(new("Avatar",v.VisualAssetKey,v.DisplayName,v.Type,v){

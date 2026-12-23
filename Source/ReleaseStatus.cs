@@ -106,7 +106,7 @@ public partial class MainWindow
             var meta=owner.baseline.AdditionalFields;
             string release=connected?meta!["worldRelease"].ToString():"unknown";
             var world=ReleaseObservation.Last("world",owner.editorPortalAddress);
-            string saved=world==null?"":$"   ·   Last published here #{world.Revision} on {world.At.LocalDateTime:g}";
+            string saved=world==null?"":$"   ·   Last published here #{world.Revision} on {VancouverClock.Local(world.At):g} Vancouver";
             var server=connected?$"World #{release}   ·   {owner.baseline.Revision}":"No publishing snapshot. Refresh in Publish world.";
             Callout("Server snapshot   /   "+direct+" direct groups   ·   "+manual+" manual",server+saved,!connected || world!=null && long.TryParse(release,out var rev) && rev<world.Revision);
             try
@@ -124,8 +124,8 @@ public partial class MainWindow
                 var last=ReleaseObservation.Last("feed",owner.editorPortalAddress);
                 bool mismatch=last!=null && last.Revision>0 && (last.Android!=p.Android || last.Windows!=p.Windows);
                 string feed=last==null?"No feed check recorded for this portal. Use Transfer & verify → Verify downloads.":
-                    last.Revision<=0?$"{last.State} {last.At.LocalDateTime:g} · No confirmed feed revision. Check live status before publishing.":
-                    $"{last.State} {last.At.LocalDateTime:g}  ·  Feed #{last.Revision}  ·  Android {last.Android} / Windows {last.Windows}"+(mismatch?"  ·  Targets differ from local builds":"");
+                    last.Revision<=0?$"{last.State} {VancouverClock.Local(last.At):g} Vancouver · No confirmed feed revision. Check live status before publishing.":
+                    $"{last.State} {VancouverClock.Local(last.At):g} Vancouver  ·  Feed #{last.Revision}  ·  Android {last.Android} / Windows {last.Windows}"+(mismatch?"  ·  Targets differ from local builds":"");
                 string preview=job?.Preview is {} run && run.Android==p.Android && run.Windows==p.Windows?
                     "\n"+run.Summary("Android")+"     /     "+run.Summary("Windows"):"\nPrepare a preview to compare pending pack changes.";
                 Callout($"Android {p.Android}  ·  {android}     /     Windows {p.Windows}  ·  {windows}",feed+preview,
@@ -134,7 +134,7 @@ public partial class MainWindow
                 var comparison=local?.Compare(last);
                 string title=local==null?"Windows on this PC   ·   No launch recorded":
                     $"Windows {local.Build} on this PC   ·   "+(local.Revision==0?"Bundled game packs":$"Pack revision {local.Revision}")+
-                    $"   ·   {local.At.LocalDateTime:g}";
+                    $"   ·   {VancouverClock.Local(local.At):g} Vancouver";
                 string androidGuide=last is {State:"Downloads verified",Revision:>0} ?
                     $"Android → Patch Notes. Look for build {last.Android} and pack revision {last.Revision}." :
                     "Android → Patch Notes shows the active build and packs. Verify downloads for the target.";

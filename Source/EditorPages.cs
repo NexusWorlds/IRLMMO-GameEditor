@@ -44,7 +44,7 @@ public partial class MainWindow
         NpcSettings(profile,npc);
 
         return Tabs(("Profile", Page(profile)), ("Appearance", AppearanceEditor(npc)),
-            ("Placement", PlacementEditor(npc)), ("Shop", ShopEditor(npc)), ("Quests", NpcQuestEditor(npc)), ("Local speech", LocalSpeechEditor(npc)));
+            ("Placement", PlacementEditor(npc)), ("Shop", ShopEditor(npc)), ("Quests", NpcQuestEditor(npc)), ("Local speech", LocalSpeechEditor(npc)), ("Arena", ArenaServicePanel(npc)));
     }
 
     private FrameworkElement AppearanceEditor(Npc npc)
@@ -476,6 +476,7 @@ public partial class MainWindow
             sources=null;artScan=null;
             if(IsLoaded)Dispatcher.InvokeAsync(()=>_=RefreshArt(true));
         }
+        if(androidDirectory!=folder)WatchPackInputs(folder);
         androidDirectory = folder;
         avatarDirectory = assets;
         return true;

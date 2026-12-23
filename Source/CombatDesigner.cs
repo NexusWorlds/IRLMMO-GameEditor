@@ -138,7 +138,8 @@ public partial class MainWindow
             };
             owner.PreviewKeyDown+=DesignerKeyDown;
             owner.Closing+=(_,e)=>{if(!e.Cancel && ready) e.Cancel=!CanLeave();};
-            Load(baseline);
+            var staged=Path.Combine(owner.LayoutFolder,Path.GetFileName(baseline));
+            Load(File.Exists(staged)?staged:baseline);
         }
 
         private void DrawWindow()
@@ -236,6 +237,12 @@ public partial class MainWindow
         {
             var dlg=new OpenFileDialog{Filter=ScreenName+" layout|*.json"};
             if(dlg.ShowDialog(owner)==true && CanLeave())Load(dlg.FileName);
+        }
+        public void StageChanges(string folder){
+            if(!ready || Snapshot()==saved)return;
+            string path=Path.Combine(folder,"Layout-"+WorkspaceState.Hash(ScreenName)+".json");
+            layout.Save(path);owner.StageLayout(path);
+            saved=Snapshot();lastBackup="";Status();
         }
         private bool Save(bool ask=true)
         {

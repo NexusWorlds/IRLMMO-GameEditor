@@ -18,8 +18,9 @@ internal static class SheetCatalog
 ["Prompt · Add AI Player","Prompt · Bard Phrasebook","Prompt · Choose Mode","Prompt · Combat slot required","Prompt · Create Dungeon Entrance Details Prompt","Prompt · Create Dungeon Zone Mapping Result Prompt","Prompt · Dungeon Ready","Prompt · Group loot","Prompt · Inspect","Prompt · Label 2","Prompt · Leave World Boss","Prompt · Leave World Boss?","Prompt · Loadout not changed","Prompt · Loadout refresh required","Prompt · Loadout saved — refresh required","Prompt · Outcome Modal","Prompt · Reserved utility slot","Prompt · Reset Active Class Talents","Prompt · Retreat","Prompt · Retreat from combat?","Prompt · Select","Prompt · Slot Picker","Prompt · Staff Options","Prompt · Summon a World Boss","Prompt · Test Dungeon","Prompt · Training options","Prompt · Training paused","Prompt · Victory","Prompt · Wanted Board","Prompt · World Boss Ritual Recipes","Prompt · Reset Tutorials","Combat tutorial coach","Snowgrounds · Lobby","Snowgrounds · Match","Snowgrounds · Results"],
 ["Shared Storage","Wardrobe","Weapons Rack","Jewelry Stand","Shared Storage · Item details","Wardrobe · Item details","Weapons Rack · Item details","Jewelry Stand · Item details","Prompt · Storage quantity"],
 ["Hire mercenary","Mercenary contracts","Confirm contract"],
-["Auction browse","Auction sell","Auction listings","Auction filters","Auction options","Auction own","Auction history","Auction empty","Auction bag","Auction single","Auction quote"],["Project Tree","Project Donate","Project Gifts","Project Leaders","Project Guild","Project Journal","Project Review"]];
-    internal static bool Known(string state)=>Views.Any(v=>v.Contains(state));
+["Auction browse","Auction sell","Auction listings","Auction filters","Auction options","Auction own","Auction history","Auction empty","Auction bag","Auction single","Auction quote"],["Project Tree","Project Donate","Project Present","Project Standings","Project Guide","Project Review","Guild courtyard"]];
+    internal static bool Known(string state)=>Views.Any(v=>v.Contains(state)) ||
+        state is "Project Gifts" or "Project Leaders" or "Project Guild" or "Project Journal";
     private static readonly Dictionary<string,List<LayoutPart>> cache=new();
     internal static IEnumerable<CombatBindings.Choice> Choices(string id,string kind){
         yield return new("","None · static");
@@ -53,7 +54,7 @@ public partial class MainWindow
         }
         private int lastProgress;
         private void SheetAction(string key){
-            if(ScreenName=="Projects"){if(key.StartsWith("ui.tab")&&int.TryParse(key[6..],out var n))scenes.SelectedIndex=n;else if(key=="ui.action"&&scenes.SelectedIndex==1)scenes.SelectedIndex=6;else if(key=="ui.close")scenes.SelectedIndex=0;return;}
+            if(ScreenName=="Projects"){if(key.StartsWith("ui.tab")&&int.TryParse(key[6..],out var n))scenes.SelectedIndex=n;else if(key=="ui.action"&&scenes.SelectedIndex==1)scenes.SelectedIndex=5;else if(key=="ui.close")scenes.SelectedIndex=0;return;}
             if(ScreenName=="Mercenaries"){
                 scenes.SelectedIndex=key switch{
                     "ui.contracts"=>1, "ui.hire" or "ui.renew" or "ui.all" or "ui.maximum"=>2,

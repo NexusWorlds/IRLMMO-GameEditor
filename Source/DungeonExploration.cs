@@ -51,6 +51,15 @@ internal static class Exploration
     internal static bool Enabled(this DungeonDefinition d) => d.ExplorationEnabled || d.FogRadius!=0 ||
         d.Objects.Any(o=>o.Objective || o.IsReward || o.Passage!=null || o.Kind is DungeonObjectKind.Teleport or DungeonObjectKind.Landing)
         || d.Rooms.Any(r=>r.NoFog||r.Music!="DUNGEON");
+    internal static DungeonDefinition CopyMap(DungeonDefinition original,string id)
+    {
+        var copy=Duplicate(original,id);
+        if(copy.Zone!=null)copy.EventMap=original.Kind==MapKind.Event;
+        if(copy.Arena!=null)copy.Arena=copy.Arena with{MapId=null,Layout=null};
+        // Travel markers are reciprocal. Copying an endpoint would create a one-way link.
+        copy.Objects.RemoveAll(o=>o.Passage?.ToMap!=null);
+        return copy;
+    }
     internal static DungeonDefinition Duplicate(DungeonDefinition d,string id)
     {
         var node=JsonSerializer.SerializeToNode(d)!;
@@ -152,7 +161,8 @@ public partial class MainWindow
         private StackPanel ExploreSettings(DungeonDefinition d)
         {
             var panel=Editable(d);
-            Check(panel,"Exploration and five arrival spaces",nameof(d.ExplorationEnabled));
+            if(d.Zone==null)Check(panel,"Exploration and five arrival spaces",nameof(d.ExplorationEnabled));
+            else panel.Children.Add(owner.Hint("Shared maps need five clear arrival spaces around the entrance."));
             Fields(panel,("Party sight radius (tiles)",nameof(d.FogRadius),false));
             panel.Children.Add(owner.Hint("A radius of 1 to 24 tiles reveals a circle with soft edges. The circle follows the room edge and wraps around pillars. Closed doors hide the next room. An opening gate reveals the view when it becomes passable. Explored areas stay visible to the party. Use 0 for no fog anywhere, or select a named room in Rooms to clear just that room on entry."));
             panel.Children.Add(owner.Hint("Use Tools → Select area, then name it in Rooms. Click an area below to focus the canvas. Cyan links connect portals. Gold marks arrivals."));

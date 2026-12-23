@@ -16,7 +16,7 @@ internal partial class SeasonWorkspace
         if(project==null){Label("Sync or add a community project to edit its invitation.",17);return;}
         var f=project.Festival;
         Label("Festival invitation",21);
-        Label("Use the same edition to keep all progress. The preview uses sample values. Set dates on Schedule and Celebration UTC on Community project. For layout, open Projects and Progress in the UI Editor.");
+        Label("Use the same edition to keep all progress. The preview uses sample values. Set dates on Schedule and Celebration (Vancouver) on Community project. For layout, open Projects and Progress in the UI Editor.");
         var phases=new[]{"Opening","10%","25%","50%","75%","100% • awaiting lighting","Celebration"};
         var select=new ComboBox{ItemsSource=phases,SelectedIndex=festivalStage,Padding=new Thickness(6),Margin=new Thickness(0,4,0,6)};
         var sample=new StackPanel();FestivalSample.Children.Add(select);FestivalSample.Children.Add(sample);

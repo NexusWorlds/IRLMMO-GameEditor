@@ -29,7 +29,7 @@ public partial class MainWindow
             GraphSurface.Control("+ Quest", () => AddBeat(StoryBeatKind.Quest)),
             GraphSurface.Control("+ NPC dialogue", () => AddBeat(StoryBeatKind.NpcDialogue)),
             GraphSurface.Control("+ Story dialogue", () => AddBeat(StoryBeatKind.StoryDialogue)),
-            GraphSurface.Control("Save draft", () => SaveDraft()));
+            GraphSurface.Control("Save workspace", () => SaveDraft()));
         Refresh();
         if (storyboard.Beats.FirstOrDefault() is { } first)
             graph.Select(first.Id);

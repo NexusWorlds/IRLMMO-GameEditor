@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        EditorVersion.Text = $"Editor v{typeof(MainWindow).Assembly.GetName().Version!.ToString(3)}";
         InstallPageGuides();
         InitializeWindowPlacement();
         Loaded += (_,_)=>StartAudit();
@@ -72,6 +73,12 @@ public partial class MainWindow : Window
         awards = ResolveAwards(original, catalogue);
         dungeonProject = dungeons ?? new DungeonProject();
         dungeonWorkspace = null;
+        rememberMapView=null;
+        openDungeonRecord=null;
+        if(dungeonProject.Workspace==null)dungeonProject.Workspace=new(){Seasons=new(seasonsById)};
+        seasonsById=State.Seasons;
+        recentSeason=State.RecentEvent;
+        if(State.Portal!=null)editorPortalAddress=State.Portal;
         storyboardDirty = false;
         returnToStoryboard = false;
         PetCatalogue.IncludeDefaults(original, draft);
@@ -84,7 +91,7 @@ public partial class MainWindow : Window
         NavigateTo(NpcSection);
         RefreshFooter();
         Status.Text = path is null ? "Snapshot opened. Edits stay in this workspace until you export." :
-            $"Draft opened · {Path.GetFileName(path)}";
+            "Workspace restored.";
     }
 
     private void SectionChanged(object sender, SelectionChangedEventArgs e)
@@ -112,47 +119,6 @@ public partial class MainWindow : Window
             tabs.SelectedItem = tabs.Items.OfType<TabItem>().FirstOrDefault(t => Equals(t.Header, target.Tab)) ?? tabs.Items[0];
     }
 
-    private void OpenSnapshotClick(object sender, RoutedEventArgs e)
-    {
-        var picker = new OpenFileDialog
-        {
-            Title = "Open a content snapshot",
-            Filter = "Content snapshots (*.json)|*.json"
-        };
-        if (picker.ShowDialog(this) != true)
-            return;
-
-        RunFileAction(() =>
-        {
-            var snapshot = ContentFiles.OpenSnapshot(picker.FileName);
-            if (PersistBeforeSwitch())
-            {
-                InstallSnapshot(snapshot, storage.NewDraftPath("Snapshot"));
-                PersistDraft();
-            }
-        });
-    }
-
-    private void OpenDraftClick(object sender, RoutedEventArgs e)
-    {
-        var picker = new OpenFileDialog
-        {
-            Title = "Open a saved editor draft",
-            InitialDirectory = storage.DraftsDirectory,
-            Filter = "Editor drafts (*.draft.json)|*.draft.json|JSON files (*.json)|*.json"
-        };
-        if (picker.ShowDialog(this) != true)
-            return;
-
-        RunFileAction(() =>
-        {
-            if (PersistBeforeSwitch())
-                OpenDraft(picker.FileName);
-        });
-    }
-
-    private void SaveDraftClick(object sender, RoutedEventArgs e) => SaveDraft();
-
     private bool SaveDraft()
     {
         if (!CommitEdits() || (HasPendingRecord() && !SaveCurrentRecord()))
@@ -161,26 +127,24 @@ public partial class MainWindow : Window
         return RunFileAction(() =>
         {
             PersistDraft();
-            Status.Text = $"Draft saved · {Path.GetFileName(draftPath)}";
+            Status.Text = "Workspace saved.";
         });
     }
     private void ReviewClick(object sender, RoutedEventArgs e)
     {
-        if (!ResolveRecordEdit() || !CommitEdits())
+        if (!ResolveRecordEdit() || !PersistBeforeSwitch())
             return;
 
         var (changes, dungeonOnly) = ContentFiles.WorldChanges(baseline, working, dungeonProject.Dungeons);
         var errors = ContentFiles.Validate(working);
         errors.AddRange(DungeonQuestRules.Errors(working,dungeonProject));
         var groups=WorldReview.Build(baseline,working,dungeonProject.Dungeons,awards);
-        var ready=groups.Where(g=>g.Reason==null).Select(g=>g.Caption).ToHashSet();
-        var direct=changes.Where(c=>ready.Contains(c.Category+" / "+c.Id)).Select(c=>$"{c.Operation}  {c.Category}  {c.Id}").ToList();
-        var manual=changes.Where(c=>!ready.Contains(c.Category+" / "+c.Id)).Select(c=>$"{c.Operation}  {c.Category}  {c.Id}").ToList();
-        direct.AddRange(groups.Where(g=>g.Reason==null&&g.Edits.Any(e=>e.Kind=="achievement")).Select(g=>g.Caption));
+        var direct=groups.Where(g=>g.Reason==null).Select(g=>g.Caption).ToList();
+        var manual=groups.Where(g=>g.Reason!=null&&!g.Caption.EndsWith("dungeon-only records")).Select(g=>g.Caption).ToList();
         static string Lines(List<string> items)=>items.Count==0?"None":string.Join(Environment.NewLine,items);
-        var summary = $"Draft baseline  {baseline.Revision}\n\nDIRECT TO SERVER   /   Publish world\n"+Lines(direct)
-            +"\n\nCLIENT PACKS   /   Prepare content\n"+(releaseCentre?.PackSummary()??"Run Prepare preview to compare artwork, audio and layouts with both builds.")
-            +"\n\nMANUAL   /   Individual exports\n"+Lines(manual);
+        var summary = $"Server baseline  {baseline.Revision}\n\nDIRECT TO SERVER   /   Save & Export\n"+Lines(direct)
+            +"\n\nCLIENT PACKS   /   Release Manager\n"+(releaseCentre?.PackSummary()??"Save & Export checks artwork, audio and layouts for both builds.")
+            +"\n\nMANUAL   /   Give the exported ZIP to ChatGPT\n"+Lines(manual);
         if (dungeonOnly > 0)
             summary += Environment.NewLine + Environment.NewLine +
                 $"{dungeonOnly} new dungeon-only record(s) travel with the dungeon ZIP.";
@@ -193,7 +157,7 @@ public partial class MainWindow : Window
         if(changedAwards.Count>0)summary+="\n\nAchievements • compared to the snapshot or bundled defaults\n"+string.Join("\n",changedAwards);
         foreach(var map in dungeonProject.Dungeons)
             if(map.PartyPolicy is {} policy)summary+=$"\nDungeon ZIP • {map.Name} • {policy.Summary()}";
-        ShowText("Review changes", summary);
+        ShowText("Review changes", summary+"\n\n"+WorkspaceSummary());
     }
 
     private void ExportClick(object sender, RoutedEventArgs e) => NavigateTo(15);
@@ -238,11 +202,13 @@ public partial class MainWindow : Window
     {
         if (!ready)
             return;
+        if(exporting){e.Cancel=true;return;}
         e.Cancel = (EditorHost.Content is SeasonWorkspace seasons && !seasons.CanLeave()) ||
             (EditorHost.Content is FurnitureWorkshop furniture && !furniture.CanLeave()) || !PersistBeforeSwitch();
         if (!e.Cancel)
         {
             releaseCentre?.Close();
+            rememberMapView?.Invoke();
             SaveWindowPlacement();
             draftTimer.Stop();
         }

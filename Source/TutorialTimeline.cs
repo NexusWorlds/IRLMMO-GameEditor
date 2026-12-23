@@ -15,6 +15,11 @@ internal sealed partial class TutorialWorkspace
     private static string Baseline=>Path.Combine(AppContext.BaseDirectory,"Tutorials.json");
     private static string Draft=>Path.Combine(AppContext.BaseDirectory,"drafts","Tutorials.json");
     private TutorialDocument doc;
+    string staged="";
+    internal string? StageChanges(){
+        if(staged==WorkspaceState.Hash(doc))return null;
+        doc.Validate();doc.Write(Draft);return Draft;
+    }
     private TutorialCourse course=TutorialCourse.All.Single(c=>c.Id=="hunter");
     private string mode="guided";
     private TutorialGroup? onboarding;
@@ -41,6 +46,7 @@ internal sealed partial class TutorialWorkspace
         var potionArt=Path.Combine(AppContext.BaseDirectory,"TutorialPotion.png");
         if(File.Exists(potionArt)){var bitmap=new System.Windows.Media.Imaging.BitmapImage(new Uri(potionArt));bitmap.Freeze();combatArt["icon_inventory_minor_healing_tonic"]=bitmap;}
         doc=TutorialDocument.Open(File.Exists(Draft)?Draft:Baseline);
+        staged=WorkspaceState.Hash(TutorialDocument.Open(Baseline));
         if(File.Exists(Draft))MergeUpdatedDefaults(doc);
         DockPanel.SetDock(status,Dock.Bottom);Children.Add(status);
         var tools=new WrapPanel{Margin=new(4),Background=CombatCanvas.Brush("#EAF0F6")};

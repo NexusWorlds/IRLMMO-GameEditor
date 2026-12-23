@@ -122,6 +122,8 @@ internal static partial class DungeonFiles
             catch(InvalidDataException error){issues.Add(error.Message);}
         }
         else if(dungeon.Objects.Any(o=>o.ArenaRole!=null))issues.Add("Use arena props on arena maps only.");
+        if(!dungeon.CombatTools&&dungeon.HasCombat)issues.Add("Enable combat or remove enemies and encounters.");
+        if(dungeon.WorldEvents!=null)try{ZoneEventDesigner.Validate(dungeon,project);}catch(InvalidDataException ex){issues.Add(ex.Message);}
         if(dungeon.ProjectSite is {} site && ProjectDesigner.Error(dungeon,site) is {} errorSite)issues.Add(errorSite);
         issues.AddRange(MapTravel.Errors(dungeon,project));
         if(dungeon.Id=="frostlight_bellrunner")
@@ -139,7 +141,7 @@ internal static partial class DungeonFiles
                 issues.Add($"{encounter.Name} needs a rule that starts it.");
         }
         if (string.IsNullOrWhiteSpace(dungeon.Name))
-            issues.Add("Give the dungeon a name.");
+            issues.Add("Give the map a name.");
         if (dungeon.Width is < 1 or > 1024 || dungeon.Height is < 1 or > 1024 || dungeon.MetersPerTile is < 0.1m or > 100m)
             issues.Add("Use dimensions from 1 to 1024 tiles and a tile size from 0.1 to 100 metres.");
         if (dungeon.MinimumRecommendedLevel < 1 || dungeon.MaximumRecommendedLevel < dungeon.MinimumRecommendedLevel ||
@@ -237,9 +239,12 @@ internal static partial class DungeonFiles
             switch (obj.Kind)
             {
                 case DungeonObjectKind.Enemy:
+                    if (dungeon.Kind == MapKind.AdventureZone &&
+                        (dungeon.Encounters.FirstOrDefault(e=>e.Id==obj.EncounterId)?.RespawnDelay ?? obj.RespawnDelay) is < 0 or > 86400)
+                        issues.Add($"{obj.Name} needs a respawn delay from 0 to 86400 seconds.");
                     if (!content.Enemies.Any(enemy => enemy.Id == obj.ContentId))
                         issues.Add($"{obj.Name} refers to an enemy missing from the draft.");
-                    if (string.IsNullOrWhiteSpace(obj.Name) || !Enum.IsDefined(obj.Difficulty) || obj.Level < 1 ||
+                    if (string.IsNullOrWhiteSpace(obj.Name) || !Enum.IsDefined(obj.Difficulty) || (dungeon.Zone==null && obj.Level < 1) ||
                         obj.AggroMeters < 0 || obj.HealthMultiplier <= 0 || obj.AttackMultiplier < 0 ||
                         obj.ArmorMultiplier < 0 || obj.SpellPowerMultiplier < 0 || obj.MagicResistanceMultiplier < 0)
                         issues.Add($"{obj.Name} has invalid encounter settings.");
@@ -339,7 +344,15 @@ internal static partial class DungeonFiles
         if (issues.Count > 0)
             throw new InvalidDataException(string.Join(Environment.NewLine, issues));
 
-        var assets = UsedArt(dungeon).Select(id => project.Assets.Single(asset => asset.Id == id)).ToArray();
+        var book=project.Workspace?.Queues??project.Workspace?.PublishedQueues;
+        var extras=Array.Empty<string>();
+        if(book!=null){
+            var queues=dungeon.Objects.Where(n=>(int)n.Kind==1&&n.Interactable&&n.ContentId!=null)
+                .Select(n=>book.Services.GetValueOrDefault(n.ContentId!)).ToHashSet();
+            var ids=book.Queues.Where(q=>queues.Contains(q.Id)).SelectMany(q=>q.Maps).ToHashSet();
+            extras=project.Dungeons.Where(m=>ids.Contains(m.Id)&&m.Arena!=null).SelectMany(UsedArt).Except(UsedArt(dungeon)).ToArray();
+        }
+        var assets = UsedArt(dungeon).Concat(extras).Select(id => project.Assets.Single(asset => asset.Id == id)).ToArray();
         var links = Dependencies(dungeon, content);
         var keys = links.Select(link => (link.Category, link.Record.Id)).ToHashSet();
         var enhancedEncounters = dungeon.Encounters.Count > 0 || dungeon.Objects.Any(obj => obj.Difficulty != DungeonDifficulty.Medium) ||
@@ -354,12 +367,21 @@ internal static partial class DungeonFiles
         if (!string.IsNullOrWhiteSpace(dungeon.UnlockQuestId) && !content.Quests.Any(quest => quest.Id == dungeon.UnlockQuestId))
             throw new InvalidDataException("Select an Unlock Quest from this content snapshot before exporting.");
         var layout = JsonSerializer.SerializeToNode(dungeon, Json)!.AsObject();
+        if(dungeon.EventMap!=true)layout.Remove("eventMap");
+        layout.Remove("eventCombat");
         // Generated shadows are standard tiles at runtime. Ownership only matters in a draft.
         if (dungeon.Tiles.Any(t=>t.GeneratedShadow))
             foreach (var tile in layout["tiles"]!.AsArray()) tile!.AsObject().Remove("generatedShadow");
+        if (dungeon.Kind != MapKind.AdventureZone && layout["encounters"] is System.Text.Json.Nodes.JsonArray encounters)
+            foreach (var encounter in encounters) encounter!.AsObject().Remove("respawnSeconds");
         var placements=layout["objects"]!.AsArray();
         for(int i=0;i<dungeon.Objects.Count;i++){
             var obj=dungeon.Objects[i];
+            if ((dungeon.Kind != MapKind.AdventureZone || obj.Kind != DungeonObjectKind.Chest) &&
+                placements[i]!["prize"] is System.Text.Json.Nodes.JsonObject reward) { reward.Remove("zoneChestSeconds"); reward.Remove("zoneChestPolicy"); }
+            if (dungeon.Kind != MapKind.AdventureZone || obj.Kind != DungeonObjectKind.Enemy || obj.EncounterId != null)
+                placements[i]!.AsObject().Remove("respawnSeconds");
+            if(dungeon.Kind==MapKind.AdventureZone&&obj.Kind==DungeonObjectKind.Enemy)placements[i]!["level"]=1; // Initial client placeholder, replaced by the viewer or combat level.
             if(obj.Kind is not (DungeonObjectKind.Npc or DungeonObjectKind.Enemy))continue;
             var leader=PatrolPlan.Leader(dungeon,obj);
             var npc=obj.Kind==DungeonObjectKind.Npc?content.Npcs.FirstOrDefault(n=>n.Id==obj.ContentId):null;
@@ -381,7 +403,7 @@ internal static partial class DungeonFiles
         }
         for(int i=0;i<dungeon.Objects.Count;i++)
             if(dungeon.Objects[i] is {Kind:DungeonObjectKind.Harvest,Prize:{} node})
-                placements[i]!["prize"]=JsonSerializer.SerializeToNode(node with {Lines=[],Minimum=0,Maximum=0,Duplicates=false},Json);
+                placements[i]!["prize"]=JsonSerializer.SerializeToNode(node with {Lines=[],Minimum=0,Maximum=0,Duplicates=false,ZoneHarvestLimit=dungeon.Kind==MapKind.AdventureZone?node.ZoneHarvestLimit:0},Json);
         var generated = images.RescueAssets(dungeon, content, layout, assets);
         if (DungeonHarvestArt.PrepareExport(dungeon, layout, assets) is {} harvest) generated.Add(harvest);
         var exportAssets = assets.Concat(generated.Select(entry => entry.Asset)).ToArray();
@@ -395,7 +417,8 @@ internal static partial class DungeonFiles
             using(var archive = ZipFile.Open(temporary, ZipArchiveMode.Create))
             {
             var definition = JsonSerializer.SerializeToNode(new { formatVersion,
-                kind = "handcrafted", dungeon = layout, assets = exportAssets, admission = string.IsNullOrWhiteSpace(dungeon.UnlockQuestId) ? "private" : "questUnlock", enemyLevelPolicy = "placementFixed", rewardPolicy = formatVersion>=8?"instance":"fixed" }, Json)!.AsObject();
+                kind = "handcrafted", dungeon = layout, assets = exportAssets, admission = string.IsNullOrWhiteSpace(dungeon.UnlockQuestId) ? "private" : "questUnlock", enemyLevelPolicy = dungeon.Kind==MapKind.AdventureZone?"activeClass":"placementFixed", rewardPolicy = formatVersion>=8?"instance":"fixed" }, Json)!.AsObject();
+            if(extras.Length>0)definition["arenaSheets"]=JsonSerializer.SerializeToNode(extras);
             if (enhancedEncounters)
                 definition["enemyDifficultyProfiles"] = JsonSerializer.SerializeToNode(DungeonEnemyDifficulty.Profiles.Select(profile => new
                 {
@@ -406,6 +429,9 @@ internal static partial class DungeonFiles
                 using var entry=archive.CreateEntry("dungeon.json").Open();
                 JsonSerializer.Serialize(entry,definition,new JsonSerializerOptions(Json){WriteIndented=false});
             }else Write(archive, "dungeon.json", definition);
+            // Keep editable metadata in the staff archive only, separate from the player layout.
+            using(var source=archive.CreateEntry("authoring.json").Open())
+                JsonSerializer.Serialize(source,dungeon,JsonSerializerOptions.Web);
             Write(archive, "linked-content.json", new
             {
                 worldDungeonQuests = DungeonQuestRules.World(dungeon,content).Select(q=>DungeonQuestRules.ExportWorld(q,content)),

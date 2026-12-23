@@ -102,14 +102,42 @@ public partial class MainWindow
                     box.Children.Add(owner.Hint("Clear artwork to restore the overworld icon."));
                 box.Children.Add(owner.Hint("Uses the overworld minigame. Gathering level determines available materials. Performance affects bonus materials and profession XP."));
                 if(p.Lines.Count>0)box.Children.Add(owner.Hint("This draft has an old loot table. It is ignored for harvests and omitted from export."));
-                Fields(box,("Minimum profession level","Level",false),("Harvest limit per run","Charges",false),("Respawn delay (seconds)","Respawn",false));
+                Fields(box,("Minimum profession level","Level",false));
+                bool adventure=d.Kind==MapKind.AdventureZone;
+                if(adventure){
+                    Fields(box,("Harvest limit (0 = unlimited)",nameof(p.ZoneHarvestLimit),false),
+                        ("Respawn delay (seconds)",nameof(p.ZoneDelay),false));
+                    box.Children.Add(owner.Hint("0 harvest limit keeps this node returning. Set 1 to 1000 for a finite supply. A delay of 0 uses the 120-second default."));
+                }else{
+                    Fields(box,("Harvest limit per run","Charges",false),("Respawn delay (seconds)","Respawn",false));
+                    box.Children.Add(owner.Hint("Set delay to 0 for immediate reuse until depleted."));
+                }
                 Check(box,"Personal harvests",nameof(p.Personal));
-                box.Children.Add(owner.Hint("Only the gatherer receives items. Shared nodes use one limit and timer for the party. Set delay to 0 for immediate reuse until depleted."));
+                box.Children.Add(owner.Hint(adventure
+                    ? "Only the gatherer receives items. Personal timers and limits follow each character across runs. Finite personal limits reset daily at midnight in Vancouver. The respawn timer still applies. Shared nodes use one timer and limit per party run."
+                    : "Only the gatherer receives items. Personal nodes track each player's timer and limit separately. Shared nodes use one timer and limit for the party."));
                 Fields(box,("Random group (blank for fixed)","Pool",false),("Active nodes in group","Active",false));
                 return;
             }
             else{
-                box.Children.Add(owner.Hint("One opening per instance. Gold goes to each human present. Items use party rolls unless marked for everyone."));
+                if(d.Kind==MapKind.AdventureZone){
+                    box.Children.Add(owner.Hint("Personal treasure. Each character rolls their own loot and receives their own gold. Only their active quests count."));
+                    box.Children.Add(Pick("Reset policy",p.ChestPolicy,
+                        [new Choice("timed","Timed"),new Choice("daily","Daily"),new Choice("once","Once ever")],v=>{
+                            p.ZoneChestPolicy=v;
+                            if(p.ChestDelay==0)p.ChestDelay=1800;
+                            Changed();RenderInspector();
+                        }));
+                    if(p.ChestPolicy=="timed"){
+                        Fields(box,("Chest respawn (seconds)",nameof(p.TimedChestSeconds),false));
+                    }
+                    box.Children.Add(owner.Hint(p.ChestPolicy switch {
+                        "daily"=>"Available again at midnight in Vancouver, even if the character stays in the zone.",
+                        "once"=>"One opening per character permanently, including across instances.",
+                        _=>"Default 1800 seconds (30 minutes). Choose 1 to 86400. Cooldowns follow each character between instances."
+                    }));
+                }
+                else box.Children.Add(owner.Hint("One opening per instance. Gold goes to each human present. Items use party rolls unless marked for everyone."));
                 Fields(box,("Gold per player","Gold",false));
             }
             Fields(box,("Minimum random draws","Minimum",false),("Maximum random draws","Maximum",false));
@@ -124,7 +152,7 @@ public partial class MainWindow
                 row.Children.Add(owner.RecordLookup("Reward item","Item",owner.working.Items,false));
                 Fields(row,("Minimum quantity","Low",false),("Maximum quantity","High",false),("Weight if random","Weight",false));
                 Check(row,"Guaranteed","Guaranteed");
-                Check(row,"Give each eligible player","Each");
+                if(d.Kind!=MapKind.AdventureZone)Check(row,"Give each eligible player","Each");
                 row.Children.Add(owner.RecordLookup("Requires active quest","Quest",owner.working.Quests,true));
                 row.Children.Add(owner.Button("Remove item",()=>{p.Lines.Remove(line);Changed();RenderInspector();}));
                 box.Children.Add(new Expander{Header=owner.working.Items.FirstOrDefault(i=>i.Id==line.Item)?.Name??"Choose item",Content=row,IsExpanded=p.Lines.Count==1});

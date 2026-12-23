@@ -29,10 +29,14 @@ internal sealed class SeasonDefinition
     public DateTime? EndsUtc { get; set; }
     public IRLMMO.Activities.ArenaRules? Arena {get;set;}
     public IRLMMO.Activities.ProjectRules? Project {get;set;}
+    public IRLMMO.Activities.GuildProjectRules? GuildProject {get;set;}
     public int Snow { get; set; } = 60;
     public bool World { get; set; } = true;
     public bool Home { get; set; } = true;
     public bool Guild { get; set; } = true;
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Activities.SeasonMapPlan? MapPlan {get;set;}
+    internal IRLMMO.Activities.SeasonMapPlan Plan=>MapPlan??IRLMMO.Activities.SeasonMapPlan.Defaults(Id);
     public List<SeasonLink> Links { get; set; } = [];
     public Dictionary<string,byte[]> Art { get; set; } = [];
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
@@ -49,7 +53,11 @@ internal sealed class SeasonDefinition
             throw new InvalidDataException("Use UTC dates with the end after the start.");
         if (Snow is <0 or >100 || Links.Distinct().Count() != Links.Count || Links.Any(l => !Kinds.Contains(l.Kind) ||
             !Regex.IsMatch(l.Id,@"\A[A-Za-z0-9_.:-]{1,128}\z"))) throw new InvalidDataException("Check weather settings and activity IDs.");
+        if(Id!="frostlight"&&(Arena!=null||Project!=null||GuildProject!=null||Links.Count!=0)&&Enabled)
+            throw new InvalidDataException("Only Frostlight has linked gameplay. Start a new seasonal preset for weather and artwork.");
+        Plan.Validate(false);
         Arena?.Validate();
+        GuildProject?.Validate();
         if(Enabled)Project?.Validate(StartsUtc,EndsUtc);
         long pixels = 0;
         foreach (var (key, bytes) in Art)
@@ -149,8 +157,10 @@ internal sealed class SeasonDefinition
         using var delivery=new MemoryStream();
         using(var zip=new ZipArchive(delivery,ZipArchiveMode.Create,true))
         {
-            if(Enabled && Arena is {Layout:null})throw new InvalidDataException("Attach a Dungeon Editor arena before publishing this legacy draft.");
-            var header=JsonSerializer.SerializeToUtf8Bytes(new { schema=1,Id,Title,Enabled,StaffOnly,StartsUtc,EndsUtc,Links,Arena,Project,sha256,bytes=data.Length,baseRevision },Json);
+            if(Enabled && Arena is {Layout:null})throw new InvalidDataException("Attach a Map Editor arena before publishing this legacy draft.");
+            Plan.Validate(Enabled);
+            if(Enabled&&Project!=null&&Plan.ProjectMap==null)throw new InvalidDataException("Select a community tree map in Maps & entry.");
+            var header=JsonSerializer.SerializeToUtf8Bytes(new { schema=MapPlan==null?1:2,Id,Title,Enabled,StaffOnly,StartsUtc,EndsUtc,Links,MapPlan,Arena,Project,GuildProject,sha256,bytes=data.Length,baseRevision },Json);
             if(header.Length>65536)throw new InvalidDataException("Arena and activity metadata exceed 64 KiB. Reduce layout complexity.");
             Add(zip,"definition.json",header);
             Add(zip,sha256+".irlseason",data);

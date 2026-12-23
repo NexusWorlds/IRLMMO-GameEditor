@@ -61,6 +61,44 @@ internal partial class SceneCheck
         object? Call(string name,params object[] args)=>type.GetMethod(name,flags)!.Invoke(ws,args);
         typeof(MainWindow).GetField("dungeonProject",flags)!.SetValue(owner,saved);
         Call("OpenMapRecord",village);
+        foreach (var subject in new object[]{new DungeonObject(),new DungeonEncounter{Name="Scouts"}})
+        {
+            var settings=(StackPanel)Call("RespawnSettings",subject)!;
+            settings.Measure(new Size(340,220));settings.Arrange(new Rect(0,0,340,220));
+            var field=((StackPanel)settings.Children[0]).Children.OfType<TextBox>().Single();
+            field.Dispatcher.Invoke(() => {},System.Windows.Threading.DispatcherPriority.DataBind);
+            Check(field.Text=="300",$"Inspector default timer {field.DataContext?.GetType()} received '{field.Text}' ({field.GetBindingExpression(TextBox.TextProperty)?.Status})");
+            field.SetCurrentValue(TextBox.TextProperty,"0");
+            field.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
+            Check(subject is DungeonObject{RespawnSeconds:0} or DungeonEncounter{RespawnSeconds:0},"Inspector zero timer");
+        }
+        Console.WriteLine("PASS solo and grouped respawn inspector bindings");
+        var resources=new StackPanel();
+        var resource=new DungeonObject{Kind=DungeonObjectKind.Harvest,Prize=new(){Profession="mining",Charges=3}};
+        Call("RewardSettings",resources,new DungeonDefinition{Zone=new()},resource);
+        resources.Measure(new Size(340,900));resources.Arrange(new Rect(0,0,340,900));
+        resources.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.DataBind);
+        var fields=resources.Children.OfType<StackPanel>().Single(p=>ReferenceEquals(p.DataContext,resource.Prize)).Children
+            .OfType<StackPanel>().SelectMany(p=>p.Children.OfType<TextBox>()).ToDictionary(t=>t.GetBindingExpression(TextBox.TextProperty)!.ParentBinding.Path.Path);
+        Check(fields["ZoneHarvestLimit"].Text=="0"&&fields["ZoneDelay"].Text=="120"&&!fields.ContainsKey("Charges"),"zone harvest inspector defaults");
+        fields["ZoneDelay"].SetCurrentValue(TextBox.TextProperty,"90");
+        fields["ZoneDelay"].GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
+        Check(resource.Prize!.Respawn==90&&resource.Prize.Charges==3,"zone timer binding");
+        Console.WriteLine("PASS harvest inspector unlimited and timer");
+        var cache=new DungeonObject{Kind=DungeonObjectKind.Chest,Prize=new(){Gold=10,Minimum=0,Maximum=0}};
+        foreach(bool zoneMode in new[]{true,false}){
+            var box=new StackPanel();
+            Call("RewardSettings",box,new DungeonDefinition{Zone=zoneMode?new AdventureZone():null},cache);
+            box.Measure(new Size(340,900));box.Arrange(new Rect(0,0,340,900));
+            box.Dispatcher.Invoke(()=>{},System.Windows.Threading.DispatcherPriority.DataBind);
+            var timer=box.Children.OfType<StackPanel>().Single(p=>ReferenceEquals(p.DataContext,cache.Prize)).Children
+                .OfType<StackPanel>().SelectMany(p=>p.Children.OfType<TextBox>()).SingleOrDefault(t=>t.GetBindingExpression(TextBox.TextProperty)?.ParentBinding.Path.Path=="TimedChestSeconds");
+            Check(zoneMode ? timer?.Text=="1800" : timer==null,"chest inspector scope");
+            if(timer==null)continue;
+            timer.SetCurrentValue(TextBox.TextProperty,"0");timer.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
+            Check(cache.Prize!.ChestDelay==0&&cache.Prize.Error(false)!=null,"invalid zero in timed mode");
+        }
+        Console.WriteLine("PASS personal chest inspector and dungeon controls");
         var canvas=(DungeonCanvas)type.GetField("canvas",flags)!.GetValue(ws)!;
         canvas.Artwork=(id,index)=>images.Tile(sheet.Asset,index);
         var ui=(DockPanel)Call("BuildTravel",village,new Action(()=>{}))!;

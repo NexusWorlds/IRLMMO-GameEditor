@@ -16,7 +16,27 @@ internal record ReleasePack(string Platform,string Name,long Bytes,string Hash,s
 }
 internal record ReleasePreview(string Android,string Windows,ReleasePack[] Files)
 {
-    public bool CanSign => Files.Length==26 && Files.All(x=>x.Bytes>0 && x.Baseline!=null) &&
+    public string? DownloadIssue {
+        get {
+            // Android validates all manifest entries, even when a bundled pack has no parts.
+            var android=Files.Where(f=>f.Platform=="Android").ToArray();
+            foreach(var file in android){
+                var limit=file.Name switch {
+                    "media.index"=>2,"documents.irlpak"=>8,"combat-vfx.irlpak"=>16,
+                    "enemies.irlpak" when int.TryParse(Android,out int build)&&build>=770=>48,
+                    "avatar.irlpak" or "pets.irlpak" or "enemies.irlpak" or "inventory.irlpak"=>32,_=>128
+                };
+                if(file.Bytes>limit*1048576L)
+                    return $"Android checks even bundled packs. {file.Name} is {file.Bytes/1048576d:F1} MiB and exceeds the {limit} MiB limit. A client update is required.";
+            }
+            int winLimit=Version.TryParse(Windows,out var win)&&win>=new Version(0,0,179)?48:32;
+            if(Files.Any(f=>f.Platform=="Windows"&&f.Name=="enemies.irlpak"&&f.Changed&&f.Bytes>winLimit*1048576L))
+                return $"Windows {Windows} supports enemy replacements up to {winLimit} MiB.";
+            return android.Sum(x=>x.Bytes)>512*1048576L?"Android manifest exceeds the 512 MiB limit.":null;
+        }
+    }
+    public bool CanSign => Complete && DownloadIssue==null;
+    public bool Complete => Files.Length==26 && Files.All(x=>x.Bytes>0 && x.Baseline!=null) &&
         new[]{"Android","Windows"}.All(platform=>{
             var rows=Files.Where(x=>x.Platform==platform);
             return PackSet.Valid(platform,rows.Select(x=>new KeyValuePair<string,string>(x.Name,x.Baseline!))) &&
@@ -104,11 +124,50 @@ internal record ReleaseProjects(string Root,string Android,string Windows)
         if(Attribute("package")!="com.nexusworlds.irlmmo")throw new InvalidDataException("This AAB belongs to another app.");
         return Attribute("versionCode");
     }
+    internal void RecoverBaselines()
+    {
+        if(!File.Exists(WindowsBase)){
+            string archive=Path.Combine(Desktop,"artifacts","Windows-"+Windows);
+            string saved=Path.Combine(archive,Path.GetFileName(WindowsBase));
+            if(File.Exists(saved)){
+                var packs=PackSet.Read("Windows",saved)??throw new InvalidDataException("Invalid Windows release baseline.");
+                string client=Path.Combine(archive,"Client");
+                var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(Path.Combine(client,"IRLMMO.Desktop.exe")).ProductVersion;
+                if(version?.Split('+')[0]!=Windows)throw new InvalidDataException("The archived Windows client version differs from the target.");
+                foreach(var (name,hash) in packs){
+                    if(name is "layouts.irlpak" or "combat-vfx.irlpak")continue; // Embedded in the release.
+                    if(!PackReceipt.HashFile(Path.Combine(client,"Content","packs",name)).Equals(hash,StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException($"The archived Windows {name} differs from its baseline.");
+                }
+                Directory.CreateDirectory(Path.GetDirectoryName(WindowsBase)!);
+                Create(WindowsBase,JsonSerializer.SerializeToUtf8Bytes(packs,new JsonSerializerOptions{WriteIndented=true}));
+            }
+        }
+        if(File.Exists(AndroidBase)&&File.Exists(Documents))return;
+        var app=Path.Combine(AndroidRoot,"app");
+        (Dictionary<string,string> Packs,byte[] Docs)? found=null;
+        foreach(var dir in new[]{Path.GetDirectoryName(Documents)!,Path.Combine(app,"release"),Path.Combine(app,"build","outputs","bundle","release")}){
+            var path=Path.Combine(dir,"app-release.aab");
+            if(!File.Exists(path))continue;
+            using var bundle=ZipFile.OpenRead(path);
+            if(BundleVersion(bundle)!=Android)continue;
+            var candidate=ReadBundle(bundle);
+            if(found is {} prior && !prior.Packs.SequenceEqual(candidate.Packs))
+                throw new InvalidDataException($"Conflicting bundles for Android {Android}. Select the original release AAB in Build setup.");
+            found=candidate;
+        }
+        if(found is {} match)SaveBundle(match.Packs,match.Docs);
+    }
     public void ImportBundle(string path)
     {
         using var bundle=ZipFile.OpenRead(path);
         var code=BundleVersion(bundle);
         if(code!=Android)throw new InvalidDataException($"This AAB is Android {code}. Select the exact Play bundle for build {Android}.");
+        var match=ReadBundle(bundle);
+        SaveBundle(match.Packs,match.Docs);
+    }
+    static (Dictionary<string,string> Packs,byte[] Docs) ReadBundle(ZipArchive bundle)
+    {
         var table=new Dictionary<string,string>();
         byte[] docs=[];
         foreach(var name in "avatar combat-vfx crafting documents enemies interface interiors inventory music pets sounds world media.index".Split(' ')){
@@ -122,6 +181,10 @@ internal record ReleaseProjects(string Root,string Android,string Windows)
                 table[file]=Convert.ToHexString(SHA256.HashData(docs));
             }else table[file]=Convert.ToHexString(SHA256.HashData(stream));
         }
+        return (table,docs);
+    }
+    void SaveBundle(Dictionary<string,string> table,byte[] docs)
+    {
         if(File.Exists(AndroidBase)){
             var previous=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(AndroidBase))!;
             if(previous.Count!=table.Count||table.Any(x=>previous.GetValueOrDefault(x.Key)!=x.Value))
@@ -132,10 +195,10 @@ internal record ReleaseProjects(string Root,string Android,string Windows)
         Directory.CreateDirectory(Path.GetDirectoryName(Documents)!);
         if(!File.Exists(Documents))Create(Documents,docs);
         if(!File.Exists(AndroidBase))Create(AndroidBase,JsonSerializer.SerializeToUtf8Bytes(table,new JsonSerializerOptions{WriteIndented=true}));
-        static void Create(string destination,byte[] bytes){
-            var tmp=destination+"."+Guid.NewGuid().ToString("N")+".tmp";
-            try{File.WriteAllBytes(tmp,bytes);File.Move(tmp,destination);}finally{File.Delete(tmp);}
-        }
+    }
+    static void Create(string destination,byte[] bytes){
+        var tmp=destination+"."+Guid.NewGuid().ToString("N")+".tmp";
+        try{File.WriteAllBytes(tmp,bytes);File.Move(tmp,destination);}finally{File.Delete(tmp);}
     }
 }
 
@@ -214,14 +277,11 @@ internal sealed class ReleaseJob : IDisposable
             File.WriteAllText(Path.Combine(temp,"Start here.txt"),$"""
                 {name}
                 Only client content is included. Leave the signed ZIP intact.
-                1. Open Staff Portal > Editor snapshot > Create pack code.
-                2. In Releases > Transfer & verify, select the Feed ZIP, paste the code and choose Upload & validate.
-                3. Check Android {Preview.Android}, Windows {Preview.Windows}, revision and downloads.
-                   An empty platform restores its bundled packs. Verify both apps are already distributed.
-                4. Confirm Publish client packs and wait for both API checks. For manual delivery use Release Manager > Game content.
-                5. Return to login on each device, accept the update and restart if prompted.
-                Keep the active feed separate. Never extract a content ZIP into it.
-                Keep UI exports on the editor PC. Re-add these files to carry them into the next release.
+                1. Open Release Manager and choose Game content.
+                2. Select the signed ZIP in Feed and check the target builds, Android {Preview.Android} and Windows {Preview.Windows}.
+                3. Publish and verify downloads. Keep the ZIP intact.
+                4. Return to login on each device and accept the update.
+                The UI exports folder contains recovery copies for the editor.
                 """);
             Directory.Move(temp,path);
             return path;

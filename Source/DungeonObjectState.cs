@@ -2,7 +2,7 @@ namespace IRLMMO.GameEditor;
 
 internal sealed partial class DungeonPlaytest
 {
-    internal sealed record ObjectSnapshot(DungeonCell Cell, DungeonDisposition Disposition, bool Open, bool Activated, bool Defeated);
+    internal sealed record ObjectSnapshot(DungeonCell Cell, DungeonDisposition Disposition, bool Open, bool Activated, bool Defeated, long? RespawnAt, bool Cleared);
 
     internal sealed class ObjectState(DungeonObject prop)
     {
@@ -20,6 +20,8 @@ internal sealed partial class DungeonPlaytest
         internal bool Open { get; private set; } = prop.StartsOpen;
         internal bool Activated { get; set; }
         internal bool Defeated { get; set; }
+        internal long? RespawnAt { get; set; }
+        internal bool Cleared { get; set; }
 
         internal bool HidesSight(long now) => Prop.Kind == DungeonObjectKind.Gate && !Defeated &&
             (!Open || Openness(now) * 100 < (Prop.InteractionVisual?.PassableAtPercent ?? 100));
@@ -62,11 +64,11 @@ internal sealed partial class DungeonPlaytest
             moveDuration = instantly ? 0 : Prop.InteractionVisual?.StateDuration ?? 0;
         }
 
-        internal ObjectSnapshot Snapshot() => new(Cell, Disposition, Open, Activated, Defeated);
+        internal ObjectSnapshot Snapshot() => new(Cell, Disposition, Open, Activated, Defeated, RespawnAt, Cleared);
 
         internal void Restore(ObjectSnapshot state)
         {
-            (Cell, Disposition, Open, Activated, Defeated) = state;
+            (Cell, Disposition, Open, Activated, Defeated, RespawnAt, Cleared) = state;
             stateDuration = moveDuration = 0;
             openingFrom = Open ? 1 : 0;
             (fromX, fromY) = (Cell.X, Cell.Y);

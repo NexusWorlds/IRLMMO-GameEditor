@@ -2,18 +2,23 @@
  <UserControl.Resources>
   <Style x:Key="LabelText" TargetType="TextBlock"><Setter Property="Margin" Value="4,12,4,5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#25445C"/></Style>
   <Style TargetType="CheckBox"><Setter Property="Margin" Value="6,9,18,9"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
-  <Style TargetType="TabItem"><Setter Property="Padding" Value="14,9"/></Style>
+  <Style TargetType="TabItem"><Setter Property="Padding" Value="10,9"/></Style>
  </UserControl.Resources>
  <DockPanel Margin="12">
   <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
    <ComboBox x:Name="Preset" SelectedIndex="0" Width="138" VerticalAlignment="Center" Margin="3"><ComboBoxItem Content="Frostlight Festival"/><ComboBoxItem Content="Valentine’s Day"/><ComboBoxItem Content="Easter"/><ComboBoxItem Content="Halloween"/><ComboBoxItem Content="Custom"/><ComboBoxItem Content="Christmas"/></ComboBox>
-   <Button Content="New event" Click="NewEvent" Margin="3" Padding="10,6"/>
-   <Button Content="Open draft" Click="OpenDraft" Margin="3" Padding="10,6"/>
-   <Button Content="Save draft" Click="SaveDraft" Margin="3" Padding="10,6"/>
-   <Button Content="Attach arena map" Click="EditArena" Margin="3" Padding="10,6"/>
-   <Button Content="Publish Frostlight" Click="PublishSeason" Margin="3" Padding="10,6" ToolTip="Apply the current schedule, visibility and linked content through the staff portal."/>
-   <Button Content="Export season…" Click="Export" Background="#17695F" Foreground="White" Margin="3" Padding="12,6"/>
+   <Button Content="Start new event" Click="NewEvent" Margin="3" Padding="12,7" ToolTip="Prepare an enabled staff preview with defaults. Nothing is sent yet."/>
+   <Button x:Name="PublishNow" Content="Publish now" Click="PublishSeason" Margin="3" Padding="16,7" Background="#17695F" Foreground="White" ToolTip="Publish this event to the selected audience. Vancouver dates still apply."/>
+   <Button x:Name="PushSettings" Content="Sync settings" Click="PublishSeason" Margin="3" Padding="16,7" Background="#17695F" Foreground="White" ToolTip="Send your changes to the published event. Keep the edition to preserve progress."/>
+   <Button Content="Open synced event" Click="PickSynced" Margin="3" Padding="10,7" ToolTip="Choose a seasonal event downloaded by the main editor sync."/>
+   <Button Content="More" Click="SeasonTools" Margin="3" Padding="10,7"/>
   </WrapPanel>
+  <Border Padding="12,8" Background="#E3F1F3" DockPanel.Dock="Top" CornerRadius="6" Margin="0,0,0,8">
+   <StackPanel>
+    <TextBlock x:Name="SeasonTitle" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="15"/>
+    <TextBlock x:Name="SeasonHint" TextWrapping="Wrap" Margin="0,3,0,0"/>
+   </StackPanel>
+  </Border>
   <Border DockPanel.Dock="Bottom" Background="#E1F1EF" Padding="11" Margin="0,8,0,0">
    <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="#19584F"/>
   </Border>
@@ -26,32 +31,33 @@
        <StackPanel Margin="0,0,10,0"><TextBlock Text="Name" Style="{StaticResource LabelText}"/><TextBox x:Name="EventName" MaxLength="80"/></StackPanel>
        <StackPanel Grid.Column="1"><TextBlock Text="Event ID" Style="{StaticResource LabelText}"/><TextBox x:Name="EventId" MaxLength="48"/></StackPanel>
       </Grid>
-      <WrapPanel><CheckBox x:Name="EnabledFlag" Content="Enable event"/><CheckBox x:Name="Staff" Content="Staff only"/><Button Content="Check schedule" Click="CheckTime" Padding="8,4" Margin="3"/></WrapPanel>
-      <TextBlock Text="Optional calendar window  ·  UTC" Style="{StaticResource LabelText}"/>
+      <WrapPanel><CheckBox x:Name="EnabledFlag" Content="Enable event"/><CheckBox x:Name="Staff" Content="Staff only"/><Button Content="Check schedule" Click="CheckTime" ToolTip="Validate the draft against the current time in Vancouver. Use the main sync to download current settings." Padding="8,4" Margin="3"/></WrapPanel>
+      <TextBlock Text="Optional calendar window  ·  Vancouver time" Style="{StaticResource LabelText}"/>
       <WrapPanel>
        <TextBlock Text="Start" VerticalAlignment="Center" Margin="4,4,8,4"/><DatePicker x:Name="Start" Width="148"/><TextBox x:Name="StartTime" Width="66" Margin="4,0,16,0"/>
        <TextBlock Text="End" VerticalAlignment="Center" Margin="4,4,8,4"/><DatePicker x:Name="End" Width="148"/><TextBox x:Name="EndTime" Width="66" Margin="4,0,0,0"/>
       </WrapPanel>
       <TextBlock Text="Use 24-hour time (HH:mm). The start is inclusive and the end is exclusive. Clear either date for an open boundary." TextWrapping="Wrap" Margin="4,7" Foreground="#4B6276"/>
       <Separator Margin="0,12"/>
+      <TextBlock Text="Staff only limits this event to eligible testers. Clear it for public play. Each audience has separate project progress." TextWrapping="Wrap" Foreground="#744611" Margin="4,0,4,12"/>
       <TextBlock Text="Falling snow" FontSize="19" FontWeight="SemiBold"/>
       <DockPanel Margin="3,12,3,0">
        <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=Snow,Path=Value,StringFormat={}{0:0}%}" Width="55" TextAlignment="Right"/>
        <Slider x:Name="Snow" Minimum="0" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True"/>
       </DockPanel>
-      <WrapPanel><CheckBox x:Name="World" Content="Overworld and villages"/><CheckBox x:Name="Home" Content="House yards"/><CheckBox x:Name="Guild" Content="Guild courtyard"/></WrapPanel>
-      <TextBlock Text="Interiors stay dry. Set the slider to zero to use seasonal artwork alone. The server controls the live calendar and audience." TextWrapping="Wrap" Margin="4" Foreground="#4B6276"/>
+      <WrapPanel><CheckBox x:Name="World" Content="Overworld and villages"/><CheckBox x:Name="Home" Content="House yards"/><CheckBox x:Name="Guild" Content="Guild courtyard snow" ToolTip="Controls falling snow only. Open Guild project to add construction at the star."/></WrapPanel>
+      <TextBlock Text="These boxes control falling snow only. Frostlight construction is managed in Guild project. Set snowfall to zero for artwork alone. Interiors stay dry." TextWrapping="Wrap" Margin="4" Foreground="#4B6276"/>
      </StackPanel>
     </ScrollViewer>
    </TabItem>
-   <TabItem Header="Community project">
+   <TabItem x:Name="CommunityTab" Header="Community project">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
      <StackPanel Margin="18">
       <Border CornerRadius="6" Background="#E8F3F6" Padding="12" BorderThickness="1" BorderBrush="#C1DBE3">
        <StackPanel>
         <WrapPanel>
-         <Button Content="Sync from server" Click="PullSeason" Margin="0,0,8,6" Padding="12,6" Background="#176B70" Foreground="White"/>
-         <Button Content="Refresh progress" Click="RefreshTotals" Margin="0,0,8,6" Padding="12,6"/>
+         <Button Content="Reload from server" Click="PullSeason" ToolTip="Replace this draft with the published season. Save a copy of edits first." Margin="0,0,8,6" Padding="12,6" Background="#176B70" Foreground="White"/>
+         <Button Content="Refresh progress" Click="RefreshTotals" ToolTip="Read community Spirit totals only. For the courtyard, use Guild project > Check published settings." Margin="0,0,8,6" Padding="12,6"/>
         </WrapPanel>
         <TextBlock x:Name="ServerHeading" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
         <ProgressBar x:Name="ProjectMeter" Visibility="Collapsed" Height="12" Margin="0,7,0,3" Maximum="100" Foreground="#168375"/>
@@ -62,7 +68,28 @@
      </StackPanel>
     </ScrollViewer>
    </TabItem>
-   <TabItem Header="Festival appearance">
+   <TabItem x:Name="GuildTab" Header="Guild project">
+    <ScrollViewer x:Name="GuildScroll" VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="16">
+      <TextBlock Text="Guild courtyard  /  Centre star" FontSize="21" FontWeight="SemiBold" Margin="4,0,0,6"/>
+      <Border CornerRadius="6" Padding="12" Background="#E6F3F5" BorderBrush="#C1DBE3" BorderThickness="1">
+       <StackPanel>
+        <TextBlock x:Name="GuildLocal" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        <TextBlock x:Name="GuildRemote" TextWrapping="Wrap" Margin="0,6"/>
+        <TextBlock x:Name="GuildAdvice" TextWrapping="Wrap" Foreground="#754A14"/>
+        <WrapPanel Margin="0,9,0,0">
+         <Button x:Name="CheckGuildServer" Content="Check published settings" Click="InspectSeason" Padding="12,6" Background="#176B70" Foreground="White" Margin="0,0,8,3" ToolTip="Read the published archive without changing your draft. This cannot check an individual player account."/>
+         <Button Content="Reload from server" Click="PullSeason" Padding="12,6" Margin="0,0,8,3" ToolTip="Replaces local settings with the server copy. Save edits to a file first."/>
+         <Button Content="Troubleshoot a closed project" Click="ShowClosedHelp" Padding="12,6" Margin="0,0,8,3"/>
+        </WrapPanel>
+        <TextBlock TextWrapping="Wrap" Text="Check keeps edits. Reload replaces the draft. Sync settings sends edits to the server." Foreground="#375968"/>
+       </StackPanel>
+      </Border>
+      <StackPanel Name="GuildProjectHost"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem x:Name="InvitationTab" Header="Festival appearance">
     <Grid Margin="10">
      <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="344"/></Grid.ColumnDefinitions>
      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FestivalFields" Margin="4,0,12,20"/></ScrollViewer>
@@ -88,7 +115,7 @@
      </ScrollViewer>
     </Grid>
    </TabItem>
-   <TabItem Header="Activities &amp; rewards">
+   <TabItem x:Name="ActivityTab" Header="Activities &amp; rewards">
     <DockPanel Margin="18">
      <TextBlock DockPanel.Dock="Top" Text="Link existing content" FontSize="19" FontWeight="SemiBold"/>
      <TextBlock DockPanel.Dock="Top" Text="Choose a record or enter a server ID. Create the underlying content in its own editor. The server must validate each link and enforce availability and rewards." Margin="0,8" TextWrapping="Wrap"/>
@@ -96,6 +123,47 @@
      <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Content="Remove selected link" Click="Unlink" Margin="0,8" Padding="10,5"/>
      <ListBox x:Name="Links"/>
     </DockPanel>
+   </TabItem>
+   <TabItem Header="Maps &amp; entry" x:Name="MapsTab">
+    <Grid Margin="16,12">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="3*" MinWidth="340"/><ColumnDefinition Width="2*" MinWidth="270" MaxWidth="420"/></Grid.ColumnDefinitions>
+     <DockPanel Margin="0,0,18,0">
+      <TextBlock DockPanel.Dock="Top" Text="Map catalogue" FontSize="18" FontWeight="SemiBold"/>
+      <TextBlock DockPanel.Dock="Top" Margin="0,6,0,10" TextWrapping="Wrap" Text="Check a map to include it. Seasonal maps close when the event ends or you detach them. Permanent maps keep their normal access all year."/>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+       <TextBlock Text="Find map" VerticalAlignment="Center" Margin="0,0,10,0"/>
+       <TextBox x:Name="MapSearch" Padding="6,5" ToolTip="Search by name, type or ID"/>
+      </DockPanel>
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="MapRows"/></ScrollViewer>
+     </DockPanel>
+     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="6,0,12,0">
+       <TextBlock Text="Festival entrance" FontSize="18" FontWeight="SemiBold"/>
+       <TextBlock TextWrapping="Wrap" Margin="0,6,0,8" Text="Social → Festival takes players here. Choose a linked Event or Adventure Zone. Use Linked maps in Map Editor to build the onward routes. Private dungeons use matchmaking."/>
+       <ComboBox x:Name="EntryPicker" Padding="6" MinHeight="30" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+       <StackPanel x:Name="TreeLocation">
+        <TextBlock Text="Community tree" Style="{StaticResource LabelText}"/>
+        <ComboBox x:Name="TreePicker" Padding="6" MinHeight="30" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+        <TextBlock TextWrapping="Wrap" Text="Choose a linked map with the matching project marker. The tree follows the event schedule even on permanent maps." Margin="0,6,0,6"/>
+       </StackPanel>
+       <StackPanel x:Name="MatchLocation">
+        <TextBlock Text="Snowball Fight" Style="{StaticResource LabelText}"/>
+        <Button x:Name="ArenaLink" Click="OpenQueues" HorizontalContentAlignment="Left" Padding="8,6"/>
+        <TextBlock TextWrapping="Wrap" Text="Select this event in Arena queues. Assign the service in NPC Editor and place the NPC on an event map." Margin="0,6,0,6"/>
+       </StackPanel>
+       <Border Margin="0,14,0,0" Background="#E1EDF4" CornerRadius="5" Padding="12"><TextBlock x:Name="MapSummary" TextWrapping="Wrap" LineHeight="20"/></Border>
+      </StackPanel>
+     </ScrollViewer>
+    </Grid>
+   </TabItem>
+   <TabItem Header="Setup &amp; yearly guide" x:Name="GuideTab">
+    <ScrollViewer x:Name="GuideScroll" VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="20,14,20,24" MaxWidth="960" HorizontalAlignment="Left">
+      <TextBlock Text="Seasonal events" FontSize="23" FontWeight="SemiBold"/>
+      <TextBlock TextWrapping="Wrap" Margin="0,3,0,12" Text="Start new event loads defaults. Publish now sends a new season. Sync settings sends later edits. Connect to server pulls current events."/>
+      <StackPanel x:Name="GuideTopics"/>
+     </StackPanel>
+    </ScrollViewer>
    </TabItem>
   </TabControl>
  </DockPanel>

@@ -34,9 +34,9 @@ internal static class DungeonEnemyDifficulty
     }
 
     internal static DungeonEnemyPreview Evaluate(DungeonObject placement, Enemy enemy,
-        IReadOnlyDictionary<int, EnemyCombatValues>? curve)
+        IReadOnlyDictionary<int, EnemyCombatValues>? curve,int? previewLevel=null)
     {
-        var level = placement.Level;
+        var level = previewLevel??placement.Level;
         var stats = enemy.Stats;
         EnemyCombatValues? basis = null;
         if (curve is not null && curve.TryGetValue(level, out var atLevel))

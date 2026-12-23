@@ -18,7 +18,7 @@ public partial class MainWindow
         [17]=new("Select a design and place a copy in the starter cottage. Drag pieces, test four directions and compare scale against the originals.",
             "Save the separate furniture draft to retain the catalogue and room samples. Overlays show blocked and overlapping footprints.",
             "Stage client art for permanent pack review and export definitions separately for the server. Neither action publishes.", Packs, Server),
-        [16]=new("Choose a holiday template and set an optional UTC window.",
+        [16]=new("Choose a holiday template and set an optional Vancouver window.",
             "Review the outdoor art and link catalogue or server IDs. Save the seasonal draft separately.",
             "Export a seasonal ZIP for the server. Live activation requires seasonal support in the admin portal.", Server, Manual),
         [9]=new("Filter settings by name and read the unit and allowed range before changing the value.",

@@ -16,6 +16,7 @@ public partial class MainWindow
     private FrameworkElement? dungeonWorkspace;
     private const int DungeonSection = 6;
     private Action<DungeonDefinition>? openDungeonRecord;
+    private Action? rememberMapView;
 
     private FrameworkElement BuildDungeonWorkspace()
     {
@@ -27,13 +28,20 @@ public partial class MainWindow
     private sealed partial class DungeonWorkspace
     {
         private enum Tool { Select, Paint, Erase, Entrance, Exit, Place, MoveObject, RuleDestination, Pattern, SmartWall, Perimeter,
-            PlacePattern, PlaceAnimated, SelectArea, MoveArea, PasteArea, Terrain, Room, Corridor, Flood, Decorate, Replace, ArenaProp, ProjectSite, Waypoint }
+            PlacePattern, PlaceAnimated, SelectArea, MoveArea, PasteArea, Terrain, Room, Corridor, Flood, Decorate, Replace, ArenaProp, ProjectSite, WorldEvent, Waypoint }
 
         private readonly MainWindow owner;
         private DungeonProject Project => owner.dungeonProject;
         private readonly DungeonImages images = new(Path.Combine(AppContext.BaseDirectory, "dungeon-assets"));
         private readonly DungeonCanvas canvas = new();
-        private readonly ComboBox maps = new() { MinWidth = 175 };
+        private readonly ComboBox maps = new() { MinWidth=210,MaxWidth=320,IsTextSearchEnabled=true,
+            ToolTip="Type the start of a map name to find it. All release stages are included." };
+        private readonly MapViews views=MapViews.Load();
+        private DungeonDefinition? queuedMap;
+        private void SaveMapView(){
+            if(map!=null && canvas.Dungeon==map && canvas.ActualWidth>60 && canvas.ActualHeight>60)
+                views.Remember(map.Id,canvas.Position);
+        }
         private readonly ComboBox layer = new()
         {
             ItemsSource = new[] { DungeonLayer.Floor, DungeonLayer.FloorOverlay, DungeonLayer.Shadows, DungeonLayer.Walls, DungeonLayer.Props }
@@ -83,6 +91,7 @@ public partial class MainWindow
         private int inspectorTab;
         private string? lastAndroidDirectory;
         private Dictionary<string, AuditVisual>? creatures;
+        private readonly HashSet<ContentRecord> pendingPortraits=[];
         private readonly Dictionary<ContentRecord, ImageSource?> portraits = [];
         private readonly Dictionary<DungeonObject, (ContentRecord? Record, ImageSource? Image)> placedPortraits = [];
         internal FrameworkElement View { get; }
@@ -93,13 +102,14 @@ public partial class MainWindow
             status = owner.Hint("Create a dungeon or choose an example under Tools → Workshops.");
             status.Margin = new Thickness(10, 4, 10, 6);
             var root = new DockPanel { Background = Brush("#E7EDF4"), LastChildFill = true };
-            undo = MapControl("Undo", "Undo dungeon edit (Ctrl+Z)", () => RestoreHistory(false));
-            redo = MapControl("Redo", "Redo dungeon edit (Ctrl+Y or Ctrl+Shift+Z)", () => RestoreHistory(true));
+            undo = MapControl("Undo", "Undo map edit (Ctrl+Z)", () => RestoreHistory(false));
+            redo = MapControl("Redo", "Redo map edit (Ctrl+Y or Ctrl+Shift+Z)", () => RestoreHistory(true));
             root.PreviewKeyDown += HandleHistoryKey;
             var top = new WrapPanel { Margin = new Thickness(8, 4, 8, 0) };
             top.Children.Add(maps);
-            top.Children.Add(owner.Button("+ Dungeon", () => New(false)));
-            deleteDungeon = owner.Button("Delete dungeon", DeleteCurrentDungeon);
+            top.Children.Add(owner.Button("Arena queues…",()=>owner.ManageQueues()));
+            top.Children.Add(owner.Button("+ New Map", NewMap));
+            deleteDungeon = owner.Button("Delete map", DeleteCurrentDungeon);
             top.Children.Add(deleteDungeon);
             linkMaps=MapControl("Linked maps","Create, check, move or repair two-way travel markers.",EditTravel);
             top.Children.Add(linkMaps);
@@ -108,16 +118,15 @@ public partial class MainWindow
             fight = owner.Button("Resolve fight", () => { canvas.Playtest?.ResolveFight(); UpdateTest(); canvas.Focus(); });
             fight.Visibility = Visibility.Collapsed;
             top.Children.Add(preview);
-            top.Children.Add(owner.Button("+ Snowgrounds", NewArena));
             top.Children.Add(fight);
             playtestTools = Buttons(owner.Button("Jump to…", ChoosePlaytestDestination),
                 owner.Button("Restart checkpoint", RestartPlaytestCheckpoint), owner.Button("Rule log", ShowPlaytestLog));
             playtestTools.Margin = new Thickness(0);
             playtestTools.Visibility = Visibility.Collapsed;
             top.Children.Add(playtestTools);
-            top.Children.Add(owner.Button("Export dungeon", Export));
-            top.Children.Add(owner.Button("Pull maps", owner.PullDungeonMaps));
-            top.Children.Add(owner.Button("Send to Test", SendToTest));
+            top.Children.Add(exportMap=owner.Button("Export map", Export));
+            top.Children.Add(owner.Button("Sync catalogue",()=>owner.ConnectToServerClick(this,new RoutedEventArgs())));
+            top.Children.Add(sendMap=owner.Button("Send to Test", SendToTest));
             DockPanel.SetDock(top, Dock.Top);
             root.Children.Add(top);
             DockPanel.SetDock(status, Dock.Bottom);
@@ -155,6 +164,17 @@ public partial class MainWindow
                 if (placedPortraits.TryGetValue(obj, out var cached))
                     return cached.Image;
                 var record = RecordFor(obj);
+                // Decode uncached actors at background dispatcher priority. Input and the
+                // map list stay responsive while a large scene first comes into view.
+                if(record!=null&&canvas.IsLoaded&&canvas.Playtest==null&&!portraits.ContainsKey(record)){
+                    if(pendingPortraits.Add(record))canvas.Dispatcher.InvokeAsync(()=>{
+                        pendingPortraits.Remove(record);
+                        if(!canvas.IsLoaded || maps.IsDropDownOpen || canvas.Dungeon?.Objects.Contains(obj)!=true)return;
+                        Portrait(record);
+                        canvas.InvalidateVisual();
+                    },DispatcherPriority.Background);
+                    return null;
+                }
                 var image = record is null ? null : Portrait(record);
                 placedPortraits[obj] = (record, image);
                 return image;
@@ -179,7 +199,22 @@ public partial class MainWindow
             canvas.FinishStroke = FinishMapStroke;
             canvas.Walk = delta => { canvas.Playtest?.Move(delta); UpdateTest(); };
             maps.DisplayMemberPath = nameof(DungeonDefinition.Name);
-            maps.SelectionChanged += (_, _) => { if (!refreshing) SelectMap(maps.SelectedItem as DungeonDefinition); };
+            VirtualizingPanel.SetIsVirtualizing(maps,true);
+            VirtualizingPanel.SetVirtualizationMode(maps,VirtualizationMode.Recycling);
+            maps.ItemsPanel=new ItemsPanelTemplate(new FrameworkElementFactory(typeof(VirtualizingStackPanel)));
+            maps.SelectionChanged+=(_,_)=>{
+                if(refreshing||maps.SelectedItem is not DungeonDefinition chosen)return;
+                queuedMap=chosen;
+                if(!maps.IsDropDownOpen)ApplySelection();
+            };
+            maps.DropDownClosed+=(_,_)=>ApplySelection();
+            void ApplySelection(){
+                var chosen=queuedMap;
+                queuedMap=null;
+                if(chosen!=null&&chosen!=map&&maps.SelectedItem==chosen)SelectMap(chosen);
+            }
+            View.Unloaded+=(_,_)=>SaveMapView();
+            owner.rememberMapView=SaveMapView;
             layer.SelectionChanged += (_, _) =>
             {
                 if ((tool == Tool.Terrain && Layer != terrain?.Layer) ||
@@ -197,8 +232,10 @@ public partial class MainWindow
                 if (map is not null)
                     canvas.InvalidateVisual();
             };
+            maps.DropDownOpened+=(_,_)=>animationTimer.Stop();
+            maps.DropDownClosed+=(_,_)=>{if(View.IsLoaded){animationTimer.Start();canvas.InvalidateVisual();}};
             ConfigurePalette();
-            RefreshMaps(Project.Dungeons.FirstOrDefault());
+            RefreshMaps(Project.Dungeons.FirstOrDefault(m=>m.Id==views.Last)??Project.Dungeons.FirstOrDefault());
         }
 
         private DungeonLayer Layer => (DungeonLayer)(layer.SelectedValue ?? DungeonLayer.Floor);
@@ -277,6 +314,7 @@ public partial class MainWindow
             UpdateEditingControls();
         }
 
+        private Button exportMap=null!,sendMap=null!;
         private void UpdateEditingControls()
         {
             RefreshTerrainSelection();
@@ -284,6 +322,8 @@ public partial class MainWindow
             undo.IsEnabled = available && (historyPending || History?.CanUndo == true);
             redo.IsEnabled = available && !historyPending && History?.CanRedo == true;
             deleteDungeon.IsEnabled = available && map is not null;
+            deleteDungeon.Content=map!=null&&owner.State.Maps.ContainsKey(map.Id)?"Revert map":"Delete map";
+            linkMaps.Visibility=exportMap.Visibility=sendMap.Visibility=map?.Arena==null?Visibility.Visible:Visibility.Collapsed;
             linkMaps.IsEnabled=available&&map!=null&&map.Arena==null;
             if(linkMaps.IsEnabled){
                 int issues=MapTravel.Routes(map!,Project).Count(r=>r.Issue()!=null);
@@ -310,7 +350,7 @@ public partial class MainWindow
                 case (Key.C, ModifierKeys.Control) when selectedObject?.Kind == DungeonObjectKind.Enemy:
                     CopyEnemy(selectedObject);
                     break;
-                case (Key.V, ModifierKeys.Control) when copiedEnemy is not null:
+                case (Key.V, ModifierKeys.Control) when copiedEnemy is not null && map.CombatTools:
                     PlaceEnemyTemplate(copiedEnemy);
                     break;
                 case (Key.Z, ModifierKeys.Control):
@@ -366,7 +406,7 @@ public partial class MainWindow
             MarkDraftChanged();
             UpdateEditingControls();
             canvas.Focus();
-            status.Text = forward ? "Redid dungeon edit." : "Undid dungeon edit.";
+            status.Text = forward ? "Redid map edit." : "Undid map edit.";
         }
 
         private void RefreshMaps(DungeonDefinition? selectedMap)
@@ -378,7 +418,8 @@ public partial class MainWindow
         private void UpdateMapPicker(DungeonDefinition? selectedMap)
         {
             refreshing = true;
-            maps.ItemsSource = Project.Dungeons.ToArray();
+            queuedMap=null;
+            maps.ItemsSource = Project.Dungeons.OrderBy(m=>m.Name,StringComparer.CurrentCultureIgnoreCase).ToArray();
             maps.SelectedItem = selectedMap;
             refreshing = false;
         }
@@ -387,11 +428,13 @@ public partial class MainWindow
 
         private void SelectMap(DungeonDefinition? selectedMap)
         {
+            SaveMapView();
             FinishMapStroke(false);
             CommitHistory();
-            StopPreview();
+            if(canvas.Playtest!=null)StopPreview();
             if (map!=selectedMap) {liveShadows.IsChecked=false;limitShadows.IsEnabled=true;}
             map = selectedMap;
+            showProjectTools=false;
             selected = null;
             selectedObject = null;
             activeRule = null;
@@ -405,14 +448,19 @@ public partial class MainWindow
             RefreshPrefabs();
             if (map is not null && !histories.ContainsKey(map.Id))
             {
-                RestoreWallFaces(map);
+                // Viewing a released map must never rewrite authored tiles.
+                if(!owner.State.Maps.ContainsKey(map.Id))RestoreWallFaces(map);
                 histories.Add(map.Id, new DungeonEditHistory(map));
             }
             RefreshConnectivity();
             UpdateEditingControls();
             Mode(Tool.Select);
             RenderInspector();
-            canvas.Dispatcher.InvokeAsync(canvas.Fit, DispatcherPriority.Loaded);
+            canvas.Dispatcher.InvokeAsync(()=>{
+                if(map!=selectedMap)return;
+                if(map!=null&&views.Positions.TryGetValue(map.Id,out var position))canvas.RestorePosition(position);
+                else canvas.Fit();
+            },DispatcherPriority.Loaded);
         }
 
         private void Mode(Tool next)
@@ -465,7 +513,7 @@ public partial class MainWindow
             StopPreview();
             var next = new DungeonDefinition
             {
-                Id = Id(), Name = example ? "Gate Workshop" : "New dungeon",
+                Id = Id(), Name = example ? "Gate Workshop" : "New map",
                 Width = example ? 20 : 80, Height = example ? 12 : 60,
                 TargetMinutes = example ? 5 : 50
             };
@@ -480,6 +528,18 @@ public partial class MainWindow
         {
             if (map is not { } dungeon || canvas.Playtest is not null || strokeInProgress)
                 return;
+            if(owner.State.Maps.TryGetValue(dungeon.Id,out var saved)){
+                if(WorkspaceState.Hash(dungeon)==saved.Hash){status.Text="Server maps stay in the catalogue.";return;}
+                if(MessageBox.Show("Discard local edits to "+dungeon.Name+" and restore the server copy?",
+                    "Revert map",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+                var restored=saved.Restore();
+                Project.Dungeons[Project.Dungeons.IndexOf(dungeon)]=restored;
+                histories.Remove(dungeon.Id);
+                historyPending=false;
+                RefreshMaps(restored);
+                MarkDraftChanged();
+                return;
+            }
             var index = Project.Dungeons.IndexOf(dungeon);
             if (index < 0)
                 return;
@@ -491,7 +551,7 @@ public partial class MainWindow
                 confirmation.Children.Add(owner.Hint("This will leave broken links on other maps. Cancel and use Linked maps to remove each pair first."));
             if(owner.Audit().Find("Dungeon",dungeon.Id) is {UsedBy.Count:>0} linked)
                 confirmation.Children.Add(owner.Hint("Referenced by "+string.Join(", ",linked.UsedBy.Select(x=>x.Text))));
-            if (!Prompt("Delete dungeon", confirmation, () => true, "Delete dungeon", defaultToCancel: true))
+            if (!Prompt("Delete map", confirmation, () => true, "Delete map", defaultToCancel: true))
                 return;
 
             Project.Dungeons.RemoveAt(index);
@@ -574,6 +634,7 @@ public partial class MainWindow
                     AddPatrolPoint(map,walker,cell);
                 return;
             }
+            if(tool==Tool.WorldEvent&&map!=null&&canvas.Playtest==null){if(first)PlaceEventSite(map,cell);return;}
             if (tool == Tool.ProjectSite && map!=null && canvas.Playtest==null) { if(first)PlaceProject(map,cell);return; }
             if (tool == Tool.ArenaProp && map?.Arena != null && canvas.Playtest == null) { if(first) PlaceArenaProp(map,cell); return; }
             if (map is null)
@@ -728,6 +789,10 @@ public partial class MainWindow
                 case Tool.Exit: map.Exit = cell; break;
                 case Tool.RuleDestination when activeRule is not null: activeRule.Destination = cell; break;
                 case Tool.MoveObject when selectedObject is not null:
+                    if(selectedObject.ArenaRole!=null&&(!selectedObject.CanPlaceAt(map,cell)||selectedObject.Footprint(cell).Any(c=>
+                        c.X<=0||c.X>=map.Width-1||c.Y<=0||c.Y>=map.Height-1||map.Objects.Any(o=>o!=selectedObject&&o.Covers(o.Cell,c))))){
+                        status.Text="Choose clear interior floor tiles for the full marker.";return;
+                    }
                     if ((selectedObject.SpriteTiles is { Length: > 0 } || selectedObject.IsAnimated) && !selectedObject.CanPlaceAt(map, cell))
                     {
                         status.Text = selectedObject.IsAnimated ? "Choose a position where the whole effect fits."
@@ -742,6 +807,7 @@ public partial class MainWindow
                     selectedObject.Cell = cell;
                     break;
                 case Tool.Place:
+                    if((placement==DungeonObjectKind.Enemy&&!map.CombatTools)||map.Arena!=null)return;
                     var enemy = placementRecord as Enemy;
                     var placed = templateToPlace?.CopyEnemy(Id(), cell) ?? new DungeonObject
                     {

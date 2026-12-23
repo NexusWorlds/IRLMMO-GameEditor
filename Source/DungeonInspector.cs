@@ -23,24 +23,45 @@ public partial class MainWindow
             canvas.InvalidateVisual();
             if (map is null)
             {
-                inspector.Content = Page(owner.Hint("Use + Dungeon for a blank map or Tools → Workshops for a playable example."));
+                inspector.Content = Page(owner.Hint("Use + New Map for a blank map or Tools → Workshops for a playable example."));
                 return;
             }
-            var tabs = Tabs(("Dungeon", Page(DungeonSettings(map))), ("Selection", Page(SelectionSettings(map))),
-                ("Rules", RuleTabs(map)), ("Encounters", Page(EncounterSettings(map))), ("Rooms", Page(RoomSettings(map))), ("Party", Page(PartySettings(map))), ("Explore", Page(ExploreSettings(map))), ("Objectives", Page(ObjectiveSettings(map))));
-            if(map.Arena==null) tabs.Items.Add(new TabItem{Header="Project",Content=Page(ProjectPanel(map))});
-            if(ArenaSettings(map) is {} activity) tabs.Items.Add(new TabItem {Header="Arena",Content=Page(activity)});
+            var current=map;
+            var tabs=Tabs();
+            var builders=new List<Func<FrameworkElement>>();
+            void Add(string title,Func<FrameworkElement> build){
+                tabs.Items.Add(new TabItem{Header=title,Padding=new Thickness(16,8,16,8)});
+                builders.Add(build);
+            }
+            void LoadTab(){
+                if(tabs.SelectedItem is not TabItem {Content:null} tab || current!=map)return;
+                var content=builders[tabs.SelectedIndex]();
+                FieldMarkers.Mark(content,FieldDelivery.Dungeon);
+                tab.Content=content;
+            }
+            Add("Map Info",()=>Page(DungeonSettings(current)));
+            Add("Selection",()=>Page(SelectionSettings(current)));
+            Add("Rules",()=>RuleTabs(current));
+            Add("Encounters",()=>Page(EncounterSettings(current)));
+            Add("Rooms",()=>Page(RoomSettings(current)));
+            Add("Party",()=>Page(PartySettings(current)));
+            Add("Explore",()=>Page(ExploreSettings(current)));
+            Add("Objectives",()=>Page(ObjectiveSettings(current)));
+            if(current.Arena==null)Add(current.Kind==MapKind.Event?"Event":"Project",()=>Page(ProjectPanel(current)));
+            else Add("Arena",()=>Page(ArenaSettings(current)!));
             if(selectedObject is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} npc)
-                tabs.Items.Add(new TabItem {Header="Waypoints",Content=Page(WaypointEditor(map,npc))});
-            if(inspectorTab>=tabs.Items.Count)inspectorTab=1;
-            FieldMarkers.Mark(tabs, FieldDelivery.Dungeon);
-            tabs.SelectedIndex = inspectorTab;
+                Add("Waypoints",()=>Page(WaypointEditor(current,npc)));
+            for(int i=0;i<tabs.Items.Count;i++)if(!current.HasTab(i)&&!(showProjectTools&&i==8))((TabItem)tabs.Items[i]).Visibility=Visibility.Collapsed;
+            if(inspectorTab>=tabs.Items.Count||(!current.HasTab(inspectorTab)&&!(showProjectTools&&inspectorTab==8)))inspectorTab=0;
+            tabs.SelectedIndex=inspectorTab;
+            LoadTab();
             tabs.SelectionChanged += (_, args) =>
             {
                 if (args.Source == tabs && tabs.SelectedIndex >= 0)
                 {
                     inspectorTab = tabs.SelectedIndex;
-                    if(tool==Tool.ProjectSite && (tabs.SelectedItem as TabItem)?.Header?.ToString()!="Project")Mode(Tool.Select);
+                    LoadTab();
+                    if(tool==Tool.ProjectSite && inspectorTab!=8)Mode(Tool.Select);
                     if(tool==Tool.Waypoint && (tabs.SelectedItem as TabItem)?.Header?.ToString()!="Waypoints")Mode(Tool.Select);
                     RefreshToolAvailability();
                     UpdateEncounterHighlights();
@@ -85,7 +106,7 @@ public partial class MainWindow
             panel.Children.Add(owner.Hint("Choose a starting preset, then edit any value. Spare seats accept any role. AI includes mercenaries. Players always take priority."));
             panel.Children.Add(Buttons(owner.Button("Hard",()=>Apply(IRLMMO.Authoring.PartyPolicy.Hard())),
                 owner.Button("Casual",()=>Apply(IRLMMO.Authoring.PartyPolicy.Casual())),
-                owner.Button("Adventure Zone",()=>Apply(new())),owner.Button("Legacy",()=>Apply(null))));
+                owner.Button("Flexible party",()=>Apply(new())),owner.Button("Legacy",()=>Apply(null))));
             if(dungeon.PartyPolicy is not {} rules)
                 panel.Children.Add(owner.Hint("Legacy matchmaking • five seats. Select a preset to customize."));
             else
@@ -116,7 +137,11 @@ public partial class MainWindow
         private StackPanel DungeonSettings(DungeonDefinition dungeon)
         {
             var panel = Editable(dungeon);
-            var name = owner.Field("Dungeon name", nameof(dungeon.Name));
+            MapTypeSettings(panel,dungeon);
+            var release=owner.State.Maps.GetValueOrDefault(dungeon.Id);
+            panel.Children.Add(owner.Hint(release==null?"New map   /   Local only":
+                release.Stage+(release.Revision.Length>=8?"   /   "+release.Revision[..8]:"   /   No verified server release")));
+            var name = owner.Field("Map name", nameof(dungeon.Name));
             name.AddHandler(Binding.SourceUpdatedEvent, new EventHandler<DataTransferEventArgs>((_, _) =>
             {
                 refreshing = true;
@@ -126,10 +151,11 @@ public partial class MainWindow
             }));
             panel.Children.Add(name);
             panel.Children.Add(owner.Field("Description", nameof(dungeon.Description), multiline: true));
-            panel.Children.Add(owner.RecordLookup("Unlock quest", nameof(DungeonDefinition.UnlockQuestId), owner.working.Quests, true));
+            if(dungeon.Kind==MapKind.Dungeon)panel.Children.Add(owner.RecordLookup("Unlock quest", nameof(DungeonDefinition.UnlockQuestId), owner.working.Quests, true));
             Fields(panel, ("Map width in tiles", nameof(dungeon.Width), false), ("Map height in tiles", nameof(dungeon.Height), false),
-                ("Metres per tile", nameof(dungeon.MetersPerTile), true),
-                ("Recommended minimum level", nameof(dungeon.MinimumRecommendedLevel), false),
+                ("Metres per tile", nameof(dungeon.MetersPerTile), true));
+            if(dungeon.Kind!=MapKind.Dungeon)return panel;
+            Fields(panel, ("Recommended minimum level", nameof(dungeon.MinimumRecommendedLevel), false),
                 ("Recommended maximum level", nameof(dungeon.MaximumRecommendedLevel), false),
                 ("Recommended party size", nameof(dungeon.RecommendedPartySize), false),
                 ("Target play time in minutes", nameof(dungeon.TargetMinutes), false),
@@ -202,7 +228,8 @@ public partial class MainWindow
             var properties = Editable(selectedProp);
             if(selectedProp.Kind is DungeonObjectKind.Npc or DungeonObjectKind.Enemy)
                 properties.Children.Add(owner.Button("Waypoints...",()=>{if(inspector.Content is TabControl tabs)tabs.SelectedIndex=tabs.Items.Count-1;}));
-            Fields(properties, ("Placement name", nameof(selectedProp.Name), false), ("Sprite scale", nameof(selectedProp.Scale), true));
+            Fields(properties, ("Placement name", nameof(selectedProp.Name), false));
+            if(dungeon.Arena==null)Fields(properties, ("Sprite scale", nameof(selectedProp.Scale), true));
             if (selectedProp.Kind == DungeonObjectKind.Prop && (selectedProp.IsAnimated || selectedProp.VerticalOffsetTiles != 0m))
                 properties.Children.Add(PlacementOffset(selectedProp));
             if (selectedProp.ContentId is { } linked)
@@ -214,9 +241,9 @@ public partial class MainWindow
                         DungeonObjectKind.Enemy => EnemiesSection, DungeonObjectKind.Npc => NpcSection, _ => QuestSection
                     }, linked)));
             }
-            Check(properties, selectedProp.Kind == DungeonObjectKind.Gate ? "Blocks passage when closed" : "Object blocks movement", nameof(selectedProp.BlocksMovement));
-            if(!selectedProp.IsReward) Check(properties, "Can interact", nameof(selectedProp.Interactable));
-            if (selectedProp.HasInteractiveStates && !selectedProp.IsReward)
+            if(selectedProp.ArenaRole==null)Check(properties, selectedProp.Kind == DungeonObjectKind.Gate ? "Blocks passage when closed" : "Object blocks movement", nameof(selectedProp.BlocksMovement));
+            if(dungeon.Arena==null&&!selectedProp.IsReward) Check(properties, "Can interact", nameof(selectedProp.Interactable));
+            if (dungeon.Arena==null && selectedProp.HasInteractiveStates && !selectedProp.IsReward)
                 Check(properties, "Starts open", nameof(selectedProp.StartsOpen));
             if (Layer != DungeonLayer.Shadows && dungeon.GetTile(cell, Layer) is { } underlying)
                 properties.Children.Add(TileCollision(underlying, true));
@@ -248,7 +275,7 @@ public partial class MainWindow
                 properties.Children.Add(owner.Hint("These settings belong to this placement."));
                 properties.Children.Add(Buttons(owner.Button("Save as dungeon preset", () => SaveEnemyPreset(dungeon, selectedProp))));
             }
-            if (selectedProp.Kind != DungeonObjectKind.Rescue)
+            if (selectedProp.ArenaRole==null && selectedProp.Kind != DungeonObjectKind.Rescue)
             {
                 properties.Children.Add(Buttons(owner.Button("Use selected artwork", () =>
                 {
@@ -271,7 +298,7 @@ public partial class MainWindow
                 })));
                 if (selectedProp.AssetId is { } asset)
                     properties.Children.Add(owner.Hint($"{Project.Assets.FirstOrDefault(a => a.Id == asset)?.Name ?? "Missing artwork"} · frame {selectedProp.SpriteIndex}"));
-                if (selectedProp.HasInteractiveStates)
+                if (dungeon.Arena==null && selectedProp.HasInteractiveStates)
                     AddInteractionSettings(properties, selectedProp);
             }
             if(selectedProp.Passage?.ToMap!=null)

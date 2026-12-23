@@ -44,6 +44,12 @@ function Copy-InputFile($source,$dest){
     $null=[IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dest))
     [IO.File]::Copy($source,$dest,$false)
 }
+# Match the Android and Windows release builders. Exclude pending catalogue
+# imports from the sandbox only, keeping the originals in the working tree.
+$pendingIcons=@()
+$pendingList="$android/config/inventory-pending.txt"
+if([IO.File]::Exists($pendingList)){$pendingIcons=[IO.File]::ReadAllLines($pendingList)}
+$catalogue=[IO.Path]::GetFullPath("$android/app/src/main/res-catalogue/drawable-nodpi")
 function Copy-InputTree($source,$dest){
     $null=[IO.Directory]::CreateDirectory($dest)
     $options=[IO.EnumerationOptions]::new()
@@ -51,6 +57,7 @@ function Copy-InputTree($source,$dest){
     $options.AttributesToSkip=[IO.FileAttributes]::ReparsePoint
     $options.IgnoreInaccessible=$false
     foreach($path in [IO.Directory]::EnumerateFiles($source,'*',$options)){
+        if([IO.Path]::GetDirectoryName($path) -eq $catalogue -and $pendingIcons -contains [IO.Path]::GetFileName($path)){continue}
         Copy-InputFile $path (Join-Path $dest ([IO.Path]::GetRelativePath($source,$path)))
     }
 }
@@ -64,12 +71,21 @@ function Get-ReviewRows($platform,$paths,$base){
             'media.index'{2}
             'documents.irlpak'{8}
             {$_ -in 'combat-vfx.irlpak','layouts.irlpak'}{16}
-            {$_ -in 'avatar.irlpak','inventory.irlpak','pets.irlpak','enemies.irlpak'}{32}
+            'enemies.irlpak'{
+                if(($platform -eq 'Android' -and [int]$play -ge 770) -or
+                   ($platform -eq 'Windows' -and [version]$build -ge [version]'0.0.179')){48}else{32}
+            }
+            {$_ -in 'avatar.irlpak','inventory.irlpak','pets.irlpak'}{32}
             'music.irlpak'{if($platform -eq 'Windows'){256}else{128}}
             default{128}
         }
-        if($bytes -lt 12 -or $bytes -gt $limit*1MB){throw "$platform $name is outside the client size limit of $limit MiB."}
-        $total+=$bytes
+        # Windows sends only overrides. Android validates the complete manifest,
+        # including bundled files. Permit an unsigned preview to diagnose oversize inputs.
+        $listed=$platform -eq 'Android' -or ($base.Count -and $hash -cne $base[$name])
+        if($bytes -lt 12 -or ($listed -and $bytes -gt $limit*1MB -and ($Action -eq 'Sign' -or $platform -eq 'Windows'))){
+            throw "$platform $name is outside the client size limit of $limit MiB."
+        }
+        if($listed){$total+=$bytes}
         [ordered]@{Platform=$platform;Name=$name;Bytes=$bytes;Hash=$hash;Baseline=$base[$name]}
     }
     if($total -gt 512MB){throw "$platform exceeds the 512 MiB client limit."}
@@ -87,8 +103,16 @@ if($Action -eq 'Preview'){
     foreach($file in Get-ChildItem -LiteralPath "$desktop/Client" -File | Where-Object Extension -in '.cs','.xaml'){
         Copy-InputFile $file.FullName "$w/Client/$($file.Name)"
     }
+    foreach($source in 'MaterialColors.cs','ActorEffect.cs'){
+        Copy-InputFile "$editor/Source/$source" "$e/$source"
+    }
     foreach($file in Get-ChildItem -LiteralPath "$editor/Source" -File -Filter '*.json'){
         Copy-InputFile $file.FullName "$e/$($file.Name)"
+    }
+    if([IO.File]::Exists("$Job/Furniture/catalog.json")){
+        foreach($file in @('catalog.json') + @(0..15 | ForEach-Object {"page$_.json"})){
+            [IO.File]::Copy("$Job/Furniture/$file","$a/app/src/main/assets/furniture/$file",$true)
+        }
     }
     $layoutFiles=[IO.File]::ReadAllText("$Job/inputs.json")|ConvertFrom-Json -AsHashtable
     foreach($name in $layoutFiles.Keys){

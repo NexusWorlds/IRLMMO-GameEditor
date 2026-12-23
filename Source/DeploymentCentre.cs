@@ -81,9 +81,9 @@ public partial class MainWindow
         foreach(var map in dungeonProject.Dungeons.Cast<DungeonDefinition?>().DefaultIfEmpty())
             mapRoutes.Add(new("Dungeon • "+(map?.Name??"New map"),"Staff portal / DungeonUpload",
                 "Filtered map on entry","Filtered map on entry","Current server revision",
-                "Use Send to Test in the Dungeon Editor. Get a dungeon upload code from the staff portal with Manage dungeon releases. A new upload replaces the previous revision and sets it to Test. Test and Pre-Release are staff only. Confirm Publish in the floating panel to make it available in the Wanted Board. Only a configured unlock quest restricts publication to qualifying players. Future uploads need no rebuild.",
+                "Use Send to Test in the Map Editor. Get a dungeon upload code from the staff portal with Manage dungeon releases. A new upload replaces the previous revision and sets it to Test. Test and Pre-Release are staff only. Confirm Publish in the floating panel to make it available in the Wanted Board. Only a configured unlock quest restricts publication to qualifying players. Future uploads need no rebuild.",
                 "Check quest gating, type, role minimum, a decline and a late arrival on both clients.",
-                MapReport(map),()=>{if(NavigateTo(6)&&map!=null)openDungeonRecord?.Invoke(map);},"Open Dungeon Editor"));
+                MapReport(map),()=>{if(NavigateTo(6)&&map!=null)openDungeonRecord?.Invoke(map);},"Open Map Editor"));
         void ServerFile(string title,string file,string step,string verify,int section)=>
             routes.Add(new(title,serverPath+"IRLMMO.Core/"+file,unchanged,unchanged,service,step+" "+deploy,verify,Run:()=>NavigateTo(section)));
         ServerFile("Mercenary contracts","Party/Mercenaries.json","Export settings and replace the embedded roster.","Verify prices, time limits and active hires.",9);

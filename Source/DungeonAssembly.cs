@@ -75,6 +75,7 @@ internal sealed class DungeonStitch
         DungeonCell from,DungeonCell to,TerrainBrush ground,BuildingWall? walls,DungeonArtLibrary library,
         Func<DungeonDefinition,TerrainBrush,TerrainStroke> stroke)
     {
+        if(a.Arena!=null||b.Arena!=null||a.Kind!=b.Kind)throw new InvalidOperationException("Stitch two non-arena maps of the same type.");
         var shift=side switch
         {
             StitchSide.East=>new DungeonCell(a.Width+gap,from.Y-to.Y),
@@ -102,6 +103,11 @@ internal sealed class DungeonStitch
         right.Paste(Map,Second.Start,Id);
         if (Map.Rules.Count!=rules+b.Rules.Count || Map.Objects.Count!=a.Objects.Count+b.Objects.Count)
             throw new InvalidOperationException("Fix incomplete object and rule links on the second map first.");
+        if(a.WorldEvents!=null||b.WorldEvents!=null){
+            if(a.Kind!=MapKind.AdventureZone)throw new InvalidOperationException("Stitch event sites into an adventure zone.");
+            Map.WorldEvents=[..(a.WorldEvents??[]).Select(p=>p with{X=p.X+First.Start.X,Y=p.Y+First.Start.Y}),
+                ..(b.WorldEvents??[]).Select(p=>p with{Id=Id(),X=p.X+Second.Start.X,Y=p.Y+Second.Start.Y})];
+        }
         if(b.ProjectSite!=null){
             if(Map.ProjectSite!=null)throw new InvalidOperationException("Keep one project marker on the stitched map.");
             Map.ProjectSite=Exploration.Duplicate(b,Id()).ProjectSite!;

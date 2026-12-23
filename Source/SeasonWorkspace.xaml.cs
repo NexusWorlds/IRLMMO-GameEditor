@@ -30,21 +30,55 @@ internal partial class SeasonWorkspace : UserControl
             date.DateValidationError += (_,_) => Status.Text="Choose a valid calendar date.";
         }
         Snow.ValueChanged += (_,_) => dirty=true;
-        Kind.ItemsSource=SeasonDefinition.Kinds;
+        Kind.ItemsSource=SeasonDefinition.Kinds.Where(k=>k!="Dungeon").ToArray();
+        InitSeasonMaps();
         Kind.SelectedIndex=0;
+        BuildSeasonGuide();
         ShowEvent(doc,null);
+        foreach (var box in new[]{EventId,StartTime,EndTime}) box.TextChanged+=(_,_)=>UpdateGuildStatus();
+        foreach (var box in new[]{EnabledFlag,Staff}) box.Click+=(_,_)=>UpdateGuildStatus();
+        foreach (var date in new[]{Start,End}) date.SelectedDateChanged+=(_,_)=>UpdateGuildStatus();
         initialPreset=true;
+        UpdateSeasonHeader();
         Loaded+=OnSeasonLoaded;
-        Tabs.SelectionChanged+=async (_,args)=>{
-            if(args.OriginalSource==Tabs&&Tabs.SelectedIndex is (1 or 2)&&IsLoaded&&initialPreset&&!dirty&&!loadingSeason&&ReadSeason!=null){
-                initialPreset=false;
-                await LoadSeason(true,false);
-            }
-        };
+        Tabs.SelectionChanged+=(_,args)=>{if(args.OriginalSource==Tabs&&Tabs.SelectedIndex==2)UpdateGuildStatus();};
+        EventName.TextChanged+=(_,_)=>UpdateSeasonHeader();
     }
 
-    internal bool CanLeave() => !dirty || MessageBox.Show("Discard unsaved seasonal changes? Choose No to return and save the draft.",
-        "Seasonal Events",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)==MessageBoxResult.Yes;
+    internal Dictionary<string,SeasonDefinition>? LocalEvents {get;init;}
+    internal Action? WorkspaceChanged {get;init;}
+    string? savedId;
+    bool publishingSeason;
+    void OpenLocal(string id){
+        ShowEvent(Copy(LocalEvents![id]),null);
+        savedId=id;
+        newSeason=doc.ServerRevision==null;
+        RememberId?.Invoke(id);
+        UpdateSeasonHeader();
+        Status.Text="Pending workspace changes. Publish to update the server.";
+    }
+    internal void SaveToWorkspace(){
+        if(!dirty||loadingSeason||LocalEvents==null)return;
+        Collect();
+        if(savedId!=doc.Id&&savedId!=null)LocalEvents.Remove(savedId);
+        if(Publications.TryGetValue(doc.Id,out var read)&&WorkspaceState.Hash(read.Event)==WorkspaceState.Hash(doc))
+            LocalEvents.Remove(doc.Id);
+        else LocalEvents[doc.Id]=Copy(doc);
+        savedId=doc.Id;
+        RememberId?.Invoke(doc.Id);
+        WorkspaceChanged?.Invoke();
+        dirty=false;
+    }
+    internal bool CanLeave(){
+        if(loadingSeason||publishingSeason)return false;
+        if(!dirty)return true;
+        try{SaveToWorkspace();if(!dirty)return true;}
+        catch(Exception ex){Status.Text=ex.Message;}
+        if(MessageBox.Show("These seasonal fields could not be saved. Discard incomplete changes?\n"+Status.Text,
+            "Seasonal Events",MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
+        dirty=false;
+        return true;
+    }
 
     void Try(Action action)
     {
@@ -54,49 +88,59 @@ internal partial class SeasonWorkspace : UserControl
 
     internal void ShowEvent(SeasonDefinition value,string? path)
     {
+        savedId=null;
         initialPreset=false;
         ProjectMeter.Visibility=Visibility.Collapsed;
         ServerHeading.Text="Local copy";
-        ServerNote.Text="Sync to load the published event. Refresh progress keeps your edits.";
+        ServerNote.Text="Reload from server to load the published event. Refresh progress keeps your edits.";
+        guildSnapshot=null;
         doc=value;
+        newSeason=false;
         ShowProject();
+        ShowGuildProject();
         file=path;
         EventName.Text=doc.Title;
         EventId.Text=doc.Id;
         EnabledFlag.IsChecked=doc.Enabled;
         Staff.IsChecked=doc.StaffOnly;
-        Start.SelectedDate=doc.StartsUtc?.Date;
-        End.SelectedDate=doc.EndsUtc?.Date;
-        StartTime.Text=doc.StartsUtc?.ToString("HH:mm") ?? "00:00";
-        EndTime.Text=doc.EndsUtc?.ToString("HH:mm") ?? "00:00";
+        Start.SelectedDate=VancouverClock.Display(doc.StartsUtc)?.Date;
+        End.SelectedDate=VancouverClock.Display(doc.EndsUtc)?.Date;
+        StartTime.Text=VancouverClock.Display(doc.StartsUtc)?.ToString("HH:mm") ?? "00:00";
+        EndTime.Text=VancouverClock.Display(doc.EndsUtc)?.ToString("HH:mm") ?? "00:00";
         Snow.Value=doc.Snow;
         World.IsChecked=doc.World;
         Home.IsChecked=doc.Home;
         Guild.IsChecked=doc.Guild;
-        Links.ItemsSource=doc.Links;
+        ShowNonMapLinks();
         Tabs.SelectedIndex=0;
         Status.Text=$"{doc.Status(DateTime.UtcNow)}  ·  {path ?? "Local draft"}";
         RefreshArt(0);
         dirty=false;
+        UpdateSeasonHeader();
+        GuildScroll.ScrollToTop();
+        UpdateGuildStatus();
     }
 
-    static DateTime? Date(DatePicker date,TextBox time)
+    static DateTime? Date(DatePicker date,TextBox time,DateTime? original)
     {
         if(date.SelectedDate is not DateTime day) return null;
         if(!TimeOnly.TryParseExact(time.Text.Trim(),"HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out var clock))
             throw new InvalidDataException("Enter a time such as 08:30 or 17:00.");
-        return DateTime.SpecifyKind(day.Date+clock.ToTimeSpan(),DateTimeKind.Utc);
+        try{return VancouverClock.ToUtc(day.Date+clock.ToTimeSpan(),original);}
+        catch(ArgumentException ex){throw new InvalidDataException(ex.Message,ex);}
     }
 
     void Collect()
     {
+        if(doc.ServerRevision!=null&&EventId.Text.Trim()!=doc.Id)throw new InvalidDataException("Start a new event to use another event ID.");
         CheckProjectFields();
+        CheckGuildProject();
         doc.Title=EventName.Text.Trim();
         doc.Id=EventId.Text.Trim();
         doc.Enabled=EnabledFlag.IsChecked==true;
         doc.StaffOnly=Staff.IsChecked==true;
-        doc.StartsUtc=Date(Start,StartTime);
-        doc.EndsUtc=Date(End,EndTime);
+        doc.StartsUtc=Date(Start,StartTime,doc.StartsUtc);
+        doc.EndsUtc=Date(End,EndTime,doc.EndsUtc);
         doc.Snow=(int)Snow.Value;
         doc.World=World.IsChecked==true;
         doc.Home=Home.IsChecked==true;
@@ -105,30 +149,13 @@ internal partial class SeasonWorkspace : UserControl
     }
     void CheckTime(object sender,RoutedEventArgs e) => Try(() => {
         Collect();
-        Status.Text=$"Draft at {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC  ·  {doc.Status(DateTime.UtcNow)}";
+        Status.Text=$"Draft at {VancouverClock.Local(DateTimeOffset.UtcNow):yyyy-MM-dd HH:mm} Vancouver  ·  {doc.Status(DateTime.UtcNow)}";
     });
     void NewEvent(object sender,RoutedEventArgs e)
     {
         if(!CanLeave()) return;
-        if(Preset.SelectedIndex==0){ShowEvent(Festival(),null);return;}
-        var id=new[]{"christmas","valentines","easter","halloween","custom","christmas"}[Preset.SelectedIndex];
-        ShowEvent(new(){Id=id,Title=((ComboBoxItem)Preset.SelectedItem).Content.ToString()!,Snow=id=="christmas"?60:0},null);
+        Try(()=>StartPreset(Preset.SelectedIndex,DateTime.UtcNow));
     }
-    void OpenDraft(object sender,RoutedEventArgs e) => Try(() => {
-        Directory.CreateDirectory(drafts);
-        var picker=new OpenFileDialog{InitialDirectory=drafts,Filter="Seasonal event|*.season.json"};
-        if(picker.ShowDialog()==true && CanLeave()) ShowEvent(SeasonDefinition.Open(picker.FileName),picker.FileName);
-    });
-    void SaveDraft(object sender,RoutedEventArgs e) => Try(() => {
-        Collect();
-        Directory.CreateDirectory(drafts);
-        var picker=new SaveFileDialog{InitialDirectory=file==null?drafts:Path.GetDirectoryName(file),FileName=doc.Id+".season.json",Filter="Seasonal event|*.season.json"};
-        if(picker.ShowDialog()!=true) return;
-        doc.Save(picker.FileName);
-        file=picker.FileName;
-        dirty=false;
-        Status.Text="Draft saved  ·  "+file;
-    });
     void Export(object sender,RoutedEventArgs e) => Try(() => {
         Collect();
         var picker=new SaveFileDialog{FileName=doc.Id+".season.zip",Filter="Server import|*.zip"};
@@ -150,7 +177,7 @@ internal partial class SeasonWorkspace : UserControl
             throw new InvalidDataException("Choose a record or enter a stable content ID.");
         if(doc.Links.Contains(link)) return;
         doc.Links.Add(link);
-        Links.Items.Refresh();
+        ShowNonMapLinks();
         dirty=true;
         Status.Text=$"{doc.Links.Count} links  ·  Server validation required";
     });
@@ -158,7 +185,7 @@ internal partial class SeasonWorkspace : UserControl
     {
         if(Links.SelectedItem is not SeasonLink link) return;
         doc.Links.Remove(link);
-        Links.Items.Refresh();
+        ShowNonMapLinks();
         dirty=true;
         Status.Text=$"{doc.Links.Count} links";
     }

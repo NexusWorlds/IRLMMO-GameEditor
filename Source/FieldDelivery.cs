@@ -12,7 +12,7 @@ internal sealed record FieldDelivery(DeliveryKind Kind, string Title, string Ste
     internal static readonly FieldDelivery Lesson = new(DeliveryKind.Packs, "Client pack · Tutorials",
         "Export Tutorials.json and include it in Prepare content. A course draft stays on this computer.");
     internal static readonly FieldDelivery Dungeon = new(DeliveryKind.Server, "Server · Send to Test",
-        "Use Dungeon Editor → Send to Test with the dungeon code. Verify the replacement in Test before publishing.");
+        "Use Map Editor → Send to Test with the dungeon code. Verify the replacement in Test before publishing.");
     internal static FieldDelivery Awards(ContentSnapshot snapshot) => new(DeliveryKind.Server, "Server · Achievement catalogue",
         (snapshot.AdditionalFields?.ContainsKey("worldAwards") == true ? "" : "Refresh the live snapshot first. ") +
         "Select the complete catalogue in Publish world. Check unlocks and rewards before confirming.");

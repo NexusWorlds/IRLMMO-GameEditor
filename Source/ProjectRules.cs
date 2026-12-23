@@ -56,7 +56,7 @@ public sealed class ProjectRules
     public string Key {get;set;}="great_tree";
     public string Edition {get;set;}="2026";
     public string Title {get;set;}="Great Frostlight Tree";
-    public DateTimeOffset CelebrationUtc {get;set;}=new(2026,12,25,8,0,0,TimeSpan.Zero);
+    public DateTimeOffset CelebrationUtc {get;set;}=new(2026,12,25,7,0,0,TimeSpan.Zero);
     public FestivalStyle Festival {get;set;}=new();
     public int ActiveDays {get;set;}=14;
     public int PerAccount {get;set;}=1080;
@@ -88,7 +88,7 @@ public sealed class ProjectRules
         (Festival??throw new InvalidDataException("Missing festival style.")).Validate();
         if(!KeyOk(Key)||!KeyOk(Edition)||string.IsNullOrWhiteSpace(Title)||Title.Length>48||
            start==null||end==null||CelebrationUtc<=start||CelebrationUtc>=end||CelebrationUtc.Offset!=TimeSpan.Zero)
-            throw new InvalidDataException("Use a project ID and edition with lowercase letters, digits or underscores. Set a UTC celebration between the season start and end.");
+            throw new InvalidDataException("Use a project ID and edition with lowercase letters, digits or underscores. Set a celebration in Vancouver time between the season start and end.");
         if(ActiveDays is <1 or >90||PerAccount is <1 or >100000||FixedGoal is <0 or >1000000000||
            DailyTokens is <0 or >500||CatchUp is <1 or >5||DailySpirit is <1 or >10000||
            new[]{Quest,Boss,Match,Win,DailyGift}.Any(v=>v is <0 or >250)||

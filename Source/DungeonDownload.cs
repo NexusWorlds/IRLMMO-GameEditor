@@ -48,7 +48,7 @@ internal static class DungeonDownload
     }
     internal static Task<byte[]> Fetch(Uri portal,string key,DungeonReleaseInfo map,HttpMessageHandler? handler=null)=>Get(portal,key,map,handler);
     internal sealed record Entry(string Category,string Id,JsonElement Record);
-    sealed record Package(int FormatVersion,DungeonDefinition Dungeon,DungeonAsset[] Assets);
+    sealed record Package(int FormatVersion,DungeonDefinition Dungeon,DungeonAsset[] Assets,string[]? ArenaSheets=null);
     internal sealed record Source(DungeonDefinition Map,DungeonAsset[] Art,Entry[] Links,Dictionary<string,byte[]> Images);
     internal static Source Read(byte[] bytes,string? expectedId=null)
     {
@@ -67,20 +67,26 @@ internal static class DungeonDownload
         }
         var p=JsonSerializer.Deserialize<Package>(Load("dungeon.json"),Json)??throw new InvalidDataException("Missing map.");
         var map=p.Dungeon;
+        if(archive.GetEntry("authoring.json")!=null){
+            var original=JsonSerializer.Deserialize<DungeonDefinition>(Load("authoring.json"),Json);
+            if(original==null || original.Id!=map.Id || original.Width!=map.Width || original.Height!=map.Height || original.Arena!=null)
+                throw new InvalidDataException("Mismatched editor map source.");
+            map=original;
+        }
         if(p.FormatVersion is <1 or >10 || string.IsNullOrWhiteSpace(map.Id) || expectedId!=null && map.Id!=expectedId ||
             map.Width is <1 or >1024 || map.Height is <1 or >1024 || map.MetersPerTile<=0)
             throw new InvalidDataException("Unsupported map format, dimensions or identity.");
         using var linked=JsonDocument.Parse(Load("linked-content.json"));
         var links=linked.RootElement.GetProperty("definitions").Deserialize<Entry[]>(Json)??[];
         // Runtime exports bake portraits and gather markers into atlases. Restore authored bindings.
-        foreach(var obj in map.Objects)
+        if(archive.GetEntry("authoring.json")==null)foreach(var obj in map.Objects)
             if(obj.AssetId is string id && (obj.Kind==DungeonObjectKind.Harvest && id.StartsWith("harvest_",StringComparison.Ordinal) ||
                obj.Display!=null && (id.StartsWith("rescue_npc_",StringComparison.Ordinal)||id.StartsWith("rescue_item_",StringComparison.Ordinal)))){
                 obj.AssetId=null; obj.SpriteIndex=0;
             }
         var art=new List<DungeonAsset>();
         var images=new Dictionary<string,byte[]>();
-        foreach(var id in DungeonFiles.UsedArt(map)){
+        foreach(var id in DungeonFiles.UsedArt(map).Union(p.ArenaSheets??[])){
             var a=p.Assets.SingleOrDefault(s=>s.Id==id)??throw new InvalidDataException("Missing artwork "+id);
             var ext=Path.GetExtension(a.File).ToLowerInvariant();
             if(ext is not (".png" or ".jpg" or ".jpeg") || Path.GetFileName(a.File)!=a.File ||
@@ -100,9 +106,9 @@ internal static class DungeonDownload
         return new(map,art.ToArray(),links,images);
     }
     internal static (DungeonProject Project,ContentSnapshot Working,int Added) Merge(DungeonProject local,
-        ContentSnapshot current,IReadOnlyList<Source> sources,string directory,bool replace)
+        ContentSnapshot current,IReadOnlyList<Source> sources,string directory,bool replace,bool completeCatalogue=false)
     {
-        var next=new DungeonProject();
+        var next=new DungeonProject {Workspace=local.Workspace};
         next.Prefabs.AddRange(local.Prefabs);next.Dungeons.AddRange(local.Dungeons);next.Assets.AddRange(local.Assets);
         var data=ContentFiles.Copy(current);
         var seen=new HashSet<string>();
@@ -135,7 +141,7 @@ internal static class DungeonDownload
                 case "story_dialogue": Include(data.StoryDialogues,e);break;
             }
         }
-        foreach(var source in sources)
+        if(!completeCatalogue) foreach(var source in sources)
             foreach(var route in source.Map.Objects)
                 if(route.Passage?.ToMap is {Length:>0} target && next.Dungeons.All(m=>m.Id!=target))
                     throw new InvalidDataException($"Select the linked map {target} together with {source.Map.Name}.");

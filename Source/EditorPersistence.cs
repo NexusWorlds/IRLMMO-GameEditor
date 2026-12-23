@@ -24,6 +24,7 @@ public partial class MainWindow
             if (File.Exists(storage.SnapshotPath))
             {
                 cached = ContentFiles.OpenSnapshot(storage.SnapshotPath);
+                SyncSeasonalSnapshot(cached,true);
                 lastSync = File.GetLastWriteTimeUtc(storage.SnapshotPath);
                 cachedRevision = cached.Revision;
             }
@@ -35,17 +36,32 @@ public partial class MainWindow
 
         try
         {
-            var path = storage.LastDraft() ?? storage.DefaultDraftPath;
-            if (File.Exists(path))
+            var path=storage.WorkspacePath;
+            if(File.Exists(path)){
                 OpenDraft(path);
-            else
-                InstallSnapshot(cached ?? StarterSnapshot(), storage.DefaultDraftPath);
+                draftDirty=false;
+                persistedPending=CapturePending() is {} pending?JsonSerializer.Serialize(pending):null;
+            }
+            else{
+                var legacy=storage.LastDraft()??storage.DefaultDraftPath;
+                if(File.Exists(legacy)){
+                    var prior=ContentFiles.OpenDraft(legacy);
+                    var maps=prior.Dungeons??new();
+                    maps.Workspace=new(){Seasons=new(seasonsById)};
+                    foreach(var map in maps.Dungeons)
+                        maps.Workspace.Maps.Add(map.Id,MapBaseline.Create(map,"Unverified",""));
+                    var origin=cached??prior.Baseline;
+                    // The old document remains untouched. Keep map-only definitions usable offline.
+                    CarryDependencies(origin,prior.Working,maps);
+                    InstallDocument(origin,ContentFiles.Copy(origin),path,prior.GraphLayouts,prior.Storyboard,maps);
+                    Status.Text="Recovered maps. Connect to verify them against the server.";
+                }else InstallSnapshot(cached??StarterSnapshot(),path);
+                PersistDraft();
+            }
         }
-        catch (Exception error) when (IsFileError(error))
-        {
-            recovery = $"Could not restore the last draft. {error.Message}";
-            var path = File.Exists(storage.DefaultDraftPath) ? storage.NewDraftPath("Recovered") : storage.DefaultDraftPath;
-            InstallSnapshot(cached ?? StarterSnapshot(), path);
+        catch(Exception error) when(IsFileError(error)){
+            recovery="Workspace could not be opened. Use Workspace > Restore backup. "+error.Message;
+            InstallDocument(cached??StarterSnapshot(),ContentFiles.Copy(cached??StarterSnapshot()),null);
         }
         if (recovery is not null)
             Status.Text = recovery;
@@ -61,7 +77,7 @@ public partial class MainWindow
     {
         var draft = ContentFiles.OpenDraft(path);
         var pending = draft.PendingRecord is { } edit ? ContentFiles.ReadPendingRecord(edit, draft.Working) : null;
-        InstallDocument(draft.Baseline, draft.Working, path, draft.GraphLayouts, draft.Storyboard, draft.Dungeons, draft.Achievements);
+        InstallDocument(draft.Baseline, draft.Working, storage.WorkspacePath, draft.GraphLayouts, draft.Storyboard, draft.Dungeons, draft.Achievements);
         if (pending is not null && draft.PendingRecord is { } record)
         {
             var section = record.Section;
@@ -86,27 +102,6 @@ public partial class MainWindow
             UpdateBackButton();
             RenderRecordCard(tab);
         }
-        storage.RememberDraft(path);
-    }
-
-    private void SaveDraftAsClick(object sender, RoutedEventArgs e)
-    {
-        var picker = new SaveFileDialog
-        {
-            Title = "Save a copy as a new draft",
-            InitialDirectory = storage.DraftsDirectory,
-            Filter = "Editor drafts (*.draft.json)|*.draft.json",
-            FileName = "New draft.draft.json"
-        };
-        if (picker.ShowDialog(this) != true || !PersistBeforeSwitch())
-            return;
-        RunFileAction(() =>
-        {
-            WriteDraft(picker.FileName, CapturePending());
-            draftPath = picker.FileName;
-            RefreshFooter();
-            Status.Text = $"Now editing {Path.GetFileName(draftPath)}";
-        });
     }
 
     private PendingRecordDraft? CapturePending()
@@ -137,8 +132,8 @@ public partial class MainWindow
 
     private void PersistDraft()
     {
-        if (draftPath is null)
-            return;
+        if (draftPath ==null)throw new InvalidDataException("Restore a workspace backup before editing.");
+        if(EditorHost.Content is SeasonWorkspace season)season.SaveToWorkspace();
 
         var pending = CapturePending();
         var signature = pending is null ? null : JsonSerializer.Serialize(pending);
@@ -149,8 +144,8 @@ public partial class MainWindow
     private void WriteDraft(string path, PendingRecordDraft? pending, string? signature = null)
     {
         Directory.CreateDirectory(storage.DraftsDirectory);
-        ContentFiles.SaveDraft(path, baseline, working, graphLayouts, storyboard, pending, dungeonProject.Dungeons.Count + dungeonProject.Assets.Count + dungeonProject.Prefabs.Count == 0 ? null : dungeonProject, awards);
-        storage.RememberDraft(path);
+        ContentFiles.SaveDraft(path, baseline, working, graphLayouts, storyboard, pending, dungeonProject, awards);
+        storage.RollingBackup(path);
         draftDirty = graphLayoutDirty = storyboardDirty = false;
         persistedPending = signature ?? (pending is null ? null : JsonSerializer.Serialize(pending));
         RefreshFooter();
@@ -158,58 +153,57 @@ public partial class MainWindow
 
     private void RefreshFooter()
     {
-        var cacheTime = lastSync?.ToLocalTime();
-        SyncLabel.Text = cacheTime is { } time ? $"Last sync {time:g}" : "Last sync · Never";
-        SyncLabel.ToolTip = cachedRevision is null ? null : $"Cached server revision {cachedRevision}";
-        DraftLabel.Text = draftPath is null ? "" : $"Draft · {Path.GetFileNameWithoutExtension(Path.GetFileNameWithoutExtension(draftPath))}";
-        DraftLabel.ToolTip = draftPath;
+        var time=State.CatalogueSync is {} stamp ? VancouverClock.Local(stamp) : (DateTimeOffset?)null;
+        SyncLabel.Text=time==null?"Cached content   /   Full sync required":
+            $"{(verifiedSession?"Last full sync":"Offline copy")}   {time:g} Vancouver   /   {State.Maps.Count} maps";
+        var local=State.Maps.Values.Count(m=>m.Stage=="Local only");
+        if(local>0)SyncLabel.Text+=$" ({local} local only)";
+        SyncLabel.ToolTip=State.Portal;
+        DraftLabel.Text=draftPath==null?"Recovery needed":$"{PendingCount()} pending changes   /   {(draftDirty?"Saving…":"Autosaved")}";
+        DraftLabel.ToolTip=draftPath;
     }
 
-    private void UseServerSnapshot(ContentSnapshot snapshot, IRLMMO.Publishing.WorldEdit[]? accepted=null)
+    private static void CarryDependencies(ContentSnapshot updated,ContentSnapshot source,DungeonProject project)
     {
-        if (snapshot.Revision == baseline.Revision && snapshot.Source == baseline.Source)
-        {
-            Status.Text = "Server cache refreshed. This draft already uses that revision.";
-            return;
+        foreach(var dungeon in project.Dungeons)
+        foreach(var (_,record) in DungeonFiles.Dependencies(dungeon,source)){
+            if(record is Enemy e && updated.Enemies.All(x=>x.Id!=e.Id))updated.Enemies.Add(e);
+            if(record is Npc n && updated.Npcs.All(x=>x.Id!=n.Id))updated.Npcs.Add(n);
+            if(record is Quest q && updated.Quests.All(x=>x.Id!=q.Id))updated.Quests.Add(q);
+            if(record is Item i && updated.Items.All(x=>x.Id!=i.Id))updated.Items.Add(i);
+            if(record is StoryDialogue s && updated.StoryDialogues.All(x=>x.Id!=s.Id))updated.StoryDialogues.Add(s);
         }
+    }
 
-        var previousPath = draftPath;
-        var hasPendingRecord = CapturePending() is not null;
-        var awardBaseline = HasAuthoredAwards(snapshot) ? baseline : snapshot;
-        bool customAwards = JsonSerializer.Serialize(awards,AwardJson) != JsonSerializer.Serialize(SnapshotAwards(awardBaseline),AwardJson);
-        var hasEdits = customAwards || hasPendingRecord || ContentFiles.Compare(baseline, working).Count > 0;
-        var path = hasEdits ? storage.NewDraftPath("Server sync") : previousPath ?? storage.DefaultDraftPath;
-        var board = storyboard;
-        var layouts = graphLayouts;
-        var reconciled = baseline.Source == snapshot.Source && snapshot.Source == "IRLMMO GameServer"
-            ? ContentFiles.Reconcile(baseline, working, snapshot, accepted)
-            : new ContentReconciliation(ContentFiles.Copy(snapshot), 0, []);
-        var updated = reconciled.Working;
-        foreach (var dungeon in dungeonProject.Dungeons)
-        foreach (var (_, record) in DungeonFiles.Dependencies(dungeon, working))
-        {
-            if (record is Enemy enemy && updated.Enemies.All(item => item.Id != enemy.Id)) updated.Enemies.Add(enemy);
-            if (record is Npc npc && updated.Npcs.All(item => item.Id != npc.Id)) updated.Npcs.Add(npc);
-            if (record is Quest quest && updated.Quests.All(item => item.Id != quest.Id)) updated.Quests.Add(quest);
-            if (record is Item itemRecord && updated.Items.All(item => item.Id != itemRecord.Id)) updated.Items.Add(itemRecord);
+    private void UseServerSnapshot(ContentSnapshot snapshot,IRLMMO.Publishing.WorldEdit[]? accepted=null,DungeonProject? project=null)
+    {
+        if(CapturePending()!=null)throw new InvalidDataException("Apply the open record before syncing.");
+        if(project==null)CarryDependencies(snapshot,baseline,dungeonProject);
+        else{
+            var offline=new DungeonProject();
+            offline.Dungeons.AddRange(project.Dungeons.Where(m=>project.Workspace!.Maps.GetValueOrDefault(m.Id)?.Stage=="Local only"));
+            CarryDependencies(snapshot,baseline,offline);
         }
-        InstallDocument(snapshot, updated, path, layouts, board, dungeonProject, customAwards ? awards : SnapshotAwards(snapshot));
-        PersistDraftQuietly();
-        if (reconciled.Conflicts.Count > 0 || hasPendingRecord)
-        {
-            var message = $"The previous draft is saved as {Path.GetFileName(previousPath)}.";
-            if (hasPendingRecord)
-                message += Environment.NewLine + "The unsaved card edit is in that draft.";
-            if (reconciled.Conflicts.Count > 0)
-                message += Environment.NewLine + Environment.NewLine +
-                    "The server and draft changed the same data for these records. The synced draft uses the server versions." +
-                    Environment.NewLine + string.Join(Environment.NewLine, reconciled.Conflicts);
-            ShowText("Review server sync", message);
-        }
-        Status.Text = hasEdits
-            ? $"Server sync complete. {reconciled.ConfirmedRecords} changed record(s) already match the server. Previous draft kept."
-            : $"Loaded {snapshot.Npcs.Count} NPCs · {snapshot.Items.Count} items · {snapshot.Quests.Count} quests · "
-                + $"{snapshot.StoryDialogues.Count} scenes · {snapshot.Enemies.Count} enemies";
+        var next=project??dungeonProject;
+        var merged=baseline.Source==snapshot.Source && snapshot.Source=="IRLMMO GameServer"
+            ?ContentFiles.Reconcile(baseline,working,snapshot,accepted)
+            :new ContentReconciliation(ContentFiles.Copy(snapshot),0,[]);
+        if(merged.Conflicts.Count!=0)
+            throw new InvalidDataException("Server and local edits overlap. Workspace unchanged. Review or discard local changes before retrying.\n"+string.Join("\n",merged.Conflicts));
+        bool changed=WorkspaceState.Hash(awards)!=WorkspaceState.Hash(SnapshotAwards(baseline));
+        var catalogue=changed?awards:SnapshotAwards(snapshot);
+        if(changed&&WorkspaceState.Hash(SnapshotAwards(baseline))!=WorkspaceState.Hash(SnapshotAwards(snapshot))&&
+           WorkspaceState.Hash(awards)!=WorkspaceState.Hash(SnapshotAwards(snapshot)))
+            throw new InvalidDataException("Achievements changed locally and on the server. Review them before syncing.");
+        var section=activeSection;
+        var path=storage.WorkspacePath;
+        storage.Backup("Before sync");
+        ContentFiles.SaveDraft(path,snapshot,merged.Working,graphLayouts,storyboard,null,next,catalogue);
+        InstallDocument(snapshot,merged.Working,path,graphLayouts,storyboard,next,catalogue);
+        draftDirty=false;
+        if(section is DungeonSection or 16)NavigateTo(section);
+        RefreshFooter();
+        Status.Text=$"Loaded {snapshot.Npcs.Count} NPCs, {snapshot.Items.Count} items, {snapshot.Quests.Count} quests and {next.Dungeons.Count} maps.";
     }
 }
 
@@ -221,12 +215,23 @@ internal sealed class EditorStorage(string root)
     internal string WindowPlacementPath => Path.Combine(root, "cache", "window-placement.json");
     private string LastDraftPath => Path.Combine(DraftsDirectory, "last-used.txt");
 
-    internal string NewDraftPath(string title)
+    internal string WorkspacePath=>Path.Combine(DraftsDirectory,"Workspace.draft.json");
+    internal string RecoveryDirectory=>Directory.CreateDirectory(Path.Combine(DraftsDirectory,"Recovery")).FullName;
+    internal void Backup(string title){
+        if(File.Exists(WorkspacePath))File.Copy(WorkspacePath,BackupPath(title));
+    }
+    private DateTime nextBackup;
+    internal void RollingBackup(string path){
+        if(DateTime.UtcNow<nextBackup)return;
+        ContentFiles.WriteAtomic(Path.Combine(RecoveryDirectory,"Autosave-"+DateTime.UtcNow.DayOfWeek+".draft.json"),tmp=>File.Copy(path,tmp));
+        nextBackup=DateTime.UtcNow.AddMinutes(15);
+    }
+    internal string BackupPath(string title)
     {
         var time = DateTime.Now.ToString("yyyy-MM-dd HHmmss");
-        var path = Path.Combine(DraftsDirectory, $"{title} {time}.draft.json");
+        var path = Path.Combine(RecoveryDirectory, $"{title} {time}.draft.json");
         for (var suffix = 2; File.Exists(path); suffix++)
-            path = Path.Combine(DraftsDirectory, $"{title} {time}-{suffix}.draft.json");
+            path = Path.Combine(RecoveryDirectory, $"{title} {time}-{suffix}.draft.json");
         return path;
     }
 

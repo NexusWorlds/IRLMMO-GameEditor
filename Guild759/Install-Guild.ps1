@@ -1,0 +1,94 @@
+#Requires -Version 5.1
+[CmdletBinding()]
+param([string]$ServerRoot='D:\IRLMMO\IRLMMO.GameServer',[switch]$Apply,[switch]$RebuildApi)
+$ErrorActionPreference='Stop'
+$root=(Resolve-Path -LiteralPath $ServerRoot).Path
+function Get-SourceDigest([string]$source) {
+    $sha=[Security.Cryptography.SHA256]::Create()
+    try{
+        $data=[Text.Encoding]::UTF8.GetBytes($source.Replace([string][char]13,'').TrimStart([char]65279).TrimEnd())
+        return [BitConverter]::ToString($sha.ComputeHash($data)).Replace('-','')
+    }finally{$sha.Dispose()}
+}
+$manifest=Get-Content -LiteralPath "$PSScriptRoot/Manifest.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+$changes=@()
+if (@($manifest).Count -ne 27) {throw 'Incomplete Guild 759 manifest.'}
+$seen=@{}
+foreach($row in $manifest){
+    $relative=$row.path
+    if($relative -notmatch '^server/IRLMMO\.((Api|Infrastructure|Core)/[A-Za-z]+/|Tests/)[A-Za-z][A-Za-z0-9.]+\.cs$' -or $seen.ContainsKey($relative)){throw "Invalid source path $relative"}
+    $seen[$relative]=$true
+    $next=[IO.File]::ReadAllText((Join-Path $PSScriptRoot $relative))
+    if((Get-SourceDigest $next) -ne $row.after){throw "Package check failed for $relative"}
+    $path=Join-Path $root $relative
+    $digest=$null
+    if(Test-Path -LiteralPath $path -PathType Leaf){
+        $digest=Get-SourceDigest ([IO.File]::ReadAllText($path))
+        if($digest -eq $row.after){continue}
+    }
+    if($digest -ne $row.before -or !(Test-Path -LiteralPath (Split-Path $path) -PathType Container)){
+        throw "Unexpected version of $relative. Expected GameServer 0daee0b with Festival 758. No files changed."
+    }
+    $changes+=[pscustomobject]@{Path=$relative;Next=$next;Before=$digest;After=$row.after}
+    Write-Host "Prepared $relative"
+}
+Write-Host "Verified Guild 759 source files. $($changes.Count) changes."
+if(!$Apply){Write-Host 'Read-only preview. Use -Apply -RebuildApi to install, test and deploy.';return}
+$backup=Join-Path (Split-Path $root) ("Guild759-Backup-"+[Guid]::NewGuid().ToString('N'))
+if($changes.Count){
+    [void][IO.Directory]::CreateDirectory($backup)
+    foreach($item in $changes){
+        if(!$item.Before){continue}
+        $dest=Join-Path $backup $item.Path
+        [void][IO.Directory]::CreateDirectory((Split-Path $dest))
+        [IO.File]::Copy((Join-Path $root $item.Path),$dest)
+    }
+    $changes|Select-Object Path,Before,After|ConvertTo-Json|Set-Content -LiteralPath "$backup/Changes.json" -Encoding UTF8
+    Write-Host "Backup at $backup"
+}
+$written=@()
+Push-Location -LiteralPath $root
+try{
+    foreach($item in $changes){
+        $file=Join-Path $root $item.Path
+        if(!$item.Before){
+            if(Test-Path -LiteralPath $file){throw "$file appeared during preflight."}
+        }elseif((Get-SourceDigest ([IO.File]::ReadAllText($file))) -ne $item.Before){throw "$file changed during preflight."}
+        $written+=$item
+        [IO.File]::WriteAllText($file,$item.Next,(New-Object Text.UTF8Encoding($false)))
+        if((Get-SourceDigest ([IO.File]::ReadAllText($file))) -ne $item.After){throw "Write check failed for $file"}
+    }
+    dotnet build server/IRLMMO.Api/IRLMMO.Api.csproj -c Release
+    if($LASTEXITCODE){throw 'API build failed'}
+    dotnet test server/IRLMMO.Tests/IRLMMO.Tests.csproj -c Release --filter 'FullyQualifiedName~Guild|FullyQualifiedName~HomeZone|FullyQualifiedName~HomeFurniture|FullyQualifiedName~CombatSession|FullyQualifiedName~WorldBoss|FullyQualifiedName~ResourceReward|FullyQualifiedName~EconomyOperation|FullyQualifiedName~InventoryItemMutation|FullyQualifiedName~TestDungeon|FullyQualifiedName~KragthornTests|FullyQualifiedName~Frostlight|FullyQualifiedName~Crafting|FullyQualifiedName~HomeRecipe|FullyQualifiedName~LifetimeProgression' -- RunConfiguration.TreatNoTestsAsError=true
+    if($LASTEXITCODE){throw 'Server regression tests failed'}
+}catch{
+    foreach($item in $written){
+        $file=Join-Path $root $item.Path
+        if(!(Test-Path -LiteralPath $file -PathType Leaf)){continue}
+        if((Get-SourceDigest ([IO.File]::ReadAllText($file))) -ne $item.After){Write-Warning "Changed during checks. Inspect $file and $backup.";continue}
+        if($item.Before){[IO.File]::Copy((Join-Path $backup $item.Path),$file,$true)}
+        else{Remove-Item -LiteralPath $file}
+    }
+    Write-Host 'Restored previous source files. Deployment was not started.'
+    throw
+}finally{Pop-Location}
+Write-Host 'Guild 759 checks passed.'
+if(!$RebuildApi){return}
+Push-Location -LiteralPath (Join-Path $root 'deploy')
+try{
+    docker compose up -d --no-deps --build irlmmo-api
+    if($LASTEXITCODE){throw 'API deployment failed. Check Docker Compose output.'}
+    $address=docker compose port irlmmo-api 8080 | Select-Object -First 1
+    if($address -notmatch ':(\d+)$'){throw 'API rebuilt. No published port found for local readiness check.'}
+    $uri="http://127.0.0.1:$($Matches[1])/health/ready"
+    $deadline=[DateTime]::UtcNow.AddMinutes(2)
+    do{
+        try{
+            $response=Invoke-WebRequest -UseBasicParsing -Uri $uri -TimeoutSec 3 -MaximumRedirection 0
+            if($response.StatusCode -eq 200){Write-Host 'GameServer API is ready. Guild 759 installed.';return}
+        }catch{$reason=$_.Exception.Message}
+        Start-Sleep -Seconds 2
+    }while([DateTime]::UtcNow -lt $deadline)
+    throw "API rebuilt but readiness unconfirmed at $uri. $reason"
+}finally{Pop-Location}

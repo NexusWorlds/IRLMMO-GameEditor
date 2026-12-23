@@ -45,12 +45,14 @@ internal sealed class DungeonAreaContent(DungeonArea area, DungeonTile[] tiles, 
         }).Select(rule => CopyRule(rule, rule.Id, rule.SourceId, rule.TargetId, rule.RequiredSwitchId, rule.Group, default)).ToArray();
         var selectedRooms = dungeon.Rooms.Where(room => area.Contains(room.Area.Start) && area.Contains(room.Area.End)).ToArray();
         return new(area, selectedTiles, selectedObjects, completeEncounters.Select(encounter => new DungeonEncounter
-            { Id = encounter.Id, Name = encounter.Name, Start = encounter.Start }).ToArray(), internalRules, selectedRooms, completeGroups);
+            { Id = encounter.Id, Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds }).ToArray(), internalRules, selectedRooms, completeGroups);
     }
 
     internal string? CheckDestination(DungeonDefinition dungeon, DungeonCell destination, bool moving, out int overwrittenTiles)
     {
         overwrittenTiles = 0;
+        if(!dungeon.CombatTools&&objects.Any(o=>o.Kind==DungeonObjectKind.Enemy))return "Enable combat before placing enemies.";
+        if(dungeon.Arena==null&&objects.Any(o=>o.ArenaRole!=null))return "Use arena props only in arenas.";
         var delta = Delta(destination);
         var areaAtDestination = Area.Offset(delta);
         if (!dungeon.Contains(areaAtDestination.Start) || !dungeon.Contains(areaAtDestination.End))
@@ -115,7 +117,7 @@ internal sealed class DungeonAreaContent(DungeonArea area, DungeonTile[] tiles, 
         var encounterIds = encounters.ToDictionary(encounter => encounter.Id, _ => makeId(), StringComparer.Ordinal);
         var groupIds = groups.ToDictionary(group => group, group => $"{group} ({makeId()})", StringComparer.Ordinal);
         foreach (var encounter in encounters)
-            dungeon.Encounters.Add(new DungeonEncounter { Id = encounterIds[encounter.Id], Name = encounter.Name, Start = encounter.Start });
+            dungeon.Encounters.Add(new DungeonEncounter { Id = encounterIds[encounter.Id], Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds });
         foreach (var obj in objects)
             {
             dungeon.Objects.Add(obj.CopyPlacement(objectIds[obj.Id], obj.Cell.Offset(delta),

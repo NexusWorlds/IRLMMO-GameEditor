@@ -73,8 +73,16 @@ public partial class MainWindow
         StackPanel ProjectPanel(DungeonDefinition d){
             var site=d.ProjectSite;
             var panel=site==null?new StackPanel():Editable(site);
-            panel.Children.Add(owner.Hint("The marker is invisible in game. Click the top left tile of the reserve. The gold base blocks movement. Link the same ID in Seasonal Events."));
-            panel.Children.Add(owner.Button(site==null?"Place Great Frostlight Tree":"Move project",()=>{Mode(Tool.ProjectSite);status.Text="Select the upper left corner of the project area."; }));
+            if(d.Kind==MapKind.Event){
+                panel.Children.Add(owner.Label("Festival activities"));
+                panel.Children.Add(Buttons(owner.Button("Event NPC",()=>PickPlace(DungeonObjectKind.Npc)),
+                    owner.Button("Quest",()=>PickPlace(DungeonObjectKind.Quest)),
+                    owner.Button("Harvest node",()=>Place(DungeonObjectKind.Harvest)),
+                    owner.Button("Map links",EditTravel)));
+                panel.Children.Add(owner.Label("Community tree"));
+            }
+            panel.Children.Add(owner.Hint("The marker is invisible in game. Click the top left tile of the reserve. The gold base blocks movement. Choose this map in Seasonal Events → Maps & entry and match the project ID."));
+            panel.Children.Add(owner.Button(site==null?"Place community tree":"Move project",()=>{Mode(Tool.ProjectSite);status.Text="Select the upper left corner of the project area."; }));
             if(ProjectDesigner.OriginalFir(d)!=null){
                 panel.Children.Add(owner.Button("Convert Frostlight fir in place",()=>{
                     if(ProjectDesigner.ConvertFir(d) is {} issue){status.Text=issue;return;}
@@ -122,12 +130,12 @@ internal partial class SeasonWorkspace
         void Note(string text,int size=14)=>panel.Add(new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,FontSize=size,Margin=new Thickness(4,7,4,4)});
         void Button(string name,Action click){
             var b=new Button{Content=name,Padding=new Thickness(12,6,12,6),Margin=new Thickness(4),HorizontalAlignment=HorizontalAlignment.Left};
-            b.Click+=(_,_)=>Try(()=>{click();dirty=true;});panel.Add(b);
+            b.Click+=(_,_)=>Try(()=>{click();dirty=true;UpdateSeasonHeader();});panel.Add(b);
         }
         Note("Community project",21);
-        Note("Place the matching marker in Dungeon Editor → Project. Reuse the same edition for schedule changes. A new edition starts a separate journal. Staff and public runs are separate.");
+        Note("Place the matching marker in Map Editor → Event. Reuse the same edition for schedule changes. A new edition starts a separate journal. Staff and public runs are separate.");
         if(doc.Project is not {} r){
-            Note("This local copy has no project. If one already exists, use Sync from server above.");
+            Note("This local copy has no project. If one already exists, use Reload from server above.");
             Button("Add Great Frostlight Tree",()=>{
                 var year=Start.SelectedDate?.Year??DateTime.UtcNow.Year;
                 doc.Project=new(){Edition=year.ToString(),CelebrationUtc=new(year,12,25,8,0,0,TimeSpan.Zero)};
@@ -147,10 +155,10 @@ internal partial class SeasonWorkspace
         void Number(string label,int value,Action<int> set)=>Input(label,value,t=>{if(!int.TryParse(t,out int n))return false;set(n);return true;});
         Input("Display name",r.Title,t=>{r.Title=t.Trim();return true;},230);
         Input("Project ID",r.Key,t=>{r.Key=t.Trim();return true;});
-        Input("Edition",r.Edition,t=>{r.Edition=t.Trim();return true;});
-        Input("Celebration UTC",r.CelebrationUtc.ToString("yyyy-MM-dd HH:mm"),t=>{
-            if(!DateTimeOffset.TryParseExact(t,"yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal,out var v))return false;
-            r.CelebrationUtc=v;return true;},190);
+        Input("Edition",r.Edition,t=>{r.Edition=t.Trim();UpdateSeasonHeader();return true;});
+        Input("Celebration (Vancouver)",VancouverClock.Local(r.CelebrationUtc).ToString("yyyy-MM-dd HH:mm"),t=>{
+            if(!DateTime.TryParseExact(t,"yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out var v))return false;
+            try { r.CelebrationUtc=VancouverClock.ToUtc(v,r.CelebrationUtc.UtcDateTime);return true; } catch(ArgumentException){return false;}},190);
         Number("Active days",r.ActiveDays,v=>r.ActiveDays=v);
         Number("Spirit per account",r.PerAccount,v=>r.PerAccount=v);
         Number("Override (0 = auto)",r.FixedGoal,v=>r.FixedGoal=v);
@@ -191,7 +199,7 @@ internal partial class SeasonWorkspace
     void CheckProjectFields(){
         if(invalidFestival.Count!=0)throw new InvalidDataException("Check the highlighted festival values.");
         foreach(var box in ProjectHost.Children.OfType<WrapPanel>().SelectMany(p=>p.Children.OfType<StackPanel>()).SelectMany(p=>p.Children.OfType<TextBox>()))
-            if(box.Tag!=null)throw new InvalidDataException("Correct the highlighted number or UTC time (yyyy-MM-dd HH:mm).");
+            if(box.Tag!=null)throw new InvalidDataException("Correct the highlighted number or Vancouver time (yyyy-MM-dd HH:mm).");
         foreach(var table in ProjectHost.Children.OfType<DataGrid>())if(!table.CommitEdit(DataGridEditingUnit.Cell,true)||!table.CommitEdit(DataGridEditingUnit.Row,true))throw new InvalidDataException("Check the donation table.");
     }
 }

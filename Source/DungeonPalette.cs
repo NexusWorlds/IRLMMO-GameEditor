@@ -56,6 +56,7 @@ public partial class MainWindow
             };
             animationTimer.Tick += (_, _) =>
             {
+                if(maps.IsDropDownOpen)return;
                 var previewActive = canvas.InteractivePreview?.IsAnimating(canvas.AnimationMilliseconds) == true;
                 canvas.AnimationMilliseconds = animationClock.ElapsedMilliseconds;
                 var pending = canvas.Playtest?.PendingFight;

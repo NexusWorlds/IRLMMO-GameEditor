@@ -56,7 +56,8 @@ public partial class MainWindow
         internal RadialMenuDesigner(MainWindow owner)
         {
             this.owner=owner;
-            document=Load(savedPath);
+            var queued=Path.Combine(owner.LayoutFolder,FileName);
+            document=Load(File.Exists(queued)?queued:savedPath); staged=document.ToJsonString();
             preview=new RadialPreview(()=>document);
             try { if(owner.avatarDirectory is { } folder)preview.Actor=AvatarPreview.Load(folder).Render(new Appearance()); } catch { }
             preview.Selected+=id=>{actionBox.SelectedItem=id;inspectorTabs.SelectedIndex=1;UpdateStatus();};
@@ -64,7 +65,7 @@ public partial class MainWindow
             var screens=new ComboBox{ItemsSource=UiScreenNames,SelectedIndex=UiScreenNames.Length-1,Width=230,Margin=new(3),Padding=new(5)};
             screens.SelectionChanged+=(_,_)=>{if(screens.SelectedIndex>=0 && screens.SelectedIndex!=UiScreenNames.Length-1){var index=screens.SelectedIndex;screens.SelectedIndex=UiScreenNames.Length-1;owner.SwitchUi(index);}};
             tools.Children.Add(screens);
-            tools.Children.Add(Button("Save","Save the current radial layout in the editor.",()=>{Save(savedPath);status.Text="Saved "+savedPath;}));
+            tools.Children.Add(Button("Save","Save the current radial layout in the editor.",()=>{Save(savedPath);owner.OfferLayout(savedPath);status.Text="Saved "+savedPath;}));
             tools.Children.Add(Button("Import layout","Import an exported radial theme.",()=>{var dlg=new OpenFileDialog{Filter="Radial menu JSON|*.json"};if(dlg.ShowDialog()==true){document=Load(dlg.FileName);Rebuild();}}));
             tools.Children.Add(Button("Export Android layout","Export the exact JSON asset used by Android.",()=>{var dlg=new SaveFileDialog{FileName=FileName,Filter="Radial menu JSON|*.json"};if(owner.avatarDirectory is { } dir){var ui=Path.Combine(dir,"..","..","ui");if(Directory.Exists(ui))dlg.InitialDirectory=Path.GetFullPath(ui);}if(dlg.ShowDialog()==true){Save(dlg.FileName);owner.OfferLayout(dlg.FileName);status.Text="Saved. Open Release Centre to review the exported radial menu.";}}));
             DockPanel.SetDock(tools,Dock.Top);View.Children.Add(tools);
@@ -98,6 +99,11 @@ public partial class MainWindow
             foreach(var s in Sizes)if(obj[s.Key] is null)obj[s.Key]=s.Default;
             if(obj["images"]!.AsObject().Count>128)throw new InvalidDataException("A radial menu supports up to 128 icon images.");
             return obj;
+        }
+        string staged="";
+        public void StageChanges(string folder){
+            if(staged==document.ToJsonString())return;
+            var path=Path.Combine(folder,FileName);Save(path);owner.StageLayout(path);staged=document.ToJsonString();
         }
         private void Save(string path)
         {

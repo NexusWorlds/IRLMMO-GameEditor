@@ -10,6 +10,8 @@ namespace IRLMMO.GameEditor;
 internal partial class SeasonWorkspace
 {
     internal Func<DungeonProject>? ArenaProject {get;init;}
+    internal Action? QueueManager {get;init;}
+    void OpenQueues(object sender,RoutedEventArgs args){QueueManager?.Invoke();RefreshSeasonMaps();}
     void EditArena(object sender,RoutedEventArgs args)
     {
         if(EventId.Text.Trim()!="frostlight"){Status.Text="Select Frostlight Festival first.";return;}
@@ -20,17 +22,20 @@ internal partial class SeasonWorkspace
             var item=new MenuItem{Header=map.Name+"   ·   "+map.Id,IsChecked=doc.Arena?.MapId==map.Id};
             item.Click+=(_,_)=>{
                 try{
+                    var village=project.Dungeons.FirstOrDefault(m=>m.Id=="frostlight_bellrunner");
+                    if(village==null||DungeonFiles.UsedArt(map).Except(DungeonFiles.UsedArt(village)).Any())
+                        throw new InvalidDataException("Use only sheets also present on the marshal’s village map. Sync the village before attaching.");
                     doc.Arena=DungeonFiles.CompileArena(map,project);
-                    dirty=true;
+                    dirty=true;UpdateSeasonHeader();RefreshSeasonMaps();
                     Status.Text=map.Name+" attached. Save the season. After editing the map, attach it again before publishing.";
                 }catch(Exception ex){Status.Text=ex.Message;}
             };
             menu.Items.Add(item);
         }
-        if(menu.Items.Count==0)menu.Items.Add(new MenuItem{Header="Create a map with Dungeon Editor → + Snowgrounds",IsEnabled=false});
+        if(menu.Items.Count==0)menu.Items.Add(new MenuItem{Header="Create a map with Map Editor → + New Map → Arena",IsEnabled=false});
         if(doc.Arena!=null){
             var remove=new MenuItem{Header="Detach "+doc.Arena.Title};
-            remove.Click+=(_,_)=>{doc.Arena=null;dirty=true;Status.Text="Arena removed from this draft.";};
+            remove.Click+=(_,_)=>{doc.Arena=null;dirty=true;UpdateSeasonHeader();RefreshSeasonMaps();Status.Text="Arena removed from this draft.";};
             menu.Items.Add(remove);
         }
         menu.IsOpen=true;
@@ -42,11 +47,12 @@ public partial class MainWindow
     private sealed partial class DungeonWorkspace
     {
         private string arenaRole="pile";
-        private void NewArena()
+        private void NewArena(string name)
         {
             try{
                 StopPreview();
                 var next=DungeonFiles.Snowgrounds(Project,artLibrary,images,Id());
+                next.Name=name;
                 RefreshAssets(artLibrary.Sheets.Single(s=>s.Pack=="Frostlight" && s.Width==64).Asset);
                 Project.Dungeons.Add(next);
                 MarkDraftChanged();
@@ -58,19 +64,50 @@ public partial class MainWindow
         {
             if(dungeon.Arena is not {} r)return null;
             var panel=Editable(r);
-            panel.Children.Add(owner.Hint("Use Tiles and Props to build the arena. Choose a match prop below, then click a free floor tile. Select it to move or delete it. You can repeat scoreboards and clocks."));
+            panel.Children.Add(owner.Labeled("Arena type",new ComboBox{ItemsSource=new[]{"Snowball Fight"},SelectedIndex=0}));
+            var memberships=owner.Hint("");
+            void RefreshQueues(){
+                var names=owner.QueueChoices().Queues.Where(q=>q.Maps.Contains(dungeon.Id)).Select(q=>q.Title).ToArray();
+                memberships.Text=names.Length==0?"No queues assigned":string.Join(", ",names);
+            }
+            RefreshQueues();
+            panel.Children.Add(memberships);
+            panel.Children.Add(owner.Button("Assign to queues…",()=>{owner.ManageQueues(dungeon.Id);RefreshQueues();}));
+            panel.Children.Add(owner.Label("Queue modes"));
+            var modes=new WrapPanel();
+            foreach(var mode in ArenaRules.QueueModes){
+                var choice=new CheckBox{Content=mode switch{"teams"=>"Teams","duel"=>"1v1","solo"=>"Solo","guild"=>"Guild",_=>"Practice"},
+                    IsChecked=r.Allows(mode),Margin=new Thickness(3,4,8,4)};
+                choice.Click+=(_,_)=>{
+                    var enabled=ArenaRules.QueueModes.Where(m=>m==mode?choice.IsChecked==true:r.Allows(m)).ToArray();
+                    if(enabled.Length==0){choice.IsChecked=true;status.Text="Keep at least one queue open.";return;}
+                    r.Modes=enabled.Length==ArenaRules.QueueModes.Length?null:enabled;Changed();
+                };
+                modes.Children.Add(choice);
+            }
+            panel.Children.Add(modes);
+            void Team(string label,string? value,string fallback,Action<string?> set){
+                var box=new TextBox{Text=value??fallback,MaxLength=12};
+                box.TextChanged+=(_,_)=>{
+                    var v=box.Text.Trim();set(v==fallback||v==""?null:v);Changed(true);
+                };
+                panel.Children.Add(owner.Labeled(label,box));
+            }
+            Team("Team 1",r.Team1,"Frostfangs",v=>r.Team1=v);
+            Team("Team 2",r.Team2,"Emberbells",v=>r.Team2=v);
+            panel.Children.Add(owner.Hint("Place a six-tile scoreboard or individual two-tile signs. Add one spawn per team slot and 6–64 piles. Select a marker to move or remove it."));
             var buttons=new WrapPanel();
-            foreach(var (role,name) in DungeonFiles.ArenaProps)
+            foreach(var (role,name) in DungeonFiles.ArenaProps.Prepend(new("board","Scoreboard")))
                 buttons.Children.Add(owner.Button(name,()=>{
                     arenaRole=role;
                     Mode(Tool.ArenaProp);
                     status.Text="Place "+name+" on a clear floor tile. Choose Select to stop.";
                 }));
             panel.Children.Add(buttons);
-            panel.Children.Add(owner.Hint("Use the village Frostlight 64 px sheet. The outer row is a closed boundary. IN and OUT are for local playtest. Save this draft and use Attach arena map in Seasonal Events."));
-            foreach(var prop in typeof(ArenaRules).GetProperties().Where(p=>p.PropertyType==typeof(int))){
+            panel.Children.Add(owner.Hint("The outer row is a closed boundary. IN and OUT are for local playtest. Choose Assign to queues to connect this map to an NPC service."));
+            foreach(var prop in typeof(ArenaRules).GetProperties().Where(p=>p.CanWrite&&p.PropertyType==typeof(int))){
                 var label=prop.Name switch{
-                    "Seconds"=>"Round (s)", "Speed"=>"Throw (tiles/s)", "RunSpeed"=>"Run (tiles/s)", "Range"=>"Range (tiles)",
+                    "Seconds"=>"Round (s)", "Speed"=>"Throw (tiles/s)", "RunSpeed"=>"Run (tiles/s)", "Range"=>"Range (tiles)", "Capacity"=>"Snowballs carried", "TeamSize"=>"Players per team (2–5)",
                     "RebuildSeconds"=>"Rebuild (s)", "Completion"=>"Tokens per round", "Win"=>"Win bonus", "First"=>"Daily bonus",
                     _=>System.Text.RegularExpressions.Regex.Replace(prop.Name,"([a-z])([A-Z])","$1 $2").Replace(" Ms"," (ms)")};
                 panel.Children.Add(owner.Field(label,prop.Name));
@@ -79,12 +116,15 @@ public partial class MainWindow
         }
         private void PlaceArenaProp(DungeonDefinition dungeon,DungeonCell cell)
         {
-            var obj=DungeonFiles.MatchProp(arenaRole,cell,artLibrary.Sheets.Single(s=>s.Pack=="Frostlight"&&s.Width==64).Asset.Id);
-            if(!obj.CanPlaceAt(dungeon,cell)||obj.Footprint(cell).Any(c=>c.X is 0 or 31||c.Y is 0 or 23||dungeon.Objects.Any(o=>o.Covers(o.Cell,c)))){
-                status.Text="Choose a clear interior tile. Each scoreboard needs two adjacent tiles.";
-                return;
+            var sheet=artLibrary.Sheets.Single(s=>s.Pack=="Frostlight"&&s.Width==64).Asset;
+            string[] roles=arenaRole=="board"?["blue","clock","red"]:[arenaRole];
+            var markers=roles.Select((role,i)=>DungeonFiles.MatchProp(role,new(cell.X+i*2,cell.Y),sheet.Id)).ToArray();
+            if(markers.Any(obj=>!obj.CanPlaceAt(dungeon,obj.Cell)||obj.Footprint(obj.Cell).Any(c=>
+                c.X<=0||c.X>=dungeon.Width-1||c.Y<=0||c.Y>=dungeon.Height-1||dungeon.Objects.Any(o=>o.Covers(o.Cell,c))))){
+                status.Text="Choose clear interior floor tiles for the full marker.";return;
             }
-            dungeon.Objects.Add(obj);
+            if(markers.Any(o=>o.AssetId!=null))RememberArtwork(sheet);
+            dungeon.Objects.AddRange(markers);
             Changed();
             RenderInspector();
         }
@@ -94,13 +134,14 @@ public partial class MainWindow
 internal static partial class DungeonFiles
 {
     internal static readonly Dictionary<string,string> ArenaProps=new(){
-        ["blue"]="Blue score",["clock"]="Round clock",["red"]="Red score",
-        ["spawnA"]="Blue spawn",["spawnB"]="Red spawn",["pile"]="Snowballs",["wall"]="Gift barricade"
+        ["blue"]="Team 1 board",["clock"]="Timer",["red"]="Team 2 board",
+        ["blueName"]="Team 1 name",["blueScore"]="Team 1 score",["redName"]="Team 2 name",["redScore"]="Team 2 score",
+        ["spawnA"]="Team 1 spawn",["spawnB"]="Team 2 spawn",["pile"]="Snowball pile",["wall"]="Gift barricade"
     };
 
     internal static DungeonObject MatchProp(string role,DungeonCell cell,string atlas)
     {
-        bool board=role is "blue" or "red" or "clock";
+        bool board=role is not ("spawnA" or "spawnB" or "pile" or "wall");
         return new DungeonObject {
             Kind=DungeonObjectKind.Prop,Id=Guid.NewGuid().ToString("N"),Name=ArenaProps[role],Cell=cell,ArenaRole=role,
             BlocksMovement=board||role=="wall",AssetId=board||role=="wall"?atlas:null,
@@ -110,30 +151,34 @@ internal static partial class DungeonFiles
 
     internal static ArenaRules CompileArena(DungeonDefinition map,DungeonProject project)
     {
-        if(map.Arena==null||map.Width!=32||map.Height!=24||map.MetersPerTile<=0)
-            throw new InvalidDataException("Use a 32 × 24 arena and a positive tile size.");
-        if(map.Zone!=null||map.Encounters.Count>0||map.Rules.Count>0||map.Objects.Any(o=>o.Kind!=DungeonObjectKind.Prop||o.Interactable||o.InteractionVisual!=null||o.Scale!=1))
+        if(map.Arena==null||map.Width is <12 or >64||map.Height is <12 or >64||map.MetersPerTile<=0)
+            throw new InvalidDataException("Use 12–64 tiles per side and a positive tile size.");
+        if(map.Zone!=null||map.ProjectSite!=null||map.Encounters.Count>0||map.Rules.Count>0||map.Objects.Any(o=>o.Kind!=DungeonObjectKind.Prop||o.Interactable||o.InteractionVisual!=null||o.Scale!=1))
             throw new InvalidDataException("Arena maps support terrain, regular props at 1× and match props. Remove adventure routes, interactions and encounters.");
-        var assets=project.Assets.Where(a=>UsedArt(map).Contains(a.Id)).ToArray();
-        if(assets.Length!=1||assets[0].Name!="Frostlight@64x64"||UsedArt(map).Any(id=>id!=assets[0].Id))
-            throw new InvalidDataException("Use the Frostlight 64 px atlas already published with the village.");
-        if(map.Tiles.Any(t=>!map.Contains(t.Cell)||t.AssetId==null||t.Index<0||t.Index>=assets[0].Count||t.Animation?.IsValid(assets[0].Count)==false)
+        var used=UsedArt(map).ToHashSet();
+        var assets=project.Assets.Where(a=>used.Contains(a.Id)).ToArray();
+        int Count(string? id)=>assets.FirstOrDefault(a=>a.Id==id)?.Count??0;
+        if(assets.Length!=used.Count||map.Tiles.Any(t=>!map.Contains(t.Cell)||t.Index<0||t.Index>=Count(t.AssetId)||t.Animation?.IsValid(Count(t.AssetId))==false)
             ||map.Objects.Any(o=>o.ArenaRole is not ("spawnA" or "spawnB" or "pile") &&
-                (o.AssetId==null||o.SpriteIndex<0||o.SpriteIndex>=assets[0].Count||o.Animation?.IsValid(assets[0].Count)==false||
-                o.SpriteTiles?.Any(p=>p.Index<0||p.Index>=assets[0].Count||p.Animation?.IsValid(assets[0].Count)==false)==true)))
-            throw new InvalidDataException("Every visible tile and prop needs valid village artwork.");
-        foreach(var role in new[]{"blue","red","clock"})
-            if(!map.Objects.Any(o=>o.ArenaRole==role))throw new InvalidDataException("Place a "+ArenaProps[role]+" in the arena.");
-        var cells=Enumerable.Range(0,768).Select(i=>i%32 is 0 or 31||i/32 is 0 or 23||!map.IsWalkable(new(i%32,i/32))?'#':'.').ToArray();
+                (o.SpriteIndex<0||o.SpriteIndex>=Count(o.AssetId)||o.Animation?.IsValid(Count(o.AssetId))==false||
+                o.SpriteTiles?.Any(p=>p.Index<0||p.Index>=Count(o.AssetId)||p.Animation?.IsValid(Count(o.AssetId))==false)==true)))
+            throw new InvalidDataException("Every visible tile and prop needs valid artwork.");
+        bool Has(string role)=>map.Objects.Any(o=>o.ArenaRole==role);
+        if(!Has("clock"))throw new InvalidDataException("Place a timer in the arena.");
+        foreach(var role in new[]{"blue","red"})
+            if(!Has(role)&&!(Has(role+"Name")&&Has(role+"Score")))
+                throw new InvalidDataException("Place a "+ArenaProps[role]+" or both its name and score.");
+        int w=map.Width,h=map.Height;
+        var cells=Enumerable.Range(0,w*h).Select(i=>i%w==0||i%w==w-1||i/w==0||i/w==h-1||!map.IsWalkable(new(i%w,i/w))?'#':'.').ToArray();
         var occupied=new HashSet<DungeonCell>();
         foreach(var o in map.Objects){
             if(!o.CanPlaceAt(map,o.Cell)||o.ArenaRole!=null&&!ArenaProps.ContainsKey(o.ArenaRole))
                 throw new InvalidDataException("Check the placement of "+o.Name+" at "+o.Cell);
-            if(o.ArenaRole!=null && (o.BlocksMovement!=(o.ArenaRole is "wall" or "blue" or "red" or "clock")||o.VerticalOffsetTiles!=0))
+            if(o.ArenaRole!=null && (o.BlocksMovement!=(o.ArenaRole is not ("spawnA" or "spawnB" or "pile"))||o.VerticalOffsetTiles!=0))
                 throw new InvalidDataException("Restore default collision and offset on "+o.Name);
             foreach(var c in o.Footprint(o.Cell)){
                 if(!occupied.Add(c))throw new InvalidDataException("Overlapping props at "+c);
-                int i=c.Y*32+c.X;
+                int i=c.Y*w+c.X;
                 if(o.ArenaRole!=null&&cells[i]=='#')throw new InvalidDataException("Move "+o.Name+" inside the boundary.");
                 cells[i]=o.ArenaRole switch{"spawnA"=>'A',"spawnB"=>'B',"wall"=>'W',"pile"=>'o',_=>o.BlocksMovement?'#':cells[i]};
             }
@@ -146,7 +191,8 @@ internal static partial class DungeonFiles
         using(var gzip=new GZipStream(bytes,CompressionLevel.SmallestSize,true))
             JsonSerializer.Serialize(gzip,new {dungeon,assets},JsonSerializerOptions.Web);
         var rules=map.Arena with {MapId=map.Id,Title=map.Name,Layout=Convert.ToBase64String(bytes.ToArray()),
-            Rows=Enumerable.Range(0,24).Select(i=>new string(cells,i*32,32)).ToArray()};
+            Extended=assets.Length!=1||assets[0].Name!="Frostlight@64x64"||Has("blueName")||Has("redName")||Has("blueScore")||Has("redScore"),
+            Rows=Enumerable.Range(0,h).Select(i=>new string(cells,i*w,w)).ToArray()};
         rules.Validate();
         return rules;
     }

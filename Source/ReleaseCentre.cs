@@ -11,7 +11,10 @@ namespace IRLMMO.GameEditor;
 public partial class MainWindow
 {
     ReleaseCentre? releaseCentre;
-    internal void OfferLayout(string file) => (releaseCentre??=new(this)).Offer(file);
+    internal void OfferLayout(string file) {
+        try{StageLayout(file);}catch(Exception ex){MessageBox.Show(this,ex.Message,"Layout saved but not staged");}
+    }
+    void StageLayout(string file)=>(releaseCentre??=new(this)).Stage(file);
 
     static T ExplainRelease<T>(T control,string title,string info) where T:FrameworkElement
     {
@@ -55,13 +58,10 @@ public partial class MainWindow
             var old=job;job=null;
             if(old!=null)_=Task.Run(old.Dispose);
         }
-        public void Offer(string file){
-            if(Busy){
-                message="A screen was saved during packaging. Add its export after the task finishes and refresh the preview.";
-                return;
-            }
-            try{Include(ReleaseProjects.Open(owner.androidDirectory),[file]);}
-            catch(Exception ex){message=ex.Message;}
+        public void Stage(string file){
+            if(Busy)throw new InvalidOperationException("Wait for the pack build to finish.");
+            Include(ReleaseProjects.Open(owner.androidDirectory),[file]);
+            KeepLayouts();
         }
         void Include(ReleaseProjects root,string[] files){
             var updates=files.Select(path=>(name:root.LayoutName(path),path)).ToArray();
@@ -79,10 +79,12 @@ public partial class MainWindow
             return ExplainRelease(b,name,help);
         }
         public StackPanel Attach(StackPanel content,ScrollViewer view,ListBox list,FrameworkElement filter,Action<int> choose){
+            RestoreLayouts();
             routeFilter=filter;showRoutes=choose;
             body=content;page=view;routes=list;tabs.Clear();
             var box=new StackPanel();
-            box.Children.Add(Text("RELEASE CENTRE",12,true,"#416274"));
+            var advanced=new StackPanel();
+            var more=new Expander{Header="Advanced release tools",Content=advanced,Margin=new Thickness(0,12,0,0)};
             string[] help=[
                 "Build an offline preview from saved artwork and layouts. Check both sets of downloads before signing a local ZIP. No connection to the game server is needed.",
                 "Check which app builds this workspace targets. Record the exact Play bundle and learn how Windows records its bundled packs. Do this once per app version.",
@@ -93,13 +95,14 @@ public partial class MainWindow
                 "Pick a map and use Send to Test for a new or updated dungeon. Dungeon codes and releases are separate.",
                 "Look up UI, tutorial and radial menu exports and compare the runtime files."];
             foreach(int tab in new[]{4,3,6,0,1,7,2,5}){
-                if(tab==3)box.Children.Add(Text("DIRECT TO SERVER",12,true,"#126724"));
-                if(tab==0)box.Children.Add(Text("CLIENT PACKS   /   .irlpak",12,true,"#24588D"));
-                if(tab==5)box.Children.Add(Text("MANUAL   /   CODE & DATA",12,true,"#854A0A"));
+                if(tab==3)advanced.Children.Add(Text("DIRECT TO SERVER",12,true,"#126724"));
+                if(tab==0)advanced.Children.Add(Text("CLIENT PACKS   /   .irlpak",12,true,"#24588D"));
+                if(tab==5)advanced.Children.Add(Text("MANUAL   /   CODE & DATA",12,true,"#854A0A"));
                 var button=ActionButton(headings[tab],help[tab],()=>Select(tab));
                 button.HorizontalContentAlignment=HorizontalAlignment.Left;
-                button.Margin=new(0,2,0,2);tabs.Add(tab,button);box.Children.Add(button);
+                button.Margin=new(0,2,0,2);tabs.Add(tab,button);(tab==4?box:advanced).Children.Add(button);
             }
+            box.Children.Add(more);
             return box;
         }
         public void Route(){
@@ -158,7 +161,7 @@ public partial class MainWindow
             foreach(var (name,path) in layouts){
                 var row=new DockPanel();
                 var remove=ActionButton("Remove","Use the project copy again. This removes the selection and discards the preview. The saved JSON file stays on disk.",()=>{
-                    layouts.Remove(name);Discard();message="";output.Clear();Draw();},enabled:!Busy);
+                    File.Delete(Path.Combine(owner.LayoutFolder,name));layouts.Remove(name);Discard();message="";output.Clear();Draw();},enabled:!Busy);
                 DockPanel.SetDock(remove,Dock.Right);row.Children.Add(remove);
                 var platform=File.Exists(Path.Combine(p.Runtime,name))?"both platforms":"Windows only";
                 row.Children.Add(ExplainRelease(Text($"{name}  ·  {platform}   ←   {Path.GetFileName(path)}",13,true),"Selected export",path));
@@ -180,6 +183,7 @@ public partial class MainWindow
                 body.Children.Add(new ProgressBar{IsIndeterminate=true,Height=5});
             }
             if(preview!=null){
+                if(preview.DownloadIssue is {} issue)Callout("Client update needed",issue,true);
                 bool restore=preview.Ready && new[]{"Android","Windows"}.Any(os=>!preview.Files.Any(f=>f.Platform==os&&f.Changed));
                 Callout(preview.Summary("Android"),preview.Summary("Windows"),restore);
                 if(restore)body.Children.Add(Text("One platform has no changes from its original build. Publishing replaces any earlier overrides on that platform with bundled content.",13,true,"#914300"));

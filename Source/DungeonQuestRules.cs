@@ -97,7 +97,7 @@ public partial class MainWindow
             var destination=LookupPicker(choices,nameof(ContentRule.Target));
             destination.DisplayMemberPath=nameof(LookupOption.Name);
             panel.Children.Add(Labeled("Placement",destination));
-            panel.Children.Add(Hint(choices.Count==0?"Place the matching object in Dungeon Editor → Tools first.":
+            panel.Children.Add(Hint(choices.Count==0?"Place the matching object in Map Editor → Tools first.":
                 "Amount counts distinct placements. A timed rescue or quest item can count again after respawning."));
             slot.Content=panel;
         }

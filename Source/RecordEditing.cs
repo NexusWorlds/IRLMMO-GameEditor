@@ -96,7 +96,7 @@ public partial class MainWindow
                 14 => "Achievements", 15 => "Release Centre",
                 16 => "Seasonal Events",
                 17 => "Furniture & Decorations",
-                _ => "Dungeon Editor"
+                _ => "Map Editor"
             };
             RecordId.Text = "";
             EditorHost.Content = section switch
@@ -107,7 +107,7 @@ public partial class MainWindow
                 LibrarySection => BuildLibrary(false),
                 AuditSection => BuildLibrary(true),
                 14 => AwardPage(), 15 => DeploymentPage(),
-                16 => new SeasonWorkspace(androidDirectory,storage.DraftsDirectory,()=>working){ReadSeason=ReadSeasonFromPortal,PublishFestival=SendFestival,ArenaProject=()=>dungeonProject},
+                16 => OpenSeasons(),
                 17 => new FurnitureWorkshop(androidDirectory,storage.DraftsDirectory,working),
                 _ => dungeonWorkspace ??= BuildDungeonWorkspace()
             };
@@ -242,17 +242,12 @@ public partial class MainWindow
         if (!HasPendingRecord())
             return true;
 
-        switch (MessageBox.Show(this, $"Save changes to {recordEdit!.Name}?", "Unsaved record",
-            MessageBoxButton.YesNoCancel, MessageBoxImage.Question))
-        {
-            case MessageBoxResult.Yes:
-                return SaveCurrentRecord();
-            case MessageBoxResult.No:
-                RevertCurrentRecord();
-                return true;
-            default:
-                return false;
-        }
+        // Valid cards follow the user between sections. Keep incomplete cards recoverable.
+        if(SaveCurrentRecord())return true;
+        if(MessageBox.Show(this,"Discard this incomplete record and leave the page?","Unsaved fields",
+            MessageBoxButton.YesNo,MessageBoxImage.Warning,MessageBoxResult.No)!=MessageBoxResult.Yes)return false;
+        RevertCurrentRecord();
+        return true;
     }
 
     private bool SaveCurrentRecord()
@@ -285,7 +280,7 @@ public partial class MainWindow
         var committed = CommittedRecord();
         if (committed is not null && ContentFiles.RecordsMatch(committed, edit))
         {
-            ActiveWorkspace?.SetStatus("Already saved in the working draft.");
+            ActiveWorkspace?.SetStatus("Already saved in the workspace.");
             return true;
         }
 
@@ -310,7 +305,7 @@ public partial class MainWindow
         draftDirty = true;
         PersistDraftQuietly();
 
-        ActiveWorkspace?.SetStatus("Saved to the working draft.");
+        ActiveWorkspace?.SetStatus("Saved to the workspace.");
         Status.Text = $"Saved · {copy.Name}";
         return true;
     }

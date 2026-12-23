@@ -118,7 +118,7 @@ internal partial class SceneCheck
         var type=typeof(MainWindow).GetNestedType("DungeonWorkspace",BindingFlags.NonPublic)!;
         var ws=Activator.CreateInstance(type,flags,null,[owner],null)!;
         T Field<T>(string name)=>(T)type.GetField(name,flags)!.GetValue(ws)!;
-        type.GetMethod("NewArena",flags)!.Invoke(ws,null);
+        type.GetMethod("NewArena",flags)!.Invoke(ws,["Frostlight Snowgrounds"]);
         var view=(FrameworkElement)type.GetProperty("View",flags)!.GetValue(ws)!;
         ((ContentControl)owner.FindName("EditorHost")).Content=view;
         var arena=Field<DungeonDefinition>("map");
@@ -128,15 +128,48 @@ internal partial class SceneCheck
         var tab=(TabItem)inspector.SelectedItem;
         Check((string)tab.Header=="Arena","Arena tab");
         var panel=(StackPanel)((ScrollViewer)tab.Content).Content;
-        var buttons=panel.Children.OfType<WrapPanel>().Single().Children.OfType<Button>();
-        var clock=buttons.Single(b=>b.Content.ToString()=="Round clock");
+        var buttons=panel.Children.OfType<WrapPanel>().SelectMany(w=>w.Children.OfType<Button>());
+        var clock=buttons.Single(b=>b.Content.ToString()=="Timer");
         view.Measure(new Size(1600,960));view.Arrange(new Rect(0,0,1600,960));view.UpdateLayout();canvas.Fit();
-        Shot(view,1600,960,Path.Combine(output,"DungeonEditor.png"));
+        Shot(view,1600,960,Path.Combine(output,"MapEditor.png"));
+        Check(buttons.Any(b=>Equals(b.Content,"Scoreboard"))&&buttons.Any(b=>Equals(b.Content,"Team 2 name")),"independent scoreboard controls");
+        Check(((TabItem)inspector.Items[5]).Visibility==Visibility.Collapsed,"No party settings on arena");
         clock.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         canvas.BeginStroke!();canvas.PressCell!(new(7,15),true);canvas.FinishStroke!(true);
         Check(arena!.Objects.Count(o=>o.ArenaRole=="clock")==5,"place extra clock");
         type.GetMethod("RestoreHistory",flags)!.Invoke(ws,[false]);
         Check(Field<DungeonDefinition>("map").Objects.Count(o=>o.ArenaRole=="clock")==4,"undo extra clock");
+        type.GetMethod("New",flags)!.Invoke(ws,[false]);
+        var map=Field<DungeonDefinition>("map");
+        TabControl Tabs()=>(TabControl)Field<ContentControl>("inspector").Content;
+        StackPanel Info()=>(StackPanel)((ScrollViewer)((TabItem)Tabs().Items[0]).Content).Content;
+        IEnumerable<T> Find<T>(DependencyObject root) where T:DependencyObject {
+            if(root is T match)yield return match;
+            foreach(var child in LogicalTreeHelper.GetChildren(root).OfType<DependencyObject>())
+                foreach(var nested in Find<T>(child))yield return nested;
+        }
+        void Pick(MapKind kind)=>Find<ComboBox>(Info()).First().SelectedIndex=(int)kind;
+        Pick(MapKind.AdventureZone);
+        Check(map.Zone!=null&&((TabItem)Tabs().Items[5]).Visibility==Visibility.Collapsed,"Instance controls");
+        var inputs=Find<TextBox>(Info()).Take(2).ToArray();
+        inputs[0].Text="22";inputs[1].Text="10";
+        var apply=Find<Button>(Info()).Single(b=>Equals(b.Content,"Apply instance settings"));
+        apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(map.Zone==new AdventureZone(),"Reject invalid caps");
+        inputs[1].Text="36";apply.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(map.Zone==new AdventureZone(22,36),"Apply caps");
+        Pick(MapKind.Event);
+        Check(map.Kind==MapKind.Event&&map.Zone!.HardCap==36&&!map.CombatTools,"Event picker retains limits");
+        Shot(view,1600,960,Path.Combine(output,"EventInfo.png"));
+        var combat=Find<CheckBox>(Info()).Single(b=>Equals(b.Content,"Enable combat tools"));
+        combat.IsChecked=true;combat.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Check(map.CombatTools&&((TabItem)Tabs().Items[3]).Visibility==Visibility.Visible,"Combat controls");
+        Tabs().SelectedIndex=8;
+        Shot(view,1600,960,Path.Combine(output,"EventTools.png"));
+        Tabs().SelectedIndex=0;Pick(MapKind.Arena);
+        Check(map.Arena!=null&&map.Zone==null&&map.HasTab(8),"Arena picker");
+        Pick(MapKind.Dungeon);
+        Check(map.Kind==MapKind.Dungeon&&map.HasTab(5),"Dungeon picker");
     }
 
     static void BuildControls()

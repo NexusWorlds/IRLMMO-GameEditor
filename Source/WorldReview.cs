@@ -18,7 +18,7 @@ internal static partial class WorldReview
     {
         var groups=new List<WorldGroup>();
         var (world,local)=ContentFiles.WorldChanges(baseline,working,maps);
-        if(local>0)groups.Add(new($"{local} dungeon-only records",[],"Use Dungeon Editor → Send to Test."));
+        if(local>0)groups.Add(new($"{local} dungeon-only records",[],"Use Map Editor → Send to Test."));
         foreach(var record in world)
             if(ReviewWorld(record,baseline,working) is {} group)groups.Add(group);
 

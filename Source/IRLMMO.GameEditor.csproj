@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RollForward>LatestMajor</RollForward>
-    <Version>0.87.0</Version>
+    <Version>0.95.1</Version>
     <ApplicationIcon>IRLMMO.Editor.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -14,6 +14,7 @@
     <Content Include="Projects.editor.json" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="IRLMMO.Editor.ico" />
     <EmbeddedResource Include="MerrickDefaults.json" LogicalName="MerrickDefaults.json" />
+    <EmbeddedResource Include="Snowgrounds.defaults.json" LogicalName="season.snowgrounds" />
     <EmbeddedResource Include="FurnitureOriginals/*.webp;cottageTurns.png;workshopTurns.png;homesteadA.png;homesteadB.png;artisanA.png;artisanB.png;frostlightFloor.png;frostlightWall.png;weaverRugs.png" LogicalName="%(Filename)%(Extension)" />
     <Content Include="Build-ContentFeed.ps1" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="dungeon_gates.png;dungeon_details.png" LogicalName="%(Filename)%(Extension)" />

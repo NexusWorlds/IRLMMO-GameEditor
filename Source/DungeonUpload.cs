@@ -10,7 +10,7 @@ namespace IRLMMO.GameEditor;
 
 internal static class DungeonUpload
 {
-    internal static async Task<string> Send(Uri portal,string key,string id,byte[] payload,HttpMessageHandler? handler=null)
+    internal static async Task<string> Send(Uri portal,string key,string id,byte[] payload,HttpMessageHandler? handler=null,Action<string,string>? confirmed=null)
     {
         if(!ServerSnapshotClient.IsConnectionKey(key))throw new InvalidOperationException("Paste the dungeon upload code.");
         if(payload.Length>40*1024*1024)throw new InvalidDataException("The dungeon exceeds 40 MiB.");
@@ -36,6 +36,7 @@ internal static class DungeonUpload
         var hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(payload));
         if(receipt.GetProperty("revision").GetString()!=hash||receipt.GetProperty("id").GetString()!=id)
             throw new InvalidDataException("The server receipt does not match this dungeon. Check before testing.");
+        confirmed?.Invoke(receipt.GetProperty("stage").GetString()!,hash);
         return $"{receipt.GetProperty("name").GetString()}  ·  {receipt.GetProperty("stage").GetString()}  ·  {hash[..8]}";
     }
 }
@@ -79,7 +80,10 @@ public partial class MainWindow
                 DungeonFiles.Export(file,map,Project,owner.baseline,owner.working,images);
                 var bytes=File.ReadAllBytes(file);
                 status.Text="Sending "+map.Name+" to the server…";
-                var receipt=await DungeonUpload.Send(portal,key,id,bytes);
+                var project=Project;
+                var receipt=await DungeonUpload.Send(portal,key,id,bytes,confirmed:(stage,revision)=>{
+                    if(project==owner.dungeonProject)owner.AcceptMapUpload(id,bytes,stage,revision);
+                });
                 owner.dungeonKey=key;
                 owner.dungeonPortal=owner.editorPortalAddress=portal.AbsoluteUri;
                 status.Text=receipt+"  ·  Server verified. Re-enter to play.";

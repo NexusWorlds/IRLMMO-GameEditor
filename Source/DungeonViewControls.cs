@@ -212,10 +212,21 @@ public partial class MainWindow
         private readonly List<(Button Button, Func<bool> Ready)> contextTools = [];
         private TabControl sidebarTabs = null!;
 
+        private readonly List<FrameworkElement> explorationTools=[];
         private void RefreshToolAvailability()
         {
-            foreach (var (button, ready) in contextTools)
-                button.IsEnabled = canvas.Playtest == null && map != null && ready();
+            foreach(var control in explorationTools)control.Visibility=map?.Arena==null?Visibility.Visible:Visibility.Collapsed;
+            foreach (var (button, ready) in contextTools){
+                bool visible=button.Content?.ToString() switch{
+                    "Arena tools"=>map?.Arena!=null,
+                    "Event tools"=>map?.Kind==MapKind.Event,
+                    "Enemy" or "Encounters" or "Copy enemy" or "Paste enemy"=>map?.CombatTools==true,
+                    "Select" or "Paint" or "Erase" or "Entrance" or "Exit" or "Duplicate map" or "Move object"=>true,
+                    _=>map?.Arena==null
+                };
+                button.Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+                button.IsEnabled = visible && canvas.Playtest == null && map != null && ready();
+            }
             RefreshTerrainSelection();
         }
 
@@ -240,7 +251,7 @@ public partial class MainWindow
             }
             void Group(string title, params Button[] buttons)
             {
-                tools.Children.Add(owner.Label(title));
+                var heading=owner.Label(title);explorationTools.Add(heading);tools.Children.Add(heading);
                 tools.Children.Add(Row(2, buttons));
             }
             void Section(string title, FrameworkElement content)
@@ -257,6 +268,8 @@ public partial class MainWindow
                 ActionButton("Paint", () => Mode(Tool.Paint)), ActionButton("Erase", () => Mode(Tool.Erase))));
             tools.Children.Add(Row(2, ActionButton("Entrance", () => Mode(Tool.Entrance)),
                 ActionButton("Exit", () => Mode(Tool.Exit))));
+            tools.Children.Add(ActionButton("Arena tools",()=>{inspectorTab=8;RenderInspector();}));
+            tools.Children.Add(ActionButton("Event tools",()=>{inspectorTab=8;RenderInspector();}));
             Group("Actors and objects",
                 ActionButton("Enemy", () => PickPlace(DungeonObjectKind.Enemy)),
                 ActionButton("NPC", () => PickPlace(DungeonObjectKind.Npc)),
@@ -294,6 +307,7 @@ public partial class MainWindow
             stamp.Click += (_, _) => OpenRoomLibrary(stamp);
             roomTools.Children.Add(stamp);
             Section("Rooms and areas", roomTools);
+            explorationTools.Add((FrameworkElement)tools.Children[tools.Children.Count-1]);
             Section("Animated objects", BuildAnimatedObjects());
 
             var tileTools = new StackPanel();
@@ -320,9 +334,9 @@ public partial class MainWindow
             workshops.Children.Add(EditButton("Exploration Workshop", NewExpedition));
             workshops.Children.Add(EditButton("Treasure Workshop", () => CreateExpedition(true)));
             Section("Workshops", workshops);
-            tools.Children.Add(ActionButton("Duplicate dungeon", () =>
+            tools.Children.Add(ActionButton("Duplicate map", () =>
             {
-                var copy = Exploration.Duplicate(map!, Id());
+                var copy = Exploration.CopyMap(map!, Id());
                 Project.Dungeons.Add(copy);
                 MarkDraftChanged();
                 RefreshMaps(copy);

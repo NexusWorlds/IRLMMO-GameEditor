@@ -13,6 +13,9 @@ public partial class MainWindow
 
     private void ConnectToServerClick(object sender, RoutedEventArgs e)
     {
+        if(EditorHost.Content is SeasonWorkspace {Pending:true} screen&&!screen.CanLeave())return;
+        if(!ResolveRecordEdit() || !PersistBeforeSwitch())return;
+        if(EditorHost.Content is FurnitureWorkshop furniture&&!furniture.CanLeave())return;
         var fields = new StackPanel { Margin = new Thickness(20) };
         var address = new TextBox { Text = editorPortalAddress };
         var key = new PasswordBox { Padding = new Thickness(6, 4, 6, 4), MaxLength = 80 };
@@ -48,26 +51,9 @@ public partial class MainWindow
         open.HorizontalAlignment = HorizontalAlignment.Left;
         fields.Children.Add(open);
         fields.Children.Add(Labeled("Connection key", key));
-        var maps = new CheckBox {Content="Review dungeon maps after sync (separate dungeon code)", Margin=new Thickness(0,10,0,4)};
-        fields.Children.Add(maps);
-        fields.Children.Add(Hint("Catalogue sync alone keeps local maps. You can also use Pull maps in the Dungeon Editor."));
+        fields.Children.Add(Hint("Pulls world content, all map stages, arena layouts and seasonal settings. Requires Workspace 768 and Manage dungeon releases. Cancel to keep working offline."));
         fields.Children.Add(notice);
-        ContentSnapshot? snapshot = null;
-        var useCache = Button("Open cached content", () =>
-        {
-            try
-            {
-                snapshot = ContentFiles.OpenSnapshot(storage.SnapshotPath);
-                dialog.DialogResult = true;
-            }
-            catch (Exception error) when (IsFileError(error))
-            {
-                notice.Text = error.Message;
-            }
-        });
-        useCache.IsEnabled = File.Exists(storage.SnapshotPath);
-        fields.Children.Add(Buttons(connect, useCache, cancel));
-
+        fields.Children.Add(Buttons(connect,cancel));
         var busy = false;
         dialog.Closing += (_, args) => args.Cancel = busy;
         connect.Click += async (_, _) =>
@@ -80,38 +66,36 @@ public partial class MainWindow
             }
 
             busy = true;
-            address.IsEnabled = key.IsEnabled = connect.IsEnabled = open.IsEnabled = cancel.IsEnabled = useCache.IsEnabled = false;
+            address.IsEnabled = key.IsEnabled = connect.IsEnabled = open.IsEnabled = cancel.IsEnabled = false;
             notice.Text = "Pulling the server snapshot…";
             try
             {
                 var portal = ServerSnapshotClient.PortalAddress(address.Text);
-                editorPortalAddress = portal.AbsoluteUri;
-                var download = await ServerSnapshotClient.DownloadAsync(portal, code);
-                lastSync = storage.CacheSnapshot(download.Payload);
-                snapshot = download.Snapshot;
-                cachedRevision = snapshot.Revision;
-                RefreshFooter();
+                var download=await ServerSnapshotClient.DownloadAsync(portal,code);
+                var grant=WorkspaceSync.TakeGrant(download.Snapshot);
+                var progress=new Progress<string>(message=>notice.Text=message);
+                var result=await Task.Run(()=>WorkspaceSync.Download(portal,grant,download.Snapshot,dungeonProject,
+                    AppContext.BaseDirectory,progress));
+                if(!PersistBeforeSwitch())throw new InvalidDataException("Save the current changes before syncing.");
+                verifiedSession=true;
+                UseServerSnapshot(result.Baseline,project:result.Project);
+                Status.Text+=$" {State.Seasons.Count} seasonal events verified.";
+                busy=false;
+                dialog.DialogResult=true;
             }
-            catch (Exception error) when (IsFileError(error) || error is HttpRequestException or OperationCanceledException)
+            catch(Exception error)
             {
-                notice.Text = error is OperationCanceledException ? "The Staff Portal did not respond in time." : error.Message;
+                verifiedSession=false;
+                RefreshFooter();
+                notice.Text=error is OperationCanceledException?"The Staff Portal timed out. Retry with a new key.":error.Message;
             }
             finally
             {
                 key.Clear();
-                busy = false;
-                address.IsEnabled = key.IsEnabled = connect.IsEnabled = open.IsEnabled = cancel.IsEnabled = true;
-                useCache.IsEnabled = File.Exists(storage.SnapshotPath);
+                busy=false;
+                address.IsEnabled=key.IsEnabled=connect.IsEnabled=open.IsEnabled=cancel.IsEnabled=true;
             }
-
-            if (snapshot is not null)
-                dialog.DialogResult = true;
         };
-
-        if (dialog.ShowDialog() == true && snapshot is not null && PersistBeforeSwitch())
-        {
-            UseServerSnapshot(snapshot);
-            if(maps.IsChecked==true)PullDungeonMaps();
-        }
+        dialog.ShowDialog();
     }
 }

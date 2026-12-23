@@ -82,7 +82,7 @@ public partial class MainWindow
                         var history=JsonSerializer.Deserialize<WorldHistory[]>(await Send(new("history")),WorldReview.Json)!;
                         status.Text=history.Length==0?"No world releases yet.":$"Latest {history.Length} releases";
                         foreach(var entry in history)
-                            logArea.Children.Add(Text($"#{entry.Number}   {entry.Published.ToLocalTime():g}   ·   {entry.Count} edits   ·   {entry.Note}\nStaff account {entry.Actor}",13));
+                            logArea.Children.Add(Text($"#{entry.Number}   {VancouverClock.Local(entry.Published):g} Vancouver   ·   {entry.Count} edits   ·   {entry.Note}\nStaff account {entry.Actor}",13));
                         return;
                     }
                     if(action is "preview" or "rollback")

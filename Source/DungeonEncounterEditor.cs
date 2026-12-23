@@ -49,8 +49,10 @@ public partial class MainWindow
             panel.Children.Add(owner.Hint(current.Start == DungeonEncounterStart.RuleOnly
                 ? "Starts when a dungeon rule starts this encounter."
                 : "Pulling any hostile member starts the fight."));
+            if (dungeon.Kind == MapKind.AdventureZone)
+                panel.Children.Add(RespawnSettings(current));
             foreach (var member in dungeon.Objects.Where(obj => obj.EncounterId == current.Id))
-                panel.Children.Add(owner.Hint($"{member.Name} · Level {member.Level} · {member.Difficulty} · {member.Cell}"));
+                panel.Children.Add(owner.Hint($"{member.Name} · {(dungeon.Zone==null?"Level "+member.Level:"Scaled")} · {member.Difficulty} · {member.Cell}"));
             panel.Children.Add(Buttons(owner.Button("Edit encounter", () => EditEncounter(dungeon, current)),
                 owner.Button("Remove encounter", () => RemoveEncounter(dungeon, current))));
             return panel;
@@ -68,7 +70,7 @@ public partial class MainWindow
             foreach (var enemy in MapEnemies())
             {
                 var item = new ListBoxItem { Tag = enemy,
-                    Content = $"{enemy.Name} · Level {enemy.Level} · {enemy.Difficulty} · {enemy.Cell}" };
+                    Content = $"{enemy.Name} · {(dungeon.Zone==null?"Level "+enemy.Level:"Scaled")} · {enemy.Difficulty} · {enemy.Cell}" };
                 var otherEncounter = enemy.EncounterId is { } id && id != encounter?.Id;
                 if (otherEncounter)
                     item.Content += $" ({dungeon.Encounters.FirstOrDefault(entry => entry.Id == enemy.EncounterId)?.Name ?? "Other encounter"})";
@@ -139,9 +141,19 @@ public partial class MainWindow
             return owner.Labeled(label, picker);
         }
 
+        private StackPanel RespawnSettings(object subject)
+        {
+            var group = subject as DungeonEncounter;
+            var settings = Editable(subject);
+            Fields(settings, (group == null ? "Respawn (seconds)" : "Encounter respawn (seconds)", nameof(DungeonObject.RespawnDelay), false));
+            settings.Children.Add(owner.Hint((group == null ? "" : $"All members of {group.Name} return together. ") +
+                "300 = 5 minutes. Set 0 to keep defeated until this instance closes. Maximum 86400."));
+            return settings;
+        }
+
         private void AddEnemyCombatSettings(StackPanel properties, DungeonDefinition dungeon, DungeonObject enemy)
         {
-            Fields(properties, ("Fixed enemy level", nameof(enemy.Level), false));
+            if(dungeon.Zone==null)Fields(properties, ("Fixed enemy level", nameof(enemy.Level), false));
             var difficulty = new ComboBox { ItemsSource = DungeonEnemyDifficulty.Profiles.Select(profile => profile.Difficulty) };
             AutomationProperties.SetName(difficulty, "Difficulty");
             difficulty.SetBinding(ComboBox.SelectedItemProperty, Edit(nameof(enemy.Difficulty)));
@@ -165,6 +177,12 @@ public partial class MainWindow
             templates.SelectionChanged += (_, _) => applyTemplate.IsEnabled = templates.SelectedItem is EnemyDifficultyPreset;
             properties.Children.Add(applyTemplate);
             var summary = owner.Hint("");
+            var preview=new Slider{Minimum=1,Maximum=50,Value=25,TickFrequency=1,IsSnapToTickEnabled=true};
+            var label=owner.Label("");
+            if(dungeon.Zone!=null){
+                properties.Children.Add(label);properties.Children.Add(preview);
+                preview.ValueChanged+=(_,_)=>Refresh();
+            }
             properties.Children.Add(summary);
             properties.AddHandler(Binding.SourceUpdatedEvent, new EventHandler<DataTransferEventArgs>((_, _) => Refresh()));
             Refresh();
@@ -172,7 +190,10 @@ public partial class MainWindow
             {
                 enemy.EncounterId = id.Length > 0 ? id : null;
                 UpdateEncounterHighlights();
+                if (dungeon.Kind == MapKind.AdventureZone) RenderInspector();
             }));
+            if (dungeon.Kind == MapKind.AdventureZone)
+                properties.Children.Add(RespawnSettings((object?)dungeon.Encounters.FirstOrDefault(e => e.Id == enemy.EncounterId) ?? enemy));
 
             var advanced = new StackPanel();
             Fields(advanced, ("Health multiplier", nameof(enemy.HealthMultiplier), true),
@@ -190,7 +211,8 @@ public partial class MainWindow
                 }
                 try
                 {
-                    var stats = DungeonEnemyDifficulty.Evaluate(enemy, record, owner.working.EnemyBaseStatsByLevel);
+                    label.Text="Preview at player level "+(int)preview.Value;
+                    var stats = DungeonEnemyDifficulty.Evaluate(enemy, record, owner.working.EnemyBaseStatsByLevel,dungeon.Zone==null?null:(int)preview.Value);
                     var line = $"Health {Format(stats.Health)} · Attack {Format(stats.AttackPower)} · Spell {Format(stats.SpellPower)}";
                     summary.Text = $"{line}\nArmor {Format(stats.Armor)} · Magic resist {Format(stats.MagicResistance)}";
                     if (!stats.UsesLevelCurve)

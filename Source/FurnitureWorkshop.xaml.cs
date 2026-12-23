@@ -510,8 +510,14 @@ internal partial class FurnitureWorkshop:UserControl
             !int.TryParse(Lift.Text,out int lift)||lift!=p.LiftCm||!int.TryParse(Cost.Text,out int cost)||cost!=p.PriceGold))
             throw new InvalidDataException("Resolve the invalid number or duplicate ID before saving.");
     }
+    internal void SaveForExport(){if(dirty)Write(draft);}
     void Write(string file){
-        CheckFields();Directory.CreateDirectory(folder);Book.Save(file);draft=file;dirty=false;
+        CheckFields();Directory.CreateDirectory(folder);Book.Save(file);draft=file;
+        var release=Directory.CreateDirectory(Path.Combine(folder,"..","Release")).FullName;
+        if(Book.Pieces.Count>0)Book.Stage(Path.Combine(release,"Furniture"));
+        Book.Export(Path.Combine(release,"Furniture.server.json"));
+        ContentFiles.WriteAtomic(Path.Combine(release,"Collection.furniture.json"),temp=>File.Copy(file,temp));
+        dirty=false;
         Status.Text="Furniture draft saved  ·  "+file;
     }
     void Save(object sender,RoutedEventArgs e)=>Run(()=>Write(draft));

@@ -150,11 +150,10 @@
             <DockPanel>
                 <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
                     <Button Content="Connect to server" Click="ConnectToServerClick" />
-                    <Button Content="Open snapshot" Click="OpenSnapshotClick" />
-                    <Button Content="Open draft" Click="OpenDraftClick" />
-                    <Button Content="Save draft" Click="SaveDraftClick" />
-                    <Button Content="Save draft as…" Click="SaveDraftAsClick" /><Button Content="Item discoveries" Click="OpenItemDiscoveriesClick" />
-                    <Button Style="{StaticResource Primary}" Content="Releases" ToolTip="Prepare signed game content, check app versions or find the export instructions for a server change. Opening this page publishes nothing." Click="ExportClick" />
+                    <Button Content="Workspace" Click="WorkspaceMenu" />
+                    <Button Content="Item discoveries" Click="OpenItemDiscoveriesClick" />
+                    <Button Content="Releases" ToolTip="Review pending work or open advanced release tools." Click="ExportClick" />
+                    <Button Style="{StaticResource Primary}" Content="Save &amp; Export" ToolTip="Save your workspace, prepare changed packs, publish supported edits and save any manual handoff." Click="SaveExportClick" />
                 </WrapPanel>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="IRLMMO Game Editor" FontSize="24" Foreground="#EEF5FF" FontWeight="SemiBold" />
@@ -201,7 +200,7 @@
                         <ListBoxItem Content="Story Popups" Tag="3" />
                         <ListBoxItem Content="Storyboard" Tag="4" />
                         <ListBoxItem Content="UI Editor" Tag="10" Margin="0,12,0,0" />
-                        <ListBoxItem Content="Dungeon Editor" Tag="6" />
+                        <ListBoxItem Content="Map Editor" Tag="6" />
                         <ListBoxItem Content="Tutorial Editor" Tag="13" />
                     </ListBox>
                 </DockPanel>
@@ -243,6 +242,7 @@
         <Border Grid.Row="2" BorderBrush="#31465E" BorderThickness="0,1,0,0" Background="#18283B" Padding="16,8">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="9,3" Content="Review changes" Click="ReviewClick" />
+                <TextBlock x:Name="EditorVersion" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="14,0,4,0" Foreground="#C1D3E5" FontWeight="SemiBold" />
                 <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
                     <TextBlock x:Name="SyncLabel" Foreground="#C1D3E5" TextAlignment="Right" />
                     <TextBlock x:Name="DraftLabel" Foreground="#9FB9CE" TextAlignment="Right" />

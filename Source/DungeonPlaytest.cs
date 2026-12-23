@@ -3,7 +3,7 @@ namespace IRLMMO.GameEditor;
 internal sealed partial class DungeonPlaytest
 {
     private readonly DungeonDefinition dungeon;
-    private readonly Dictionary<string,(int Count,long Next)> claims=[];
+    private readonly Dictionary<string,(int Count,long Next,long Day)> claims=[];
     private readonly HashSet<string> objectives=[];
     internal bool AssumeInventory { get; set; }
     private readonly HashSet<DungeonCell> seen=[];
@@ -16,7 +16,7 @@ internal sealed partial class DungeonPlaytest
         ((p.DiscoverTiles==0||discovered.Contains(o.Id))&&(!p.HideUntilReady||Meets(p))));
     private bool Meets(Passage p)=>(AssumeInventory||(string.IsNullOrEmpty(p.Key)&&string.IsNullOrEmpty(p.Quest)))&&
         (string.IsNullOrEmpty(p.Switch)||Objects.TryGetValue(p.Switch,out var s)&&s.Activated)&&
-        (string.IsNullOrEmpty(p.Encounter)||Objects.Values.Where(x=>x.Prop.EncounterId==p.Encounter).All(x=>x.Defeated));
+        (string.IsNullOrEmpty(p.Encounter)||Objects.Values.Where(x=>x.Prop.EncounterId==p.Encounter).All(x=>x.Cleared));
     private readonly HashSet<DungeonCell> wallArt=[];
     internal bool WallVisible(DungeonCell c)=>wallArt.Contains(c);
     private bool HasWall(DungeonCell c)=>dungeon.GetTile(c,DungeonLayer.Walls)!=null;
@@ -132,8 +132,15 @@ internal sealed partial class DungeonPlaytest
             (state.Prop.OpensCollision && state.IsBlockingAt(TimeMilliseconds) && !state.IsBlockingAt(now)) ||
             (state.HidesSight(TimeMilliseconds) && !state.HidesSight(now)));
         TimeMilliseconds = now;
+        foreach (var state in Objects.Values)
+            if (state.RespawnAt is long due && due <= now)
+            {
+                state.RespawnAt = null;
+                state.Defeated = false;
+                animating = true;
+            }
         foreach(var (id,claim) in claims)
-            if(Objects[id] is {} obj&&obj.Open&&(obj.Prop.Passage?.RespawnSeconds>0 || obj.Prop.Prize is {} prize&&claim.Count<prize.Charges)&&now>=claim.Next){
+            if(Objects[id] is {} obj && obj.Open && now>=claim.Next && CanRepeat(obj.Prop,UsesInPeriod(obj.Prop,claim))){
                 obj.SetOpen(false,now,true);animating=true;
             }
         bool gateClosed=false;
@@ -230,6 +237,18 @@ internal sealed partial class DungeonPlaytest
         return Math.Abs(dx) + Math.Abs(dy) < 2 || CanWalk(new(Player.X + dx / 2, Player.Y + dy / 2));
     });
 
+    // Preview time starts at midnight. A new day resets the personal quota, not the cooldown.
+    private int UsesInPeriod(DungeonObject prop,(int Count,long Next,long Day) claim) =>
+        dungeon.Kind==MapKind.AdventureZone && prop.Kind==DungeonObjectKind.Harvest && prop.Prize?.Personal==true &&
+        TimeMilliseconds/86400000L!=claim.Day ? 0 : claim.Count;
+
+    private bool CanRepeat(DungeonObject prop,int count) => prop.Kind switch {
+        DungeonObjectKind.Harvest => prop.Prize?.AllowsHarvest(count,dungeon.Kind==MapKind.AdventureZone)==true,
+        DungeonObjectKind.Chest => dungeon.Kind==MapKind.AdventureZone && prop.Prize?.ChestPolicy is "daily" or "timed",
+        DungeonObjectKind.Rescue => prop.Passage?.RespawnSeconds>0,
+        _ => false
+    };
+
     internal bool Interact(string id)
     {
         if (PendingFight is not null || Exited || !Objects.TryGetValue(id, out var state) ||
@@ -241,12 +260,17 @@ internal sealed partial class DungeonPlaytest
         if(state.Prop.IsReward){
             var prize=state.Prop.Prize;
             var old=claims.GetValueOrDefault(id);
-            int cooldown=prize?.Respawn??state.Prop.Passage?.RespawnSeconds??0;
-            if(old.Count>=(prize?.Charges??(cooldown>0?int.MaxValue:1))||old.Next>TimeMilliseconds){Message="Already used or regenerating";return false;}
-            claims[id]=(old.Count+1,TimeMilliseconds+cooldown*1000L);
+            bool node=state.Prop.Kind==DungeonObjectKind.Harvest && prize!=null;
+            bool adventure=dungeon.Kind==MapKind.AdventureZone;
+            bool personalChest=state.Prop.Kind==DungeonObjectKind.Chest && adventure;
+            int cooldown=node ? prize!.HarvestDelay(adventure) : state.Prop.Passage?.RespawnSeconds??0;
+            int uses=UsesInPeriod(state.Prop,old);
+            bool depleted=uses>0 && !CanRepeat(state.Prop,uses);
+            if(depleted||old.Next>TimeMilliseconds){Message="Already used or regenerating";return false;}
+            claims[id]=(uses+1,personalChest && prize!=null ? prize.ChestPolicy=="daily" ? (TimeMilliseconds/86400000L+1)*86400000L : prize.ChestReadyAt(TimeMilliseconds) : TimeMilliseconds+cooldown*1000L,TimeMilliseconds/86400000L);
             objectives.Add(id);
             state.SetOpen(true,TimeMilliseconds);
-            Activate(state);
+            if(!personalChest || old.Count==0) Activate(state);
             if(prize!=null&&state.Prop.Kind==DungeonObjectKind.Harvest)
                 Log($"Preview · {prize.Profession} minigame · live rewards depend on gathering level and score.");
             else if(prize!=null&&prize.Error(false)==null){
@@ -313,7 +337,8 @@ internal sealed partial class DungeonPlaytest
         PendingEnemies = encounter is null ? [leader.Prop] : [leader.Prop, .. Objects.Values
             .Where(state => state != leader && state.Prop.EncounterId == encounter.Id && ReadyToFight(state))
             .Select(state => state.Prop)];
-        Message = encounter is null ? $"{trigger}: {leader.Prop.Name} · level {leader.Prop.Level}"
+        Message = dungeon.Zone!=null ? string.Join(", ",PendingEnemies.Select(enemy=>$"{enemy.Name} · Scaled · {enemy.Difficulty}"))
+            : encounter is null ? $"{trigger}: {leader.Prop.Name} · level {leader.Prop.Level}"
             : $"{trigger}: {encounter.Name} · {string.Join(", ", PendingEnemies.Select(enemy => $"{enemy.Name} (Lv {enemy.Level})"))}";
         Log(Message);
     }
@@ -433,7 +458,7 @@ internal sealed partial class DungeonPlaytest
                 warnings.Add($"Rule {index}: its required switch '{prerequisite.Prop.Name}' was never activated.");
         }
         foreach (var encounter in encounters.Values)
-            if (Objects.Values.Any(state => state.Prop.EncounterId == encounter.Id && !state.Defeated))
+            if (Objects.Values.Any(state => state.Prop.EncounterId == encounter.Id && !state.Cleared))
                 warnings.Add($"Encounter '{encounter.Name}' was never cleared. Check its start rule, access and hostility settings.");
         return new(exitReachable, warnings);
     }
@@ -473,13 +498,20 @@ internal sealed partial class DungeonPlaytest
     {
         state.Defeated = true;
         var enemy = state.Prop;
+        if (dungeon.Kind == MapKind.AdventureZone)
+        {
+            int seconds = EncounterOf(enemy)?.RespawnDelay ?? enemy.RespawnDelay;
+            state.RespawnAt = seconds > 0 ? TimeMilliseconds + seconds * 1000L : null;
+        }
+        if (state.Cleared) return;
+        state.Cleared = true;
         Message = $"{enemy.Name} defeated in preview";
         Fire(DungeonTrigger.EnemyDefeated, rule => rule.SourceId == enemy.Id);
         if (!string.IsNullOrWhiteSpace(enemy.Group) &&
-            Objects.Values.Where(value => value.Prop.Kind == DungeonObjectKind.Enemy && value.Prop.Group == enemy.Group).All(value => value.Defeated))
+            Objects.Values.Where(value => value.Prop.Kind == DungeonObjectKind.Enemy && value.Prop.Group == enemy.Group).All(value => value.Cleared))
             Fire(DungeonTrigger.GroupDefeated, rule => rule.Group == enemy.Group);
         if (EncounterOf(enemy) is { } encounter && Objects.Values
-            .Where(value => value.Prop.Kind == DungeonObjectKind.Enemy && value.Prop.EncounterId == encounter.Id).All(value => value.Defeated))
+            .Where(value => value.Prop.Kind == DungeonObjectKind.Enemy && value.Prop.EncounterId == encounter.Id).All(value => value.Cleared))
             Fire(DungeonTrigger.EncounterDefeated, rule => rule.SourceId == encounter.Id);
     }
 

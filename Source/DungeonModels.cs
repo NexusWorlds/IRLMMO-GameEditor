@@ -15,19 +15,22 @@ internal sealed record DungeonPlacementBlocker(DungeonCell Cell, DungeonTileAcce
 
 public sealed class DungeonProject
 {
+    [JsonInclude] internal WorkspaceState? Workspace { get; set; }
     public List<DungeonDefinition> Dungeons { get; init; } = [];
     public List<DungeonDefinition> Prefabs { get; init; } = [];
     public List<DungeonAsset> Assets { get; init; } = [];
 }
 
-public sealed class DungeonDefinition
+public sealed partial class DungeonDefinition
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Activities.ZoneEventSite[]? WorldEvents {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public IRLMMO.Activities.ProjectSite? ProjectSite { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IRLMMO.Activities.ArenaRules? Arena { get; set; }
     public string Id { get; init; } = "";
-    public string Name { get; set; } = "New dungeon";
+    public string Name { get; set; } = "New map";
     public string Description { get; set; } = "";
     public string UnlockQuestId { get; set; } = "";
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -118,6 +121,9 @@ public sealed class DungeonEncounter
     public string Id { get; init; } = "";
     public string Name { get; set; } = "";
     public DungeonEncounterStart Start { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RespawnSeconds { get; set; }
+    [JsonIgnore] public int RespawnDelay { get => RespawnSeconds ?? 300; set => RespawnSeconds = value == 300 ? null : value; }
 }
 
 public sealed record DungeonEnemyPreset(string Id, string Name, DungeonObject Template);
@@ -259,6 +265,9 @@ public sealed class DungeonObject
     public string? EncounterId { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public DungeonDifficulty Difficulty { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? RespawnSeconds { get; set; }
+    [JsonIgnore] public int RespawnDelay { get => RespawnSeconds ?? 300; set => RespawnSeconds = value == 300 ? null : value; }
     public int Level { get; set; } = 10;
     public decimal AggroMeters { get; set; } = 5m;
     public decimal Scale { get; set; } = 1m;
@@ -313,7 +322,7 @@ public sealed class DungeonObject
         SpriteTiles = SpriteTiles?.Select(tile => tile with { Animation = CopyAnimation(tile.Animation) }).ToArray(),
         Objective=Objective, Prize=Prize?.Copy(), Animation = CopyAnimation(Animation), InteractionVisual = InteractionVisual?.Copy(), Passage=Passage is null ? null : Passage with {},
         BlocksMovement = BlocksMovement, StartsOpen = StartsOpen, Interactable = Interactable, EncounterId = encounterId, Group = group,
-        RequiresLineOfSight = RequiresLineOfSight, StartsAs = StartsAs, Difficulty = Difficulty, Level = Level,
+        RequiresLineOfSight = RequiresLineOfSight, StartsAs = StartsAs, Difficulty = Difficulty, Level = Level, RespawnSeconds = RespawnSeconds,
         AggroMeters = AggroMeters, Scale = Scale, VerticalOffsetTiles = VerticalOffsetTiles,
         HealthMultiplier = HealthMultiplier, AttackMultiplier = AttackMultiplier,
         ArmorMultiplier = ArmorMultiplier, SpellPowerMultiplier = SpellPowerMultiplier, MagicResistanceMultiplier = MagicResistanceMultiplier
