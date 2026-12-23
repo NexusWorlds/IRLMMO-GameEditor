@@ -1,0 +1,193 @@
+[
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaHub.cs",
+    "after": "DD37CFE2282B2972B7D9FF82D22EB02ABD551B4B79ECF12F2DED36B276141B6F",
+    "before": "E00D190D464696BD67CBEE4130AF8370315F231254B9A2C43CA94069A87A7C4E",
+    "changes": [
+      [
+        "        if(rows.FirstOrDefault(x=>x.ClientActionId==game.Id) is {} prior)return prior.Amount;\n        var amount=game.Rules.Credit((int)rows.Sum(x=>x.Amount),game.Winner==p.Team,rows.Count==0);\n        if(amount==0)return 0;\n        var wallet=await db.CharacterCurrencyBalances.SingleOrDefaultAsync(x=>x.CharacterId==id&&x.CurrencyType==Frostlight.Currency,ct);\n        if(wallet==null){",
+        "        if(rows.FirstOrDefault(x=>x.ClientActionId==game.Id) is {} prior)return prior.Amount;\n        var amount=game.Rules.Credit((int)rows.Sum(x=>x.Amount),game.Winner==p.Team,rows.Count==0);\n        await ProjectService.Match(db,id,game.Id,game.Winner==p.Team,now,ct);\n        if(amount==0){await tx.CommitAsync(ct);return 0;}\n        var wallet=await db.CharacterCurrencyBalances.SingleOrDefaultAsync(x=>x.CharacterId==id&&x.CurrencyType==Frostlight.Currency,ct);\n        if(wallet==null){"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Crafting/HomeCraftingTransactionService.cs",
+    "after": "85F31D85AD0380185758D5023CE51EAD5769938415B8D8945A1E0C50EB897022",
+    "before": "553439A6E1C1C02CB6177578E6146C15E67DE5E87BAAFA6F71533D804307ACDA",
+    "changes": [
+      [
+        "                    now);\n\n                return await CraftAtStationAsync(context, normalized, operation, now, ct);\n            },",
+        "                    now);\n\n                if (normalized.RecipeDefinitionId.StartsWith(\"recipe.season.\", StringComparison.Ordinal)\n                    && !(await catalogueService.SeasonalAsync(context.UserId, now, ct)).Contains(normalized.RecipeDefinitionId))\n                    return Reject(operation, normalized.ClientActionId, \"season_closed\",\n                        \"That festival recipe is no longer active. Reopen the station.\", StatusCodes.Status409Conflict, now);\n\n                return await CraftAtStationAsync(context, normalized, operation, now, ct);\n            },"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Crafting/HomeRecipeCatalogueService.cs",
+    "after": "3A14B9857EFE487E789B54F748A37C2983AADF5C09223B26C4C5801FC7065858",
+    "before": "62305064C1140A9F8F98A2A58F68C36C98A5BF0FD4D1FA33DA2E20E6A056DBA2",
+    "changes": [
+      [
+        "namespace IRLMMO.Infrastructure.Crafting;\n\npublic sealed class HomeRecipeCatalogueService(\n    IrlmmoDbContext db,",
+        "namespace IRLMMO.Infrastructure.Crafting;\n\npublic interface ISeasonalRecipeSource\n{\n    Task<string[]> AvailableAsync(IrlmmoDbContext db, Guid userId, DateTimeOffset now, CancellationToken ct);\n}\n\npublic sealed class HomeRecipeCatalogueService(\n    IrlmmoDbContext db,"
+      ],
+      [
+        "    InventoryCapacityAuthority inventoryCapacity,\n    GuildProgressionService guildProgression,\n    TimeProvider timeProvider)\n{\n    public async Task<HomeOperationResult<HomeRecipeCatalogueView>> GetCatalogueAsync(\n        AuthenticatedCharacterContext context,",
+        "    InventoryCapacityAuthority inventoryCapacity,\n    GuildProgressionService guildProgression,\n    TimeProvider timeProvider,\n    ISeasonalRecipeSource? seasonal = null)\n{\n    internal Task<string[]> SeasonalAsync(Guid user, DateTimeOffset now, CancellationToken ct) =>\n        seasonal?.AvailableAsync(db, user, now, ct) ?? Task.FromResult(Array.Empty<string>());\n\n    public async Task<HomeOperationResult<HomeRecipeCatalogueView>> GetCatalogueAsync(\n        AuthenticatedCharacterContext context,"
+      ],
+      [
+        "            : CraftingTransactionPolicy.NormalizeRecipeId(command.RecipeDefinitionId);\n\n        // A crafting station projects only recipes this character has actually learned.\n        // Eligibility (profession/tool/station/material/capacity) is still evaluated below,\n        // but undiscovered recipes never enter the player-facing catalogue.\n        var recipes = await (\n            from recipe in db.RecipeDefinitions.AsNoTracking()",
+        "            : CraftingTransactionPolicy.NormalizeRecipeId(command.RecipeDefinitionId);\n\n        // Regular station recipes always require this character's durable unlock.\n        var recipes = await (\n            from recipe in db.RecipeDefinitions.AsNoTracking()"
+      ],
+      [
+        "                on recipe.Id equals unlock.RecipeDefinitionId\n            where unlock.CharacterId == context.Character.Id\n                && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                && recipe.IsEnabled",
+        "                on recipe.Id equals unlock.RecipeDefinitionId\n            where unlock.CharacterId == context.Character.Id\n                && !recipe.Id.StartsWith(\"recipe.season.\")\n                && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                && recipe.IsEnabled"
+      ],
+      [
+        "            select recipe)\n            .ToListAsync(cancellationToken);\n        var recipeIds = recipes.Select(item => item.Id).ToArray();\n",
+        "            select recipe)\n            .ToListAsync(cancellationToken);\n\n        // Seasonal recipes are temporary. Recheck the calendar and staff access on\n        // the locked craft as well as on browsing. A saved unlock cannot extend them.\n        if (requestedRecipeId == null || requestedRecipeId.StartsWith(\"recipe.season.\", StringComparison.Ordinal))\n        {\n            var active = await SeasonalAsync(context.UserId, now, cancellationToken);\n            if (active.Length > 0)\n            {\n                var seasonalRecipes = await db.RecipeDefinitions.AsNoTracking()\n                    .Where(recipe => recipe.Id.StartsWith(\"recipe.season.\")\n                        && active.Contains(recipe.Id)\n                        && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                        && recipe.IsEnabled\n                        && (requestedRecipeId == null || recipe.Id == requestedRecipeId))\n                    .OrderBy(recipe => recipe.RecipeTier)\n                    .ThenBy(recipe => recipe.RequiredProfessionLevel)\n                    .ThenBy(recipe => recipe.Name)\n                    .ToListAsync(cancellationToken);\n                recipes.InsertRange(0, seasonalRecipes);\n            }\n        }\n        var recipeIds = recipes.Select(item => item.Id).ToArray();\n"
+      ],
+      [
+        "                .ToListAsync(cancellationToken))\n                .ToDictionary(item => item.ProfessionId, StringComparer.Ordinal);\n        // The catalogue query above is already intersected with this character's\n        // durable recipe unlocks; retain the learned flag in the wire contract for\n        // backward compatibility with existing Android models.\n        var learnedRecipeIds = recipeIds.ToHashSet(StringComparer.Ordinal);\n",
+        "                .ToListAsync(cancellationToken))\n                .ToDictionary(item => item.ProfessionId, StringComparer.Ordinal);\n        // Includes temporary access for this catalogue only.\n        var learnedRecipeIds = recipeIds.ToHashSet(StringComparer.Ordinal);\n"
+      ]
+    ],
+    "previous": "5A5EC1D9939232A1530F1A59EC470A4E3DD2A073B359FA38BD627D3F990F2FDE",
+    "priorEdits": [
+      [
+        "            : CraftingTransactionPolicy.NormalizeRecipeId(command.RecipeDefinitionId);\n\n        // Seasonal rights are evaluated at each request, including the locked craft.\n        // Never grant a permanent unlock or let a stale unlock bypass the calendar.\n        var active = await SeasonalAsync(context.UserId, now, cancellationToken);\n        var recipes = await (\n            from recipe in db.RecipeDefinitions.AsNoTracking()\n            where (recipe.Id.StartsWith(\"recipe.season.\")\n                ? active.Contains(recipe.Id)\n                : db.CharacterRecipeUnlocks.Any(u => u.CharacterId == context.Character.Id && u.RecipeDefinitionId == recipe.Id))\n                && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                && recipe.IsEnabled",
+        "            : CraftingTransactionPolicy.NormalizeRecipeId(command.RecipeDefinitionId);\n\n        // Regular station recipes always require this character's durable unlock.\n        var recipes = await (\n            from recipe in db.RecipeDefinitions.AsNoTracking()\n            join unlock in db.CharacterRecipeUnlocks.AsNoTracking()\n                on recipe.Id equals unlock.RecipeDefinitionId\n            where unlock.CharacterId == context.Character.Id\n                && !recipe.Id.StartsWith(\"recipe.season.\")\n                && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                && recipe.IsEnabled"
+      ],
+      [
+        "            select recipe)\n            .ToListAsync(cancellationToken);\n        var recipeIds = recipes.Select(item => item.Id).ToArray();\n",
+        "            select recipe)\n            .ToListAsync(cancellationToken);\n\n        // Seasonal recipes are temporary. Recheck the calendar and staff access on\n        // the locked craft as well as on browsing. A saved unlock cannot extend them.\n        if (requestedRecipeId == null || requestedRecipeId.StartsWith(\"recipe.season.\", StringComparison.Ordinal))\n        {\n            var active = await SeasonalAsync(context.UserId, now, cancellationToken);\n            if (active.Length > 0)\n            {\n                var seasonalRecipes = await db.RecipeDefinitions.AsNoTracking()\n                    .Where(recipe => recipe.Id.StartsWith(\"recipe.season.\")\n                        && active.Contains(recipe.Id)\n                        && recipe.ServiceDefinitionKey == anchor.ServiceDefinitionKey\n                        && recipe.IsEnabled\n                        && (requestedRecipeId == null || recipe.Id == requestedRecipeId))\n                    .OrderBy(recipe => recipe.RecipeTier)\n                    .ThenBy(recipe => recipe.RequiredProfessionLevel)\n                    .ThenBy(recipe => recipe.Name)\n                    .ToListAsync(cancellationToken);\n                recipes.InsertRange(0, seasonalRecipes);\n            }\n        }\n        var recipeIds = recipes.Select(item => item.Id).ToArray();\n"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/LifetimeProgressionEndpoints.cs",
+    "after": "45CE72949443A9F328354D7D1ED229D25BE1F58B08D458A2F9B7B2DB4E759D7A",
+    "before": "11320F250F925A93C0F9CDF889229730CC26D4869FACF2AA7982C96E2D623D45",
+    "changes": [
+      [
+        "using System.Security.Claims;\nusing IRLMMO.Api.Contracts;",
+        "using Microsoft.EntityFrameworkCore;\nusing IRLMMO.Infrastructure.Data;\nusing System.Security.Claims;\nusing IRLMMO.Api.Contracts;"
+      ],
+      [
+        "\n    private static async Task<IResult> GetAsync(\n        ClaimsPrincipal principal,\n        AuthenticatedCharacterContextResolver resolver,",
+        "\n    private static async Task<IResult> GetAsync(\n        IrlmmoDbContext db,\n        ClaimsPrincipal principal,\n        AuthenticatedCharacterContextResolver resolver,"
+      ],
+      [
+        "\n        var view = await service.GetSnapshotAsync(resolved.Context!, cancellationToken);\n        return Results.Ok(LifetimeProgressionContractMapper.ToResponse(\n            PhaseInfo.Project,\n            PhaseInfo.Phase,\n            view,\n            timeProvider.GetUtcNow()));\n    }\n}",
+        "\n        var view = await service.GetSnapshotAsync(resolved.Context!, cancellationToken);\n        var reply=LifetimeProgressionContractMapper.ToResponse(\n            PhaseInfo.Project,\n            PhaseInfo.Phase,\n            view,\n            timeProvider.GetUtcNow());\n        if(!db.Database.IsRelational())return Results.Ok(reply);\n        var id=reply.CharacterId;\n        var journal=await db.Database.SqlQuery<ProjectService.Journal>($\"\"\"\n            SELECT e.edition AS \"Edition\",sum(e.spirit)::bigint AS \"Points\",p.goal AS \"Goal\",\n              count(*) FILTER(WHERE e.receipt LIKE 'gift:%' OR e.receipt LIKE 'daily:%') AS \"Gifts\",\n              (SELECT sum(t.spirit)::bigint FROM season_project_entries t WHERE t.edition=e.edition) AS \"Total\"\n            FROM season_project_entries e JOIN season_projects p ON p.edition=e.edition\n            WHERE e.player={id} GROUP BY e.edition,p.goal,p.closes HAVING sum(e.spirit)>0 ORDER BY p.closes DESC\n            \"\"\").ToListAsync(cancellationToken);\n        if(journal.Count==0)return Results.Ok(reply);\n        var stats=reply.CharacterStatistics.ToList();\n        int order=20000;\n        foreach(var row in journal){\n            var terms=row.Edition.Split(':');\n            var label=terms[0]+\" \"+terms[2]+(terms[3]==\"staff\"?\" (staff)\":\"\");\n            var title=row.Points switch{>=2000=>\"Keeper of the light\",>=500=>\"Bell keeper\",>=25=>\"Tree tender\",_=>\"Visitor\"};\n            string key=\"event.\"+row.Edition.Replace(':','.');\n            string group=\"Event Journal • \"+label;\n            stats.Add(new(key+\".spirit\",1,\"Spirit • \"+title,\"Personal contribution\",group,\"points\",\"character\",row.Points,order++));\n            stats.Add(new(key+\".gifts\",1,\"Gifts received\",\"Collected and delivered\",group,\"items\",\"character\",row.Gifts,order++));\n            stats.Add(new(key+\".goal\",1,\"Community goal (%)\",\"Total participation\",group,\"percent\",\"character\",Math.Min(100,row.Total*100/row.Goal),order++));\n        }\n        return Results.Ok(reply with{CharacterStatistics=stats});\n    }\n}"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Program.cs",
+    "after": "9343CA30AEE1E2A1E21942388A58D1F65B90BE0C8304F623723B9CCE8551C0BA",
+    "before": "2F1BB771B730CED0FB1F09722CBAB29F3E1109DB407DF425EF1D9E81C2F40935",
+    "changes": [
+      [
+        "IRLMMO.Api.Performance.SqlHubFilter.Register(builder.Services);\nIRLMMO.Api.GameResponseCompression.Register(builder.Services);\nbuilder.Services.AddSingleton<IRLMMO.Api.Endpoints.ArenaService>();\nbuilder.Services.AddHostedService(sp=>sp.GetRequiredService<IRLMMO.Api.Endpoints.ArenaService>());",
+        "IRLMMO.Api.Performance.SqlHubFilter.Register(builder.Services);\nIRLMMO.Api.GameResponseCompression.Register(builder.Services);\nbuilder.Services.AddHttpContextAccessor();\nbuilder.Services.AddScoped<IRLMMO.Infrastructure.Crafting.ISeasonalRecipeSource,IRLMMO.Api.Endpoints.ProjectWorkshop>();\nbuilder.Services.AddHostedService<IRLMMO.Api.Endpoints.ProjectService>();\nbuilder.Services.AddSingleton<IRLMMO.Api.Endpoints.ArenaService>();\nbuilder.Services.AddHostedService(sp=>sp.GetRequiredService<IRLMMO.Api.Endpoints.ArenaService>());"
+      ]
+    ],
+    "previous": "B0D15628859CA8539C28984C7C59164C3F1B56AD1E0E18554BA1A75502811B1B",
+    "priorEdits": [
+      [
+        "IRLMMO.Api.Performance.SqlHubFilter.Register(builder.Services);\nIRLMMO.Api.GameResponseCompression.Register(builder.Services);\nbuilder.Services.AddHostedService<IRLMMO.Api.Endpoints.ProjectService>();\nbuilder.Services.AddSingleton<IRLMMO.Api.Endpoints.ArenaService>();",
+        "IRLMMO.Api.Performance.SqlHubFilter.Register(builder.Services);\nIRLMMO.Api.GameResponseCompression.Register(builder.Services);\nbuilder.Services.AddHttpContextAccessor();\nbuilder.Services.AddScoped<IRLMMO.Infrastructure.Crafting.ISeasonalRecipeSource,IRLMMO.Api.Endpoints.ProjectWorkshop>();\nbuilder.Services.AddHostedService<IRLMMO.Api.Endpoints.ProjectService>();\nbuilder.Services.AddSingleton<IRLMMO.Api.Endpoints.ArenaService>();"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectBook.cs",
+    "after": "BC6982AC1C9F67BEC37220010E0215CA8ACA648889AB067FFE7211DDF5A0E7DC",
+    "file": "ProjectBook.cs",
+    "previous": "B69B9BDCCE68B0B19FFBFFD3F106E7625379DC05B8D05B5AAAFC4AC3B789D234"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectEconomy.cs",
+    "after": "560DC02C40F1AEDF4405CDBD7E30EB0D9813A2FD59A363597B2533A622F5BD39",
+    "file": "ProjectEconomy.cs",
+    "previous": "E76010AD765DD79E4A5EA9AC71854655C90D1BFA9B6A9A7D1E385D244306572E"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectRules.cs",
+    "after": "59F406D6FFA5C19AD1292141433FBEBFF285FAF1708DD4C27CA2238F32E6A065",
+    "file": "ProjectRules.cs",
+    "previous": "6C610C4CD96F198986908E6E51D0007FD4B40E897D857DADA6AE11426E8CD995"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectService.cs",
+    "after": "12D761908B657DD9B70C8F56C6B33588426A56257A644FBF982787605EB183BD",
+    "file": "ProjectService.cs",
+    "previous": "682FB04DFFC948FDF093D6D669F8C292F228B38C77B2E8A92235CA9342F730F2"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectWorkshop.cs",
+    "after": "4AB920CC2FC5145782723A3A2C8DB45B1867881748E3327E50EAFF58075DD8C5",
+    "file": "ProjectWorkshop.cs"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/SeasonPublication.cs",
+    "after": "75383067833D7761E1630BAB1DAF4CC7AD0B515C3E12FB55040FAB1DE8CC82B9",
+    "before": "27139B9FC711F960115CD597C48816FEF7B542CAF1917A8EFDEFE1F38722E510",
+    "changes": [
+      [
+        "    internal sealed record Definition(int Schema,string Id,string Title,bool Enabled,bool StaffOnly,\n        DateTimeOffset? StartsUtc,DateTimeOffset? EndsUtc,Link[] Links,string Sha256,long Bytes);\n    internal sealed record Published(Definition Info,byte[] Pack,Frostlight.Calendar Calendar, IRLMMO.Activities.ArenaRules? Arena=null);\n    private static volatile Published? current;\n    internal static readonly Link[] Required=[",
+        "    internal sealed record Definition(int Schema,string Id,string Title,bool Enabled,bool StaffOnly,\n        DateTimeOffset? StartsUtc,DateTimeOffset? EndsUtc,Link[] Links,string Sha256,long Bytes);\n    internal sealed record Published(Definition Info,byte[] Pack,Frostlight.Calendar Calendar, IRLMMO.Activities.ArenaRules? Arena=null, IRLMMO.Activities.ProjectRules? Project=null);\n    private static volatile Published? current;\n    internal static readonly Link[] Required=["
+      ],
+      [
+        "            ? node.Deserialize<IRLMMO.Activities.ArenaRules>(JsonSerializerOptions.Web) : null;\n        activity?.Validate();\n        return new(d,payload,new(d.Enabled,d.StaffOnly,d.StartsUtc,d.EndsUtc),activity);\n    }\n    static void Install(Published revision){current=revision;Frostlight.Schedule=revision.Calendar;ArenaService.Current=revision.Arena;}\n    internal static void Restore(IrlmmoDbContext db){\n        db.Database.ExecuteSqlRaw(\"\"\"",
+        "            ? node.Deserialize<IRLMMO.Activities.ArenaRules>(JsonSerializerOptions.Web) : null;\n        activity?.Validate();\n        var project=meta.RootElement.TryGetProperty(\"project\",out var projectNode)\n            ? projectNode.Deserialize<IRLMMO.Activities.ProjectRules>(JsonSerializerOptions.Web) : null;\n        if(d.Enabled)project?.Validate(d.StartsUtc,d.EndsUtc);\n        return new(d,payload,new(d.Enabled,d.StaffOnly,d.StartsUtc,d.EndsUtc),activity,project);\n    }\n    static void Install(Published revision){current=revision;Frostlight.Schedule=revision.Calendar;ArenaService.Current=revision.Arena;ProjectService.Configure(revision);}\n    internal static void Restore(IrlmmoDbContext db){\n        db.Database.ExecuteSqlRaw(\"\"\""
+      ],
+      [
+        "                actor uuid NOT NULL, changed_at timestamptz NOT NULL DEFAULT now())\n            \"\"\");\n        var data=db.Database.SqlQueryRaw<byte[]>(\"select archive as \\\"Value\\\" from authored_season_current where id='frostlight'\").ToList().SingleOrDefault();\n        if(data!=null)Install(Parse(data));",
+        "                actor uuid NOT NULL, changed_at timestamptz NOT NULL DEFAULT now())\n            \"\"\");\n        ProjectService.Schema(db);\n        var data=db.Database.SqlQueryRaw<byte[]>(\"select archive as \\\"Value\\\" from authored_season_current where id='frostlight'\").ToList().SingleOrDefault();\n        if(data!=null)Install(Parse(data));"
+      ],
+      [
+        "        await using var tx=await db.Database.BeginTransactionAsync(ct);\n        if(season.Info.Enabled){\n            var saved=await Releases(db).ToListAsync(ct);\n            var problem=CheckMaps(PublishedDungeonCatalog.All,saved,season.Info.StaffOnly,refresh);",
+        "        await using var tx=await db.Database.BeginTransactionAsync(ct);\n        if(season.Info.Enabled){\n            if(season.Project is {} project && !PublishedDungeonCatalog.All.Any(map=>map.Id==\"frostlight_bellrunner\"&&map.Layout.Map.ProjectSite?.Key==project.Key))\n                return Results.Conflict(new{message=\"Place the matching project in the village and upload the map first.\"});\n            var saved=await Releases(db).ToListAsync(ct);\n            var problem=CheckMaps(PublishedDungeonCatalog.All,saved,season.Info.StaffOnly,refresh);"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "after": "DCCC1E57C30E857FA331840E5AC55090EECE68F4E8BD7D69F6AEB2D34000F89A",
+    "before": "7F0D8980491F26D2FB25331F340E5E4331799AE8B05CCABD8E5D940D6A527934",
+    "changes": [
+      [
+        "                return Error(\"Return to the world and revive before continuing.\");\n\n            object? market = null;\n            TestDungeonLayout.Placement? target = null;\n            switch (request.Action)\n            {\n                case \"state\":\n                    target=walkingTarget;",
+        "                return Error(\"Return to the world and revive before continuing.\");\n\n            object? market = null, projectBook=null;\n            TestDungeonLayout.Placement? target = null;\n            switch (request.Action)\n            {\n                case \"projectSeen\":\n                case \"project\":\n                    if(!publicRun||layout.Map.Id!=\"frostlight_bellrunner\"||layout.Map.ProjectSite is not {} projectMarker||\n                        !ProjectService.Active(projectMarker,now))return Error(\"The project is closed.\");\n                    if(request.Action==\"projectSeen\"){\n                        await ProjectService.Seen(db,character.Id,request.TargetId,now,ct);break;\n                    }\n                    if(!projectMarker.Near(run.Position.X,run.Position.Y))return Error(\"Move closer to the tree.\");\n                    try{\n                        projectBook=await ProjectService.Visit(db,http.RequestServices,character,request.TargetId,request.ClientActionId,now,ct);\n                    }catch(InvalidDataException issue){return Error(issue.Message);}\n                    break;\n                case \"state\":\n                    target=walkingTarget;"
+      ],
+      [
+        "                if(active!=null&&mobile(target))Patrol(target,Environment.TickCount64).Engage(Environment.TickCount64);\n            }\n            return Snapshot(layout, run, active, instance, character.Id, market:market);\n        }\n        catch (DbUpdateException exception)",
+        "                if(active!=null&&mobile(target))Patrol(target,Environment.TickCount64).Engage(Environment.TickCount64);\n            }\n            return Snapshot(layout, run, active, instance, character.Id, market:market,projectBook:projectBook);\n        }\n        catch (DbUpdateException exception)"
+      ],
+      [
+        "    private static IResult Snapshot(TestDungeonLayout layout, TestDungeonRun run, TestDungeonFight? combat,\n        DungeonFinderInstance? instance, Guid characterId, bool includePackage = false, bool encounterInProgress = false,\n        Guid[]? activeHires = null, object? gather = null, object? market=null) => Results.Ok(new\n    {\n        npcClocks=Patrols(layout,run,instance),\n        adventureLevels=run.AdventureLevels, adventureTags=run.RoomEnemies?.Locks(),",
+        "    private static IResult Snapshot(TestDungeonLayout layout, TestDungeonRun run, TestDungeonFight? combat,\n        DungeonFinderInstance? instance, Guid characterId, bool includePackage = false, bool encounterInProgress = false,\n        Guid[]? activeHires = null, object? gather = null, object? market=null,object? projectBook=null) => Results.Ok(new\n    {\n        project=ProjectService.View(layout,characterId), projectBook,\n        npcClocks=Patrols(layout,run,instance),\n        adventureLevels=run.AdventureLevels, adventureTags=run.RoomEnemies?.Locks(),"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonLayout.cs",
+    "after": "5DC601466A3E38AEF2F6327A0CEAE6AF3DFA9CA2970F842135112A18F7E4FBD6",
+    "before": "1A8F749906B48367F2B4F94D483E17823744E7BCCF4C23734397297C6446425A",
+    "changes": [
+      [
+        "        if(package.FormatVersion<8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null))throw new InvalidDataException(\"Rewards need format 8.\");\n        if(package.FormatVersion>=8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null)) ValidatePrizes();\n        AmbientNpcs=Map.Objects.Where(o=>o.PatrolLeader!=null||o.WalkPath!=null||o.SayLines!=null||o.WalkTimes!=null||o.SayEvery!=null).ToArray();\n        if(AmbientNpcs.Length>32)throw new InvalidDataException(\"At most 32 moving or speaking actors per map.\");",
+        "        if(package.FormatVersion<8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null))throw new InvalidDataException(\"Rewards need format 8.\");\n        if(package.FormatVersion>=8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null)) ValidatePrizes();\n        if(Map.ProjectSite is {} site&&(!site.Valid(Map.Width,Map.Height)||!Explore||\n            site.Blocks(Map.Entrance.X,Map.Entrance.Y)||site.Blocks(Map.Exit.X,Map.Exit.Y)||\n            Map.Objects.Any(o=>o.Footprint().Any(c=>site.Blocks(c.X,c.Y)))))\n            throw new InvalidDataException(\"Invalid project marker or blocked entry.\");\n        AmbientNpcs=Map.Objects.Where(o=>o.PatrolLeader!=null||o.WalkPath!=null||o.SayLines!=null||o.WalkTimes!=null||o.SayEvery!=null).ToArray();\n        if(AmbientNpcs.Length>32)throw new InvalidDataException(\"At most 32 moving or speaking actors per map.\");"
+      ],
+      [
+        "        var overlay = layers.GetValueOrDefault(3);\n        var walkable = !floor.Blocks || (floor.CollisionOverride != true && overlay?.WalkableSurface == true);\n        return walkable && overlay?.Blocks != true && layers.GetValueOrDefault(1)?.Blocks != true &&\n            layers.GetValueOrDefault(2)?.Blocks != true &&\n            !Map.Objects.Any(obj => obj.BlocksMovement && !open.Contains(obj.Id) && obj.Covers(cell));",
+        "        var overlay = layers.GetValueOrDefault(3);\n        var walkable = !floor.Blocks || (floor.CollisionOverride != true && overlay?.WalkableSurface == true);\n        return !(Map.Id==\"frostlight_bellrunner\" && Map.ProjectSite is {} projectSite && projectSite.Blocks(cell.X,cell.Y) && ProjectService.Active(projectSite,DateTimeOffset.UtcNow)) && walkable && overlay?.Blocks != true && layers.GetValueOrDefault(1)?.Blocks != true &&\n            layers.GetValueOrDefault(2)?.Blocks != true &&\n            !Map.Objects.Any(obj => obj.BlocksMovement && !open.Contains(obj.Id) && obj.Covers(cell));"
+      ],
+      [
+        "        Placement[] Objects, Rule[] Rules, Encounter[]? Encounters, int RewardGold, int RewardExperience, JsonElement[] Rewards,\n        string Id = \"\", string Name = \"\", string Description = \"\", string UnlockQuestId = \"\",\n        int MinimumRecommendedLevel = 1, int MaximumRecommendedLevel = 1, int TargetMinutes = 0, IRLMMO.Authoring.PartyPolicy? PartyPolicy = null, bool ExplorationEnabled=false,int FogRadius=0,Room[]? Rooms=null, AdventureZone? Zone=null);\n    public readonly record struct Cell(int X, int Y);\n    public sealed record Tile(Cell Cell, int Layer, bool? CollisionOverride, bool ImpassableTerrain, bool WalkableSurface)",
+        "        Placement[] Objects, Rule[] Rules, Encounter[]? Encounters, int RewardGold, int RewardExperience, JsonElement[] Rewards,\n        string Id = \"\", string Name = \"\", string Description = \"\", string UnlockQuestId = \"\",\n        int MinimumRecommendedLevel = 1, int MaximumRecommendedLevel = 1, int TargetMinutes = 0, IRLMMO.Authoring.PartyPolicy? PartyPolicy = null, bool ExplorationEnabled=false,int FogRadius=0,Room[]? Rooms=null, AdventureZone? Zone=null, IRLMMO.Activities.ProjectSite? ProjectSite=null);\n    public readonly record struct Cell(int X, int Y);\n    public sealed record Tile(Cell Cell, int Layer, bool? CollisionOverride, bool ImpassableTerrain, bool WalkableSurface)"
+      ]
+    ]
+  }
+]

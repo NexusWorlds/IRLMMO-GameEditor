@@ -1,0 +1,72 @@
+{
+  "TestDungeonRun.cs": [
+    [
+      "Completed = destination == layout.Map.Exit && ObjectivesMet;",
+      "Completed = layout.Map.Zone == null && destination == layout.Map.Exit && ObjectivesMet;"
+    ],
+    [
+      "if(destination==layout.Map.Exit&&!Completed)Notice(\"Finish the marked objectives before exiting.\");",
+      "if(destination==layout.Map.Exit&&!Completed)\n        {\n            if(layout.Map.Zone==null)Notice(\"Finish the marked objectives before exiting.\");\n            else\n            {\n                var route = layout.Markers.Values.Where(o => o.Kind==7 &&\n                    o.Passage is { ToMap: not null, Automatic: false } && Visible(o))\n                    .OrderBy(o => Math.Abs(o.Cell.X-destination.X)+Math.Abs(o.Cell.Y-destination.Y)).FirstOrDefault();\n                Notice(route==null ? \"Use Location to leave this area.\" :\n                    $\"Move close and tap '{route.Name}' to travel. Use Location to leave.\");\n            }\n        }"
+    ]
+  ],
+  "DungeonExploration.cs": [
+    [
+      "visual=Art(o),radar=radar?.GetValueOrDefault(o.Id),",
+      "visual=Art(o),radar=radar?.GetValueOrDefault(o.Id),\n                    route=o.Kind==7 && o.Passage is { ToMap: not null, Automatic: false },"
+    ]
+  ],
+  "DungeonFinderEndpoints.cs": [
+    [
+      "    private static async Task<IResult> FestivalAsync(",
+      "    // A reconnect can leave a solo character marked as arrived while its new client is outside.\n    // Only reissue the existing run, with the same map revision, stage and access checks.\n    private static DungeonFinderInstance? FestivalResume(Guid id, Guid[] people, IEnumerable<PublishedDungeon> allowed)\n    {\n        if(people.Length!=1 || people[0]!=id || DungeonFinderRegistry.Ticket(id)!=null ||\n            !DungeonFinderRegistry.Assigned.TryGetValue(id,out var run) || run.Roster.Count!=1 ||\n            !run.Roster.ContainsKey(id) || !run.Arrived.TryGetValue(id,out var player) || player.Completed ||\n            !Frostlight.Map(run.Dungeon.Id) || run.Dungeon.Layout.Map.Zone==null ||\n            !allowed.Any(d=>d.Id==run.Dungeon.Id && d.Stage==run.Dungeon.Stage && d.Revision==run.Dungeon.Revision))\n            return null;\n        return run;\n    }\n\n    private static async Task<IResult> FestivalAsync("
+    ],
+    [
+      "if (!await FestivalOpenAsync(principal, db, clock.GetUtcNow(), ct)) return Results.Ok(new { available = false });",
+      "var now = clock.GetUtcNow();\n        bool staff = TestDungeonEndpoints.HasStaffRole(principal);\n        IResult Hidden(string reason) => staff && Frostlight.Active(now,true)\n            ? Results.Ok(new { available=false, reason }) : Results.Ok(new { available=false });\n        if (!await FestivalOpenAsync(principal, db, now, ct))\n            return Hidden(!principal.HasClaim(\"mfa\",\"true\") ? \"Sign in again with staff MFA to test Frostlight.\" :\n                \"Check Dungeon Testing permission and the Frostlight Village upload.\");"
+    ],
+    [
+      "if (!party.IsValid || party.LeaderId != id) return Results.Ok(new { available = false });",
+      "if (!party.IsValid || party.LeaderId != id) return Hidden(\"Only the leader of a valid party can enter Frostlight.\");"
+    ],
+    [
+      "if (Choices(unlocked, FestivalVillage, null, party).Length != 1) return Results.Ok(new { available = false });",
+      "if (Choices(unlocked, FestivalVillage, null, party).Length != 1)\n            return Hidden(!principal.HasClaim(\"mfa\",\"true\") ? \"Check your staff MFA login for test maps.\" :\n                \"Check Frostlight map access, Dungeon Testing permission and party capacity.\");"
+    ],
+    [
+      "return Results.Ok(new { available });",
+      "if (!available && FestivalResume(id,ids,unlocked)==null)\n                return Hidden(\"Finish the current dungeon or leave the queue before entering Frostlight.\");\n            return Results.Ok(new { available=true });"
+    ],
+    [
+      "input = new Input(\"queue\", null, FestivalVillage);",
+      "if (waiting==null && DungeonFinderRegistry.Assigned.ContainsKey(id))\n                {\n                    var roster=await RosterAsync(db,id,ct);\n                    var peers=roster.HumanIds();\n                    if(!roster.IsValid || roster.LeaderId!=id || peers.Length!=1)\n                        return Error(\"festival_busy\",\"Finish your current dungeon before entering Frostlight.\");\n                    var allowed=await UnlockedAsync(db,peers,ct);\n                    if(!principal.HasClaim(\"mfa\",\"true\") || !TestDungeonEndpoints.HasStaffRole(principal))\n                        allowed=allowed.Where(d=>!d.Private && !Frostlight.Schedule.StaffOnly).ToArray();\n                    var resume=FestivalResume(id,peers,allowed);\n                    if(resume!=null && Choices(allowed,FestivalVillage,null,roster).Length==1)\n                        return Results.Ok(new { queue=(object?)null, travel=new {runId=resume.Id,dungeon=resume.Dungeon.Label} });\n                    return Error(\"festival_busy\",\"Finish your current dungeon before entering Frostlight.\");\n                }\n                input = new Input(\"queue\", null, FestivalVillage);"
+    ]
+  ],
+  "AdventureHandIn.cs": [
+    [
+      "    internal async Task<string?> VisitGiver(",
+      "    private DateTimeOffset nextLinkedCheck;\n    internal async Task RefreshLinkedObjective(IServiceProvider services, Guid characterId, TestDungeonLayout village,\n        string action, DateTimeOffset now, CancellationToken ct)\n    {\n        if (village.HandIn is not {} quest || layout.HandIn != null) return;\n        if (action == \"state\" && now < nextLinkedCheck) return;\n        if (!WorldObjectiveCatalog.TryGet(quest.Key, out var current) || !ReferenceEquals(current,quest))\n        {\n            WorldTasks.Remove(quest.Key);\n            return;\n        }\n        var display = await ReadDaily(services.GetRequiredService<ObjectiveProgressService>(),characterId,quest,now,ct);\n        if (!display.Accepted || display.Claimed) WorldTasks.Remove(quest.Key);\n        else WorldTasks[quest.Key] = new\n        {\n            id=quest.Key, name=village.Quest.Name, tracked=true, progress=display.Count,\n            required=quest.RequiredCount, ready=display.Count>=quest.RequiredCount,\n            turnIn=\"Santa in Frostlight Village\", steps=display.Rows\n        };\n        nextLinkedCheck=now.AddSeconds(display.Accepted && !display.Claimed ? 15 : 60);\n    }\n\n    internal async Task<string?> VisitGiver("
+    ],
+    [
+      "            var state = await progress.LoadNpcQuestStateAsync(characterId, quest.GrantNpcDefinitionId!, now, ct);",
+      "            DailyView = await ReadDaily(progress,characterId,quest,now,ct);\n            NextReset = quest.Schedule!.PeriodStart(now).AddDays(1);\n            return null;\n        }\n        catch (ObjectiveNotGrantedException e) { return e.Message; }\n        catch (ObjectiveRewardUnavailableException)\n        {\n            return \"The Frostlight Idol is unavailable. Your ingredients have been kept.\";\n        }\n    }\n\n    private static async Task<HandInView> ReadDaily(ObjectiveProgressService progress, Guid characterId,\n        WorldObjectiveDefinition quest, DateTimeOffset now, CancellationToken ct)\n    {\n            var state = await progress.LoadNpcQuestStateAsync(characterId, quest.GrantNpcDefinitionId!, now, ct);"
+    ],
+    [
+      "            DailyView = new(entry != null, claimed, claimed ? quest.RequiredCount : entry?.ProgressCurrent ?? 0, rows);\n            NextReset = quest.Schedule!.PeriodStart(now).AddDays(1);\n            return null;\n        }\n        catch (ObjectiveNotGrantedException e) { return e.Message; }\n        catch (ObjectiveRewardUnavailableException)\n        {\n            return \"The Frostlight Idol is unavailable. Your ingredients have been kept.\";\n        }",
+      "            return new(entry != null, claimed, claimed ? quest.RequiredCount : entry?.ProgressCurrent ?? 0, rows);"
+    ]
+  ],
+  "TestDungeonEndpoints.cs": [
+    [
+      "            if (active is not null && instance is not null && !await db.CombatParticipants",
+      "            // Project the village's existing daily into the normal tracked-quest list on linked maps.\n            // Never grant, turn in, or charge inventory through a remote NPC.\n            async Task RefreshLinked()\n            {\n                if (!publicRun || instance==null || layout.HandIn!=null || !Frostlight.Map(layout.Map.Id)) return;\n                // Visits is an in-memory cache. A restored forest run can predate this process.\n                var village = PublishedDungeonCatalog.All.FirstOrDefault(d => d.Id==\"frostlight_bellrunner\" &&\n                    d.Stage==instance.Dungeon.Stage);\n                if (village!=null)\n                    await run.RefreshLinkedObjective(http.RequestServices,character.Id,village.Layout,request.Action,now,ct);\n            }\n            if (request.Action is \"enter\" or \"state\") await RefreshLinked();\n            if (active is not null && instance is not null && !await db.CombatParticipants"
+    ],
+    [
+      "                    return Snapshot(layout,run,null,instance,character.Id,gather:result.Data);",
+      "                    if(request.Action==\"finishHarvest\") await RefreshLinked();\n                    return Snapshot(layout,run,null,instance,character.Id,gather:result.Data);"
+    ],
+    [
+      "                        if(problem!=null)return Error(problem);\n                        return Snapshot(layout,run,null,instance,character.Id);",
+      "                        if(problem!=null)return Error(problem);\n                        await RefreshLinked();\n                        return Snapshot(layout,run,null,instance,character.Id);"
+    ]
+  ]
+}

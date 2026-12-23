@@ -1,0 +1,102 @@
+[
+  {
+    "file": "server/IRLMMO.Admin/Pages/DungeonTesting.cshtml",
+    "before": [],
+    "optional": false,
+    "after": "1b88248cd9136768410c57f58882fe9bf4b724417da6d840b0028398a85a2781"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/DungeonTesting.cshtml.cs",
+    "before": [],
+    "optional": false,
+    "after": "2f16948d5a8a078e6e0f1ee8555e568f72bdf95f3a07e3a9b7ec861c0bb10cb1"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/DungeonUpload.cshtml",
+    "before": [],
+    "optional": false,
+    "after": "ed3f843a132413a32b39686d012b80fbb37cf68b4a4fc5b3cca9c7cfa3657b35"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/DungeonUpload.cshtml.cs",
+    "before": [],
+    "optional": false,
+    "after": "b56e9904fb718e60756eb5ae1b965622273f87354fa66d68728a386b793f0ded"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/Roles/Index.cshtml",
+    "before": [
+      "fd321dacdccab902eb77c83ba4b51aa4c8b1d52e78386d3408daf1d43be6fb08"
+    ],
+    "optional": false,
+    "after": "5ceff0cd206a8168a2e96e8c65f9042865fc84853471dfdeeeb80f9315c4148a"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/AdminApiSession.Dungeons.cs",
+    "before": [],
+    "optional": false,
+    "after": "4ffb9e7a50e5da3ff0c8e55638b404b401c8516a832aba074e4c1ac68e534bd4"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonFinderEndpoints.cs",
+    "before": [
+      "db4363b384bc1d095b2beaf5959f6062542073c3bdabd640c9695b460e478075"
+    ],
+    "optional": false,
+    "after": "74b27ea379d2d1e9d89f5427a2f9d02d46b55df850237d1542ab3e7ccc555d0a"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonFinderListings.cs",
+    "before": [
+      "e1fd161a1e79c7751feaae5194aeade610adc9d92de14d9149662d034b70701b"
+    ],
+    "optional": false,
+    "after": "b60229adb837865ffc4d8928ecd111c22246d7817e17f7080f893f54413318d9"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonReleases.cs",
+    "before": [],
+    "optional": false,
+    "after": "3a608b2bced7b8877c558fe8cc116a464ce1e6b0126487f32548abaa0bccd283"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/PublishedDungeonCatalog.cs",
+    "before": [
+      "a0614bccdae9562e20d54e5ec6068128b55cdb1afb6bb50045c0ff48177a9307",
+      "e46ed824ffe9fd3c3ee81c6eb313f795f3941f3a051aa41caf49f8505ae63ea2"
+    ],
+    "optional": false,
+    "after": "5123c4919ef41d042d2f1b8c0f2518f1c793239c69e84dc9a3288276c340f863"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": [
+      "e738c19e0140fffa1d2ce212e10d5e10b7e2b3a97f2d7a8cc1fbe9f46833eae2",
+      "db959b978d5332f5650e5e04d2a27501e2dc34822abb07035a064d2ad319834c"
+    ],
+    "optional": false,
+    "after": "0a27d53d0f85d678133da573eb5d1d5093fbfb26cc144b6a93f6479b87e58fc7"
+  },
+  {
+    "file": "server/IRLMMO.Api/TestDungeonContent/DungeonSeed.json",
+    "before": [],
+    "optional": false,
+    "after": "01b4828a13f1dd23174b2d444ac711236c3355b91ddedb26f5e94e4ff0099265"
+  },
+  {
+    "file": "server/IRLMMO.Tests/PublishedDungeonCatalogTests.cs",
+    "before": [
+      "4b961b8d080852457313ad3aafbfec602e276a403b7e875c4052be450173dde9"
+    ],
+    "optional": false,
+    "after": "59270dcae5b678cffcad408a2c0c54ae613d3da8a057334b5f322d2fc715ffca"
+  },
+  {
+    "file": "server/IRLMMO.Tests/TestDungeonRevisionTests.cs",
+    "before": [
+      "7d074e830ffa1a3bcc60816a9af43fc870be89dfb1f42ac281b59b5ed56bfb91"
+    ],
+    "optional": true,
+    "after": "b60b7770f539d7751a3f88941900f5c18962396e09840e210b801b4fd278dbff"
+  }
+]

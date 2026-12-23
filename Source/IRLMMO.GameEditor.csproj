@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RollForward>LatestMajor</RollForward>
+    <Version>0.87.0</Version>
+    <ApplicationIcon>IRLMMO.Editor.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../IRLMMO.Android/app/src/main/assets/fantasy/project/*" LogicalName="tree.%(Filename)%(Extension)" />
+    <Content Include="Projects.editor.json" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="IRLMMO.Editor.ico" />
+    <EmbeddedResource Include="MerrickDefaults.json" LogicalName="MerrickDefaults.json" />
+    <EmbeddedResource Include="FurnitureOriginals/*.webp;cottageTurns.png;workshopTurns.png;homesteadA.png;homesteadB.png;artisanA.png;artisanB.png;frostlightFloor.png;frostlightWall.png;weaverRugs.png" LogicalName="%(Filename)%(Extension)" />
+    <Content Include="Build-ContentFeed.ps1" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="dungeon_gates.png;dungeon_details.png" LogicalName="%(Filename)%(Extension)" />
+    <!-- Pre-0.21 installations can still contain the retired item workspace. -->
+    <Compile Remove="ItemEditing.cs;ItemWorkspaceView.xaml.cs" />
+    <Page Remove="ItemWorkspaceView.xaml" />
+    <Content Include="Tutorials.json;TutorialCourses.json;Tutorials.previous.json;TutorialPotion.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="RadialMenu.editor.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="NpcDiscoveries.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="UsageSources.json" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="../../IRLMMO.Android/app/src/main/res/drawable-nodpi/resource_node_ore.png;../../IRLMMO.Android/app/src/main/res/drawable-nodpi/resource_node_herb.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="AchievementDefaults.json" />
+    <EmbeddedResource Include="PetItems.json;PetPortraits.png" />
+    <InternalsVisibleTo Include="SceneCheck" />
+    <EmbeddedResource Include="GuildFurnishings.png;RoyalFurnishings.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="lampParts.png;chairSheet.png;stoolSheet.png;crystalSheet.png;royalSides.png;homeSides.png;hallSides.png;gardenSides.png;magicSides.png;winterSides.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="FurnitureHall.json" LogicalName="FurnitureHall.json" />
+    <EmbeddedResource Include="WallRuns.json" LogicalName="WallRuns.json" />
+    <EmbeddedResource Include="tabletop.png" LogicalName="tabletop.png" />
+    <Content Include="discard_item.webp" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="starter-content.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Inventory.layout.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Shared-*.component.json;Inventory.editor.json;Character.editor.json;Talents.editor.json;Talents.samples.json;Quests.editor.json;Crafting.editor.json;Npcs.editor.json;Social.editor.json;Guild.editor.json;WorldHud.editor.json;Account.editor.json;Adventurers.editor.json;Gallery.editor.json;Moderation.editor.json;Progress.editor.json;Finder.editor.json;Notices.editor.json;Windows.editor.json;AccountPrompts.editor.json;ServicePrompts.editor.json;WorldPrompts.editor.json;SocialPrompts.editor.json;AdventurePrompts.editor.json;Housing.editor.json;Mercenaries.editor.json;AuctionHouse.editor.json;Mercenaries.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="dungeon-art-sheets.json;dungeon-tile-families.json;Combat.layout.json;Combat.actor-defaults.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
+
+
+
+
+

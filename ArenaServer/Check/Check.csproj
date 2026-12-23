@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><OutputType>Exe</OutputType></PropertyGroup>
+<ItemGroup><Compile Include="../ArenaMatch.cs;../ArenaQueue.cs;../ArenaRules.cs"/></ItemGroup>
+<ItemGroup><None Update="arena-rules.test.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+</Project>

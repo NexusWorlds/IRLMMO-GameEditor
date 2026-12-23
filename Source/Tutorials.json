@@ -1,0 +1,2371 @@
+{
+  "format": "irlmmo.tutorials",
+  "version": 1,
+  "tutorials": [
+    {
+      "id": "guided_intro",
+      "name": "Combat basics",
+      "screen": "combat_training",
+      "event": "intro",
+      "classId": "*",
+      "mode": "guided",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "header",
+          "text": "This is a turn-based practice fight: the dummy waits while you read and decide. In normal combat, opponents and allies act in real time. Watch their health, cast timers and effects before choosing a move. Borrowed abilities and supplies are free during practice. {rewards}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "target_health",
+          "text": "This red health bar belongs to the selected enemy. Bring it to zero to defeat that enemy. In a group, select the enemy you intend to attack before casting; many abilities only affect the selected target.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "player_health",
+          "text": "This is your own health bar. If it reaches zero outside training, you are defeated. Use defensive skills before major hits and healing when you have missing health. In practice, the dummy cannot reduce you below 1 HP.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "resource",
+          "text": "Mana is the blue resource bar under your health. Spells spend mana; if you run low, your strongest spell may be unavailable. Practice restores some mana after each move, with extra recovery from your fallback ability.",
+          "title": "",
+          "button": "Next",
+          "condition": "mana",
+          "action": false
+        },
+        {
+          "target": "enemy_cast",
+          "text": "The enemy cast bar shows what the dummy is preparing and how long until it lands. A short cast leaves little time to react; a longer dangerous cast is your chance to interrupt, shield, or change your plan. The practice timer waits for your decision.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "enemy_focus",
+          "text": "This is the enemy's focus portrait. It tells you which character the enemy intends to hit, not which enemy you selected. In a group, an attack can be aimed at an ally or your companion. Protect the threatened target or interrupt the cast.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "The incoming attack strip repeats the enemy's ability, its intended victim and the countdown. Read it before committing to your own long cast; you may not be free to react afterward.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "grid",
+          "text": "The first three slots are combat abilities, followed by two utilities and your fallback attack. The bag opens consumables, and the last icon opens Retreat. Long-press an ability to inspect its costs, casting time, cooldown and purpose.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "retreat",
+          "text": "Retreat opens practice options. Restart if you want to repeat a step or leave safely. In the field, retreat is a timed action: plan your escape before you are overwhelmed.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "class_intro",
+      "name": "Class training introduction",
+      "screen": "combat_training",
+      "event": "intro",
+      "classId": "*",
+      "mode": "class",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "grid",
+          "text": "We'll go straight to your {className} moves. Skills and supplies are on loan, and the dummy waits for you. {rewards}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "potion_intro",
+      "name": "Practice potion",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "training_tonic",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "{potionIntro}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "after_potion",
+      "name": "Health after potion",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "guided",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You drank the practice potion and the dummy hit back. You now have {health}/100 HP. Watch your health after each exchange.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_warrior",
+      "name": "warrior class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warrior",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Your Edge line shows the current marks and last resolved ability family. Alternate Strike, Command and Guard to build Edge; repeating a family does not build another mark. Three marks enable Perfect Edge, spent with Measured Cut to expose the guard.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_mage",
+      "name": "mage class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "mage",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The weave shows two thread slots. Draw Cinder for a fire thread and Draw Rime for frost. Knot the Weave combines two threads: mixed threads create Pale Steam, two Cinders create a burn, and two Rimes create a protective Glass Mantle. Unravel discards the oldest thread if you chose the wrong one.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_hunter",
+      "name": "hunter class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "hunter",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The companion order line above the abilities shows your wolf's health percentage and what it is doing. Auto means it chooses attacks automatically; Focus names a specific target; Recalled means it stops starting new attacks. This is separate from the Opening status on an enemy.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your wolf. The gold health bar belongs to the companion, not you. Keep it alive and use orders to direct its damage. It can attack while you prepare your own shots.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_priest",
+      "name": "priest class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "priest",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Grace marks appear at your character's feet. Damaging an enemy or healing missing health builds Grace. At three marks, an effective Mend spends them for stronger healing. Avoid wasting a heal on a full-health ally; heal when health is missing.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_paladin",
+      "name": "paladin class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "paladin",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Oath marks and Shield appear at your character's feet. Strikes build Oath; a ward or heal can spend three marks for a stronger effect. Guardian's Verdict and Aegis Ward need a shield. Balance building Oath with protecting allies before incoming attacks.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_bard",
+      "name": "bard class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "bard",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The phrase progress line records the notes you play. Play three in the correct order to resolve a phrase. Dissonant Harmony emphasizes enemy damage and disruption; Concordant Harmony emphasizes support. Plan the phrase and choose the mode before the first note.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "harmony",
+          "text": "The Harmony badge displays your current stance. Shift the Harmony changes how phrases behave. Switch between completed phrases: switching while notes are stored clears the unfinished phrase.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "phrases",
+          "text": "PHRASES opens the combat phrasebook. Consult it when you need the note sequence or want to compare effects in both Harmonies. Learn the patterns you use most so you do not need to stop and look them up during a dangerous attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_necromancer",
+      "name": "necromancer class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "necromancer",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The companion line shows your skeleton's health and orders. Focus a priority target so its attacks support yours. Recall stops it initiating attacks; use that when you need it to avoid a controlled enemy or stop attacking. Keep Wither active while you use other spells.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your practice {companion}. Its gold health bar is separate from yours. Give it a target before starting your attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_chloromancer",
+      "name": "chloromancer class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "chloromancer",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Lifeweave tracks damage dealt. In normal combat, damage builds toward healing your party, so ongoing damage can support injured allies while you cast. This drill simplifies the counter; use Green Mend for direct single-target healing when needed.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_warlock",
+      "name": "warlock class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warlock",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The companion line shows your bound demon's health and orders. Sending it to focus a priority target helps sustain damage while you channel. Recall stops new attacks when necessary. Watch its health: Lifepledge can shield it at the cost of your own health.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your practice {companion}. Its gold health bar is separate from yours. Give it a target before starting your attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_dark_knight",
+      "name": "dark knight class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Corruption is your class resource. Attacks and Corrupting Strength build it; defensive Dark Ward and Contain reduce it in this drill. Higher corruption limits your next choices, so plan when to spend or reduce it rather than simply using the largest attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "resource",
+          "text": "The bar under your health fills as Corruption rises. Watch it after Corrupting Strength and again after Contain.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "focus_orders",
+      "name": "Companion focus",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": 3,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The companion line now names the Training Dummy as its Focus target. Focus lets you concentrate damage on a priority enemy. In a group, use it when everyone needs to defeat the same target. Recall stops new companion attacks when a target should be left alone, when you want to avoid breaking a control effect, or when you need to keep the companion out of danger.",
+          "title": "",
+          "button": "Next",
+          "condition": "focused",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_draw_rime",
+      "name": "mage draw rime",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_draw_rime",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Cinder is already stored in the weave. Draw Rime to add a frost thread; then Knot will produce Pale Steam. In future fights, choose the combination that fits your situation: damage over time, protection, or reduced enemy accuracy.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_knot_the_weave",
+      "name": "mage knot the weave",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_knot_the_weave",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Two Cinders are ready. Knot them to start a burn, then look for its icon on the dummy.",
+          "title": "",
+          "button": "Next",
+          "condition": "two_cinders",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Both slots are full. Knot the Weave uses both threads and clears these slots for the next pair.",
+          "title": "",
+          "button": "Next",
+          "condition": "not_two_cinders",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_combust_the_braid",
+      "name": "mage combust the braid",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_combust_the_braid",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "This fire status icon on the dummy is Scorching Braid. It deals damage periodically. Combust consumes the remaining burn for immediate damage. Use that burst when an enemy needs to die quickly; otherwise letting the burn run gives you time to defend or cast other spells.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "hunter_take_the_gap",
+      "name": "hunter take the gap",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_take_the_gap",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "The Opening icon on the dummy was created by Read the Sign. Take the Gap exploits and consumes that Opening, dealing stronger damage if it lands in time. Without an Opening it is weaker. Watch for the mark disappearing afterward; use Loose Arrow until you can set up another Opening.",
+          "title": "",
+          "button": "Next",
+          "condition": "opening",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "priest_mend",
+      "name": "priest mend",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "priest_mend",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You're at {health}/100 HP. Mend restores missing health. In a group, check each ally's bar before choosing who to heal.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "All three Grace marks are full. Mend will spend them when it restores health.",
+          "title": "",
+          "button": "Next",
+          "condition": "grace_full",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Mend builds Grace when it restores missing health. Check the marks again after the cast.",
+          "title": "",
+          "button": "Next",
+          "condition": "grace_not_full",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "paladin_guardians_verdict",
+      "name": "paladin guardians verdict",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_guardians_verdict",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Valiant Strike built Oath and exposed the target. Guardian's Verdict gets a bonus if it lands in that window. Watch its button timer.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "paladin_aegis_ward",
+      "name": "paladin aegis ward",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_aegis_ward",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "You have three Oath. Aegis Ward can spend them to strengthen your shield. Cast before the hit lands.",
+          "title": "",
+          "button": "Next",
+          "condition": "oath_full",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Guardian's Verdict gives Aegis Ward a brief bonus. You can ward before Oath is full when a heavy hit is coming.",
+          "title": "",
+          "button": "Next",
+          "condition": "oath_not_full",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "bard_third_note",
+      "name": "bard third note",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "bard_third_note",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Root is in the phrase bar. Third then Fifth completes Swaying Measure.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "bard_shift_the_harmony",
+      "name": "bard shift the harmony",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "bard_shift_the_harmony",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "harmony",
+          "text": "Dissonant Swaying Measure hurt the dummy and reduced its accuracy. Now switch Harmony and try the same three notes again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "necromancer_soul_spear",
+      "name": "necromancer soul spear",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_soul_spear",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "This is Wither. It keeps damaging the target. In combat, Soul Spear gets a bonus if Wither is still active when the spell lands.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloromancer_thorn_lance",
+      "name": "chloromancer thorn lance",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_thorn_lance",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "Withering Seed is active here. Its ongoing damage counts toward Lifeweave while you attack or heal.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloromancer_green_mend",
+      "name": "chloromancer green mend",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_green_mend",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You're at {health}/100 HP. Use Green Mend for one injured ally. Use Canopy Pulse when several need healing.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warlock_lifepledge",
+      "name": "warlock lifepledge",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_lifepledge",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "enemy_focus",
+          "text": "The enemy's focus portrait now points to your demon, not you. Lifepledge sacrifices some of your health to shield the demon against incoming damage. Check your own health first; shielding is most useful before the threatened target is hit.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warlock_veinburn",
+      "name": "warlock veinburn",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_veinburn",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "companion",
+          "text": "Look at the demon's shield bar, which is separate from both its health and yours. Lifepledge protected it during the previous exchange. Veinburn is a channel that costs health in live combat. If an enemy is about to interrupt or hit you, a shorter Dread Spark can be safer.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "dark_knight_contain",
+      "name": "dark knight contain",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "dark_knight_contain",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "resource",
+          "text": "Check how far Corruption has climbed. Contain brings it down so you have room to attack again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "heavy_tell",
+      "name": "Incoming heavy swing",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "enemy_cast",
+          "text": "Heavy Tell is a dangerous attack. The cast bar gives you the opportunity to react before the hit. If an ability interrupts, use it before the cast completes; a slow affects later actions, while a shield or guard absorbs or reduces the damage.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "Check the target here. This attack is aimed at your demon. Watch the time left and protect it before the hit.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy_pet",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "The same attack appears here because it's aimed at you. Check the time left before choosing your response.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy_player",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "heavy_warning",
+      "name": "Heavy Tell warning",
+      "screen": "combat_training",
+      "event": "heavy_warning",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "warning",
+          "text": "This warning flashes as the enemy commits. The cast bar stays visible after the warning fades.",
+          "title": "{mentor} · Heavy Tell",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "required_action",
+      "name": "Required ability",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "{actionInstruction}",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "first_cast",
+      "name": "Your cast bar",
+      "screen": "combat_training",
+      "event": "first_cast",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_cast",
+          "text": "You've committed to {moveName}. This is your cast bar. Your move resolves when this timer runs out.",
+          "title": "{mentor} · Your cast",
+          "button": "Continue",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "channeling",
+      "name": "Channeling",
+      "screen": "combat_training",
+      "event": "channeling",
+      "classId": "warlock",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_cast",
+          "text": "This cast bar displays your committed channel and its timer. Channels deliver damage in ticks over time, so you need enough safe time to finish. In practice the server combines the ticks into one result. In a normal fight, an interruption can prevent the remaining ticks.",
+          "title": "{mentor} · Channeling",
+          "button": "Continue",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "first_result",
+      "name": "First action result",
+      "screen": "combat_training",
+      "event": "after_first_move",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "feedback",
+          "text": "Your move resolved and the dummy answered. This line shows the result. Recovery briefly delays your next move.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "last_slot",
+          "text": "The highlighted ability has just been used. Normal combat abilities can have individual cooldowns as well as global recovery. Use another ready ability or your fallback while waiting for a stronger move. This drill pauses while you read and may simplify cooldowns.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_bard",
+      "name": "bard recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "bard",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "harmony",
+          "text": "In Concordant Harmony, Swaying Measure protected your party. Choose the mode you need before you start the next phrase.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_dark_knight",
+      "name": "dark_knight recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "resource",
+          "text": "Contain lowered your Corruption. Check the bar before building it again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_mage",
+      "name": "mage recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "mage",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "target_health",
+          "text": "Combust used up the burn. To use it again, draw two Cinders and knot them first.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "free_finish",
+      "name": "Finish the fight",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "target_health",
+          "text": "Now finish the dummy without prompts. Review its health and focus, check your own health and resources, and use your class mechanic rather than only repeating the strongest attack. Tap another move during recovery to queue it. You can restart practice from Retreat if you want to repeat the lesson.",
+          "title": "{mentor} · Your turn",
+          "button": "Fight",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "ally_target",
+      "name": "Choose a target",
+      "screen": "combat_training",
+      "event": "ally_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "Tap your highlighted character to cast {moveName} on yourself. In a group, tap the highlighted ally you want to help.",
+          "title": "{mentor} · Choose a target",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "companion_target",
+      "name": "Focus Target",
+      "screen": "combat_training",
+      "event": "companion_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "Tap Focus Target to direct your {companion} at the selected dummy. Concentrating attacks helps defeat priority enemies. Recall, available in real fights, stops new attacks when you need to protect the companion, avoid hitting the wrong enemy, or avoid breaking crowd control. This practice tray only offers Focus Target.",
+          "title": "{mentor} · Focus Target",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "tonic_target",
+      "name": "Drink practice potion",
+      "screen": "combat_training",
+      "event": "tonic_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "{potionDrink}",
+          "title": "{mentor} · Healing potion",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_training_tonic",
+      "name": "Action: training tonic",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "training_tonic",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "{potionOpen}",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_paladin_valiant_strike",
+      "name": "Action: paladin valiant strike",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_valiant_strike",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Use Valiant Strike to set up Guardian's Verdict. Have your shield ready for the follow-up.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_warlock_lifepledge",
+      "name": "Action: warlock lifepledge",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_lifepledge",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Tap Lifepledge to shield your demon. This practice cast costs 10 HP. In combat the cost depends on your health.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_hunter_pet_commands",
+      "name": "Action: hunter pet commands",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_pet_commands",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Open Pet Commands to select a command for your wolf. Focus Target orders it to attack the selected enemy; Recall stops it from starting new attacks. Here the dummy is already selected, and we will practice Focus Target.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_necromancer_command_undead",
+      "name": "Action: necromancer command undead",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_command_undead",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Select the enemy you want your companion to attack. The dummy is already selected. Tap {moveName} to open the command tray.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_warlock_command_demon",
+      "name": "Action: warlock command demon",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_command_demon",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Select the enemy you want your companion to attack. The dummy is already selected. Tap {moveName} to open the command tray.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_hunter_trick_shot",
+      "name": "Action: hunter trick shot",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_trick_shot",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Heavy Tell is a dangerous interruptible cast. Use Trick Shot before it finishes to stop the dummy's attack. Trick Shot has a long cooldown in live combat and an interrupt may be avoided, so save it for important casts instead of using it whenever it is available.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "hunter_sign_why",
+      "name": "hunter sign why",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "hunter",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_read_the_sign",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_0",
+          "text": "Read the Sign identifies a temporary Opening on the chosen enemy. It sets up Take the Gap; it does not change your wolf's attack orders. In real combat it can also briefly boost your living companion's damage. Use it before your follow-up attack rather than repeatedly creating an Opening you already have.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "hunter_snare_why",
+      "name": "hunter snare why",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "hunter",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_snareline",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_2",
+          "text": "Snareline slows the enemy's future actions so you have more time to prepare shots, heal, or react. It does not stop a cast that is already underway. This practice exchange represents the control benefit as Defended; in real combat, use Trick Shot to interrupt a dangerous active cast.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "hunter_after_gap",
+      "name": "hunter after gap",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "hunter",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_snareline",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Your earlier Opening has now been consumed, but your wolf is still focused on the dummy. These are independent mechanics: Read the Sign creates an enemy status, Take the Gap consumes it, and Focus remains the companion's attack order.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "hunter_recap",
+      "name": "hunter recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "hunter",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "grid",
+          "text": "Hunter rhythm: focus your wolf on the priority target, create an Opening with Read the Sign, use Take the Gap before it expires, and use Loose Arrow while waiting. Snareline slows future enemy actions; reserve Trick Shot for dangerous casts. Recall when your wolf should stop attacking.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warrior_guard_reason",
+      "name": "warrior guard reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warrior",
+      "mode": "*",
+      "step": -1,
+      "move": "warrior_iron_turn",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_1",
+          "text": "Iron Turn is a defensive Guard-family move. Use it as the enemy prepares a serious attack, not after taking the damage. It builds Edge when you alternate families, and can set up a counter. This practice exchange represents protection as Defended.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warrior_perfect_reason",
+      "name": "warrior perfect reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warrior",
+      "mode": "*",
+      "step": -1,
+      "move": "warrior_measured_cut",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "At three Edge, Measured Cut spends Perfect Edge and exposes the enemy's guard. Follow up while the enemy is vulnerable. After spending Edge, begin alternating families again; repeating Strike alone will not rebuild it.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warrior_interrupt_reason",
+      "name": "warrior interrupt reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warrior",
+      "mode": "*",
+      "step": -1,
+      "move": "warrior_break_step",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_3",
+          "text": "Break Step interrupts a dangerous enemy action when it lands before the cast resolves. Use it for high-priority interruptible casts. It is not a replacement for guarding non-interruptible attacks.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_cinder_reason",
+      "name": "mage cinder reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "mage",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_draw_cinder",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Draw Cinder damages the target and stores a fire thread. You can keep at most two threads. Watch their order as you select your next draw: the pair determines the spell Knot resolves.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "priest_ward_reason",
+      "name": "priest ward reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "priest",
+      "mode": "*",
+      "step": -1,
+      "move": "priest_faith_ward",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_4",
+          "text": "Faith Ward protects a target before incoming damage. It is not a heal for health already lost. Look at the enemy's target portrait, then choose who actually needs protection.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "priest_bless_reason",
+      "name": "priest bless reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "priest",
+      "mode": "*",
+      "step": -1,
+      "move": "priest_blessing_of_resolve",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_3",
+          "text": "Blessing of Resolve is preventative support. Apply it before pressure builds so you can spend later turns reacting to damage and healing where needed. In a group, check who is likely to be attacked.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "paladin_heal_reason",
+      "name": "paladin heal reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "paladin",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_renewing_light",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "Renewing Light restores missing health. If three Oath are ready, it can spend them for a stronger heal. Check which ally is injured, and do not waste healing when everyone is full.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "necro_wither_reason",
+      "name": "necro wither reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "necromancer",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_wither",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_0",
+          "text": "Wither applies ongoing damage to the selected enemy. Cast it early against a target that will live long enough to take the ticks; then use Soul Spear while Wither is active. Check the enemy's status row to see the effect.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "necro_ward_reason",
+      "name": "necro ward reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "necromancer",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_bone_ward",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_3",
+          "text": "Bone Ward protects you before a heavy attack. Ongoing Wither allows damage to continue while you use a defensive turn instead of another damage spell. In practice the ward prevents the dummy's reply.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloro_seed_reason",
+      "name": "chloro seed reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "chloromancer",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_withering_seed",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_0",
+          "text": "Withering Seed continues damaging an enemy after the initial cast. Start it on a durable target so its ticks contribute to Lifeweave while you attack or support allies. Check the status icon on that enemy.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloro_canopy_reason",
+      "name": "chloro canopy reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "chloromancer",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_canopy_pulse",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_4",
+          "text": "Canopy Pulse is group healing. Choose it when several allies are missing health, rather than spending several turns on single-target healing. For one injured ally, Green Mend is usually the more focused choice.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "bard_mode_reason",
+      "name": "bard mode reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "bard",
+      "mode": "*",
+      "step": -1,
+      "move": "bard_shift_the_harmony",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_3",
+          "text": "Shift only after a phrase resolves. Switching now lets the same Root, Third, Fifth pattern protect the party instead of primarily disrupting the enemy. In real combat, choose the mode based on whether the party needs offense or protection.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "dk_ward_reason",
+      "name": "dk ward reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": -1,
+      "move": "dark_knight_dark_ward",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "slot_2",
+          "text": "Dark Ward is a defensive move. Use it before Heavy Tell lands, when preventing damage is more useful than committing to another strike. It also reduces Corruption in this practice sequence.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "dk_strength_reason",
+      "name": "dk strength reason",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": -1,
+      "move": "dark_knight_corrupting_strength",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "resource",
+          "text": "Corrupting Strength builds Corruption in preparation for empowered attacks. Use it when you have room on the resource bar to follow with damage, and avoid building yourself into a situation where you cannot use the next attack.",
+          "title": "{mentor}",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_login",
+      "name": "Welcome to the world",
+      "screen": "world",
+      "event": "first_login",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "none",
+          "title": "Welcome, adventurer",
+          "text": "Your character is ready! This is a living world layered over a real map. Explore, meet villagers and other adventurers, gather materials, complete quests and develop your class. These short lessons appear when you encounter a new feature. You can skip any lesson and reset them in System > Settings > General.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_avatar",
+          "title": "Your adventurer",
+          "text": "This is your character on the map. Your actual position determines which creatures, resources, NPCs and locations you can reach. Tap an actor or object to select it and reveal its available interactions. Move closer when an interaction is out of range; selecting it does not automatically move you there.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_zoom",
+          "title": "Looking around",
+          "text": "Use the zoom controls or pinch the map to see more or less of the surrounding area. You can pan to look ahead without moving your character. Looking at a location is not the same as travelling there. Use Location > Center to return the view to your adventurer.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_status",
+          "title": "Your status card",
+          "text": "The card shows your name, active class and level, health and class resource. Health matters in battle; other resources power class abilities. Different classes use different resources. Keep an eye on health before engaging enemies, and inspect your Character Sheet for the full breakdown of your stats.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_portrait",
+          "title": "Select yourself",
+          "text": "Tap your own portrait to select yourself instead of trying to tap your moving avatar. If your class can use world support abilities, this opens self-targeted support options; companion recovery, active buffs and other available personal actions can also appear in a radial menu. If no such actions apply, your Character Sheet opens. Selecting your portrait does not move your adventurer.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_avatar",
+          "title": "Radial menus",
+          "text": "Tap a nearby NPC, creature, player or service object to open a contextual radial menu around the selected target. The icons change with the target: for example, talk to an NPC, engage an enemy, or interact with another player. Read the action label before selecting it. Tap another target or dismiss the selection to close the menu. Unavailable or out-of-range actions cannot be used.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_bar",
+          "title": "The action bar",
+          "text": "The permanent action bar is your main navigation system. Some buttons open a full window and others open a menu of related actions. The same bar follows you into homes, dungeons and social spaces, although location-specific commands change to suit the place you are in.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Character menu",
+          "text": "Open Character for your Character Sheet, Talents, Abilities, Change Class, Customize Character, and Stats and Achievements. This is where you improve and manage your combat build. You can revisit these screens whenever you have a moment outside a fight.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_inventory",
+          "title": "Backpack",
+          "text": "Bag opens your inventory. Tap items to inspect their details; equipment and consumables have different actions. Read class and level restrictions before equipping a piece of gear. Keep a little free space for quest rewards, loot and gathering materials. You can store spare items at home later.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_objective",
+          "title": "Tasks and quests",
+          "text": "Tasks opens your quest journal. It shows objectives, progress, and the rewards or turn-in instructions. You can track selected quests so you don't have to keep reopening the journal while adventuring. We'll cover this in more detail when you accept your first quest.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_social",
+          "title": "Meet other players",
+          "text": "Social provides friends, parties, and guilds. Parties let adventurers coordinate their activities together; a guild is a longer-term community. When available, social destinations such as the Tavern and Guild Hall also appear here. You do not have to join a group to begin adventuring.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_location",
+          "title": "Location controls",
+          "text": "Location contains actions relating to where you are. Center brings the map back to you. When eligible, this menu also contains options for changing your outdoor joystick anchor or managing your home location. Inside a building or instance its contents change to match that space.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_system",
+          "title": "Movement: GPS",
+          "text": "GPS mode uses your real device location; walking in the real world moves your adventurer. Allow location access when prompted and wait for a valid GPS fix. Keep attention on your surroundings, and stop somewhere safe before interacting with the game. GPS does not require you to drag the map or press movement buttons.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_system",
+          "title": "Movement: joystick",
+          "text": "To remain in one physical place, open System and choose Movement - Use joystick. This enables an outdoor virtual movement area around your allowed anchor rather than using your physical steps to walk your adventurer. Move the joystick in the direction you want and release it to stop. Movement is limited to the permitted area; it is not unrestricted teleportation.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_system",
+          "title": "Switching back to GPS",
+          "text": "Open System again and choose Movement - Switch to GPS. Allow a fresh GPS fix so the map can return to your actual location. The movement command can be unavailable during special local sessions, raid staging, or indoor play; leave that space normally before changing your outdoor mode. Do not confuse this choice with Walking / Offline Mode in Settings, which governs walking progression.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_location",
+          "title": "Joystick anchor",
+          "text": "The outdoor joystick has an anchor. When the Anchor command is available in Location, it shows the current anchor and the alternative. Your last GPS position and home (when placed) are useful choices. The bounded movement area keeps nearby activities relevant to the anchor. If switching is blocked, finish the current activity first.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_radar",
+          "title": "Your minimap",
+          "text": "The circular radar helps you find nearby contacts such as NPCs, creatures, players and quest-related targets without scanning the entire map. The center represents you; the icons show direction and relative distance. Only eligible gathering resources appear after unlocking the relevant professions. Icons are leads, not permission to interact from anywhere.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_radar_lock",
+          "title": "Radar orientation",
+          "text": "Tap the lock by the radar to switch between a fixed north-up view and the device-heading orientation when available. North-up makes map directions consistent; heading mode helps you turn toward a nearby contact. If the heading is unreliable, use the main map for navigation.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_mail",
+          "title": "Mail notifications",
+          "text": "The mail indicator tells you when you have unread mail. Mail is how players can send messages, tradeable attachments and gold; some returned items and rewards also arrive this way. Visit your home mailbox to read and claim them. We will explain mail when you open it.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_system",
+          "title": "You're ready",
+          "text": "Open System > Settings > General if you ever want to reset the adventure tutorials. New lessons will also appear as you accept quests, level up, earn talent points, unlock classes and explore your home. Start by finding an NPC with a quest marker and follow their instructions.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_quest",
+      "name": "Your first quest",
+      "screen": "world",
+      "event": "first_quest",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "world_objective",
+          "title": "Your first quest",
+          "text": "A quest has been added to your journal. Quests provide goals to guide your exploration, teach features and grant rewards. Some ask for creature kills, some for gathered materials, some for conversations or a series of tasks. Open Tasks on the action bar to see what you accepted.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_objective",
+          "title": "Read the complete objective",
+          "text": "Open its quest entry and read the description, requirements, progress and reward details. An item requirement can depend on what is in your backpack; an objective can also ask you to do a particular activity. Don't assume a quest is finished just because you visited the correct NPC.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_tracker",
+          "title": "Track what matters",
+          "text": "In Tasks, enable Track next to the quest you want to follow. Tracked objectives appear below the minimap and can show progress, directions to a nearby relevant target or a return-to-NPC instruction. Several quests may be tracked up to your limit; untracking only hides the guidance, it does not abandon the quest.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_radar",
+          "title": "NPC and quest markers",
+          "text": "Check the radar and the world map for quest-related NPC indicators. They can distinguish a new quest, an active quest or a quest ready for turn-in. The radar only represents contacts in its detection area; if the required target is not nearby you may need to travel.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_objective",
+          "title": "Finishing and claiming",
+          "text": "When requirements are satisfied, read the journal to see whether you must return to an NPC or can Claim Reward directly. A completed objective and a claimed reward are not always the same thing. Finish the turn-in to receive your experience, gold, items or unlocks.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_journal",
+      "name": "Using the quest journal",
+      "screen": "quest_log",
+      "event": "first_journal",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "quest_active",
+          "title": "Active quests",
+          "text": "The Active view contains objectives you can still work on or turn in. Choose one to see its details. If you are not sure what to do next, start here rather than guessing which creature or item you need.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "quest_row",
+          "title": "Open quest details",
+          "text": "Tap a quest row to open its complete description. The detail page explains what you must do, shows progress and required items, lists rewards and identifies the task giver or turn-in NPC when appropriate. Check the actual requirements before consuming or selling an item.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "quest_track",
+          "title": "Track a quest",
+          "text": "The Track box controls whether the quest appears on your map HUD. Check it for the quests you actively want to follow. If tracking is full, uncheck a less important quest and check this one. This changes only the display, not your progress or eligibility for rewards.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "quest_completed",
+          "title": "Completed quests",
+          "text": "Use Completed to review objectives whose rewards have been claimed. If a quest still has an outstanding reward or needs an NPC turn-in, it may remain active until that final step. Tracking can remove itself when a quest is finished.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_level",
+      "name": "Your first class level",
+      "screen": "world",
+      "event": "first_level",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "world_status",
+          "title": "A stronger adventurer",
+          "text": "You have reached a new class level. Experience from quests, combat and other eligible activities moves you toward your next level. As your class advances, your stats and available abilities can improve. This level belongs to your active class, not to every class you may unlock later.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Review your growth",
+          "text": "Character > Character Sheet shows your current class, level, experience progress, stats, equipment and other information. Compare equipment carefully: a higher level alone doesn't guarantee the best item for the role you play. Some equipment requires a specific class or level.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Abilities unlock as you grow",
+          "text": "Open Character > Abilities after leveling. Some abilities are learned at particular class levels, while others are unlocked through talents or other requirements. Inspect an ability's target, resource cost, cast time and cooldown. A learned ability might still need placing on your action bar before it is usable in combat.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Make your loadout work together",
+          "text": "Choose moves that complement each other, not simply the largest damage numbers. Think about reliable attacks, interrupts, recovery and defensive choices. Your combat tutorial is a safe place to practise class mechanics and understand why an ability is useful.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_talent",
+      "name": "Your first talent point",
+      "screen": "world",
+      "event": "first_talent",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "world_character",
+          "title": "Talent point earned",
+          "text": "You have an available class talent point. Talent points are a way to personalise your active class: nodes can improve stats, change how abilities work, or grant a new ability. Open Character > Talents to see where you can spend it.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Plan before spending",
+          "text": "A tree contains connected nodes with rank limits, level requirements and prerequisites. Read the description and decide what helps your preferred role. You might specialise in consistent damage, survivability, healing or support depending on your class. A locked node is not necessarily a bug: follow its requirements.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Talent-granted abilities",
+          "text": "Some talents grant an ability rather than just a passive bonus. Open Abilities afterwards and inspect any newly learned skills. Put usable skills into compatible loadout slots. This is why a build includes both your talent tree and the abilities you equip.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_talent_menu",
+      "name": "Spending talents",
+      "screen": "skills",
+      "event": "first_talent_menu",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "skills_points",
+          "title": "Available talent points",
+          "text": "The point display tells you how many points are earned, spent and available on your active class. A point remains available if you choose to save it. Spending points is confirmed by the server; this guide will not spend one for you.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_tree",
+          "title": "Choose a tree",
+          "text": "Talent trees organise different styles of play. Select a tree to see its nodes. The tree and rank counts help you decide whether to invest toward stronger upgrades or try a different part of the class.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_node",
+          "title": "Inspect a node",
+          "text": "Tap a talent node or inspect its description. Look for its current rank, maximum rank, prerequisites and the effect of the next rank. Locked nodes may require earlier ranks or a class level. When the node is eligible and you have points, use its allocation control to confirm a rank.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_reset",
+          "title": "Changing a build",
+          "text": "If you want a different build, inspect the refund or reset options and read all confirmation details first. A reset affects the active class's talents and may change its learned abilities or loadout. Don't reset casually if your build is ready for a difficult fight.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_tabs",
+          "title": "Review your abilities",
+          "text": "Switch to Abilities when you're finished. If a talent grants a skill, check that it is learned and assign it to a suitable slot. A passive talent needs no action-bar slot: its effects apply automatically under its own conditions.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_abilities",
+      "name": "Abilities and loadouts",
+      "screen": "skills",
+      "event": "first_abilities",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "skills_bar",
+          "title": "Your active loadout",
+          "text": "The combat loadout determines the moves that appear in combat. Three combat ability slots must stay filled, two utility slots may be empty, and special fallback, consumable and Retreat actions have their own purpose. Some special class slots are reserved.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_ability",
+          "title": "Learn what a skill does",
+          "text": "Inspect ability cards to see their purpose, target, cost, casting time and cooldown. A level- or talent-locked ability is shown for planning but can't be used before you learn it. Pay attention to whether it is an offensive, support, healing, defensive or interrupt skill.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_bar",
+          "title": "Assign a learned ability",
+          "text": "In the graphical Abilities screen, drag a learned ability onto a compatible highlighted slot; if using the classic view, use the ability's assignment controls instead. An incompatible slot or locked ability can't be assigned. Swapping a slot changes the available combat move but doesn't erase the learned ability.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "skills_bar",
+          "title": "Maintain a balanced build",
+          "text": "Keep a dependable attack, useful utility, and the abilities that support your class mechanics. A long cooldown can be powerful, but you need other choices while it recharges. Review the loadout before combat; it is much easier to prepare here than when an enemy is attacking.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_class_unlock",
+      "name": "Unlocking another class",
+      "screen": "world",
+      "event": "first_class_unlock",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "world_character",
+          "title": "A new class is unlocked",
+          "text": "You can now play another class on the same adventurer. You do not need to create a new character to try a different combat role. Each unlocked class has its own level, earned experience, talents and learned abilities.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "How to change class",
+          "text": "Open Character > Change Class. The list shows your current class and the other classes you have unlocked. Choose a class whose Switch button is available, read the confirmation and confirm if you want to change. If a switch is restricted, read the reason and try again in an eligible state.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "Before switching",
+          "text": "Check your backpack space and gear. The game remembers class weapons and armor and attempts to restore eligible remembered equipment for the class you switch to. Incompatible gear returns to the bag; a switch can be blocked when the bag is too full to store outgoing gear.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "world_character",
+          "title": "After switching",
+          "text": "Your class resource, combat abilities, talent options and suitable equipment can change. Your professions stay active. Review the new class's Character Sheet, talents and loadout, then visit its mentor for practice. Class switching doesn't automatically unlock every skill or summon a class pet.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_class_menu",
+      "name": "Change class screen",
+      "screen": "class_change",
+      "event": "first_class_menu",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "class_status",
+          "title": "Current class",
+          "text": "This identifies the class you are currently using. Its level and progression remain recorded when you switch away. You can return to it later without starting its class progression over.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "class_switch",
+          "title": "Choose another class",
+          "text": "Look at the role, level, experience and unspent points on each unlocked class row. A Switch button means that class is currently eligible. A restriction message explains why it is unavailable; do not try to work around the restriction.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "class_switch",
+          "title": "Read the confirmation",
+          "text": "Switching can change gear, resources and abilities. The confirmation explains how outgoing equipment returns to your bag and how remembered eligible gear is restored. Confirm only if you're ready, or Cancel to remain in your current class.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "class_current",
+          "title": "A character with several roles",
+          "text": "Your professions and account home are not replaced when you switch class. You can develop classes independently and choose the one suitable for the next adventure. Open Abilities and Talents before fighting on a newly selected class.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_house",
+      "name": "Your home",
+      "screen": "house",
+      "event": "first_house",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "none",
+          "title": "Welcome home",
+          "text": "This is your personal home instance, a private place shared by the characters on your account. You can visit its yard and interior, access furnishings and services, store items, read mail and decorate. Home movement is virtual; your real GPS position does not walk you around the rooms.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "house_joystick",
+          "title": "Walking indoors",
+          "text": "Drag the joystick to move continuously and release to stop. Walk up to doors, containers and stations before trying to interact. Walls and placed furniture can block movement, so work around them. You can use the same action bar here as on the world map.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "house_location",
+          "title": "Rooms, yard and exits",
+          "text": "Housing lists actions appropriate to your position. Use the House Door to move between the yard and interior. To return to the world map, go to the Front Gate in the yard and use its exit action. Walk close enough to the relevant marked transition first.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Your mailbox",
+          "text": "Find the mailbox service and tap it when you are close enough. Mail can deliver messages, items and gold. The mailbox has its own inbox, sent folder and compose function; a mail notification alone doesn't claim attachments. A separate lesson will explain the mailbox on your first visit.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Shared home storage",
+          "text": "Find the storage service and interact with it. Shared storage is useful for spare crafting materials, equipment and items you don't want to carry while adventuring. It has limited capacity. Some special equipment storage furniture offers dedicated spaces; check what each furnishing supports.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "house_location",
+          "title": "Decorate your home",
+          "text": "As the owner, open Housing > Edit Mode to place and arrange furnishings. You can also find Home Access and Housing Management here when available. Edit Mode is separate from ordinary movement and locks furniture changes to the owner or other authorised users. We'll cover editing when you enter it.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "house_bag",
+          "title": "Prepare for adventures",
+          "text": "Use your bag and storage to free space before heading out. If you receive a reward by mail, claim it at your mailbox. Review the house's available crafting stations and services as you unlock new professions or furnish your home.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_edit",
+      "name": "Decorating your home",
+      "screen": "house",
+      "event": "first_edit",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "house_location",
+          "title": "Edit mode",
+          "text": "You are now in Home Edit Mode. The scene is an editing workspace rather than normal walking mode. Your movement is temporarily disabled so touches can select, move and arrange furniture. Wait for the edit connection to be ready before making changes.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Choose furniture",
+          "text": "Select a placed furnishing to edit it. For a furnishing that isn't placed, use the available housing/inventory placement actions. Different items may require a particular room or surface. Select an item before dragging so you can see its placement outline and available actions.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Move and rotate",
+          "text": "Drag the selected furnishing to the desired location. Rotate it with the available rotation controls. Look at the preview and keep pathways, walls and doors clear. The game checks collision and placement rules; an invalid placement will not be saved.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Validation and saving",
+          "text": "Watch for placement feedback and any error messages. Valid furniture changes are submitted to the server as you place or move them. Wait for a change to finish before starting the next one. If a placement is rejected, adjust the draft rather than assuming it saved.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "house_location",
+          "title": "Finish editing",
+          "text": "Housing > Finish Editing returns you to normal movement. You can also select a furnishing and use its available pickup or storage actions when you want to remove it from the room. Verify the layout by walking around it afterwards.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_mailbox",
+      "name": "Using your mailbox",
+      "screen": "mailbox",
+      "event": "first_mailbox",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mail_header",
+          "title": "Your home mailbox",
+          "text": "Your mail is separate from your backpack and chat. It holds messages, including gold and item attachments sent by other players or returned by the game. Check it regularly, especially when expecting a trade or a reward sent to mail.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "mail_tabs",
+          "title": "Inbox and Sent",
+          "text": "Inbox lists messages you've received, including unread messages. Sent lists messages you have sent. Tap a message to open its full contents. An unread indicator only means the message hasn't been read; it doesn't tell you whether all attachments have been claimed.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "mail_message",
+          "title": "Claiming attachments",
+          "text": "Open a received message and read its sender, subject and contents. Use the available claim controls to collect attached items or gold. Make sure your bag has enough free space for items; a claim can be rejected if the bag is full. Reading the message by itself does not claim the value.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "mail_compose",
+          "title": "Sending a message",
+          "text": "Compose Mail creates a draft. Find the intended recipient, enter a subject and message, and optionally attach eligible items or gold. Review the recipient, quantities and any postage shown before sending. Mail is a real transfer, so verify the details before confirming.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "none",
+          "title": "Mail expiry and returns",
+          "text": "Ordinary mail expires after 30 days. Unclaimed items and gold are returned once in non-expiring return mail. Check messages before they expire, and don't treat ordinary mail as indefinite storage.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "onboarding_first_storage",
+      "name": "Using shared storage",
+      "screen": "home_storage",
+      "event": "first_storage",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "storage_status",
+          "title": "Shared home storage",
+          "text": "The home storage screen contains a shared account vault and your selected character's backpack. The vault lets you leave spare eligible items safely at home and retrieve them later. It is separate from the guild bank.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "storage_vault",
+          "title": "The vault",
+          "text": "This is the storage inventory. Use empty slots for items you wish to keep but don't need to carry today. Occupied slots and capacity show how much room remains. Inspect the item's details and restrictions before transferring it.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "storage_bag",
+          "title": "Your backpack",
+          "text": "This is your current character's bag. Drag an eligible item from the bag to the vault to deposit it, and from the vault to the bag to withdraw it. Where a transfer asks for a quantity, choose the amount you intend to move. Check the result; the game validates transfers and capacity.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "storage_expansion",
+          "title": "Capacity and upgrades",
+          "text": "Storage has a finite number of slots. Some housing options can expand capacity when the necessary resources or conditions are met. Review the expansion details and cost before confirming; if no expansion is available, organise your items instead.",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "storage_vault",
+          "title": "Keep your valuables organised",
+          "text": "Materials for future recipes and spare gear are good storage candidates. Items you plan to use imminently should remain in the bag. You cannot assume every item is transferable or usable by another class. Use item details to check restrictions.",
+          "button": "Finish",
+          "condition": "",
+          "action": false
+        }
+      ]
+    }
+  ]
+}

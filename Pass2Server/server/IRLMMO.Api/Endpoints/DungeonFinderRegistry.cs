@@ -1,0 +1,131 @@
+using System.Text.Json;
+using IRLMMO.Core.Entities;
+using IRLMMO.Core.Party;
+using IRLMMO.Infrastructure.Data;
+using IRLMMO.Infrastructure.Party;
+using Microsoft.EntityFrameworkCore;
+
+namespace IRLMMO.Api.Endpoints;
+
+internal sealed record DungeonFinderCharacter(string Name, string Appearance);
+
+internal sealed class DungeonFinderInstance(PublishedDungeon dungeon, IReadOnlyDictionary<Guid, DungeonFinderCharacter> roster,
+    Guid? runId = null, DungeonFinderAssistant[]? assistants = null)
+{
+    private readonly AuthoredDungeonProgress progress = new(dungeon.Layout, runId);
+    public PublishedDungeon Dungeon { get; } = dungeon;
+    public Dictionary<Guid, DungeonFinderCharacter> Roster { get; } = new(roster);
+    public Guid Id => progress.Id;
+    public List<DungeonFinderAssistant> Assistants { get; } = [.. assistants ?? []];
+    public Dictionary<Guid,GroupFinderCandidate> Humans { get; } = [];
+    public HashSet<Guid> Late { get; } = [];
+    public Guid Leader {get;set;}
+    public bool Closed { get; set; }
+    public bool Listed => !Closed && Dungeon.Layout.Map.PartyPolicy is {AllowLateJoin:true} policy
+        && Humans.Count>0 && Humans.Count<policy.Maximum && Arrived.Count>0
+        && !Arrived.Values.Any(r=>r.Completed) && progress.CombatEncounterId==null;
+    public string Progress => $"{progress.Defeated.Count}/{Dungeon.Layout.Map.Objects.Count(o=>o.IsHostileEnemy)} enemies defeated";
+    public bool CanLand(int count)
+    {
+        var placed=Arrived.Values.ToList();
+        for(int i=0;i<count+Late.Count;i++)
+        {
+            var next=new TestDungeonRun(Dungeon.Layout,progress);
+            if(!next.SafeArrival(placed))return false;
+            placed.Add(next);
+        }
+        return true;
+    }
+    public void Depart(Guid id)
+    {
+        if(Arrived.Remove(id,out var run)&&run.Completed)Closed=true;
+        Humans.Remove(id); Roster.Remove(id); Late.Remove(id);
+        Assistants.RemoveAll(a=>a.SummonerCharacterId==id);
+    }
+
+    public DungeonFinderAssistant[] PresentAssistants() => Assistants
+        .Where(assistant => Arrived.TryGetValue(assistant.SummonerCharacterId, out var owner) && !owner.Completed).ToArray();
+    public Dictionary<Guid, TestDungeonRun> Arrived { get; } = [];
+
+    public TestDungeonRun? Enter(Guid id)
+    {
+        if (!Arrived.TryGetValue(id, out var run))
+        {
+            run = new TestDungeonRun(Dungeon.Layout,progress);
+            if(Late.Contains(id))
+            {
+                if(progress.CombatEncounterId!=null || !run.SafeArrival(Arrived.Values))return null;
+                Late.Remove(id);
+            }
+            else if(Dungeon.Layout.Map.ExplorationEnabled && !run.Formation(Roster.Keys.OrderByDescending(key=>key==Leader).ToList().IndexOf(id),Arrived.Values))return null;
+            Arrived.Add(id,run);
+        }
+        return run;
+    }
+}
+
+// One authority serializes queue handoffs with the indoor run's admission,
+// movement and encounter creation. Polling liveness never expires a ticket.
+internal static class DungeonFinderRegistry
+{
+    public static SemaphoreSlim Gate => DungeonFinderPartyInvites.Gate;
+    public static List<DungeonFinderTicket> Tickets { get; } = [];
+    public static Dictionary<Guid, DungeonFinderInstance> Assigned { get; } = [];
+    public static Dictionary<Guid, DateTimeOffset> Seen { get; } = [];
+    public static Dictionary<Guid, GroupFinderRole> PreferredRoles { get; } = [];
+    public static DateTimeOffset NextMatchAt { get; set; }
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static bool loaded;
+
+    public static async Task LoadAsync(IrlmmoDbContext db, CancellationToken ct)
+    {
+        if (loaded) return;
+        var state = await db.Set<DungeonFinderStateEntity>().AsNoTracking().SingleAsync(row => row.Id == 1, ct);
+        var saved = JsonSerializer.Deserialize<FinderState>(state.StateJson, Json);
+        Tickets.Clear();
+        Tickets.AddRange(saved?.Tickets ?? []);
+        Assigned.Clear();
+        Seen.Clear();
+        PreferredRoles.Clear();
+        foreach (var role in saved?.PreferredRoles ?? []) PreferredRoles.Add(role.Key, role.Value);
+        foreach (var run in saved?.Runs ?? [])
+        {
+            var dungeon = PublishedDungeonCatalog.All.FirstOrDefault(row => row.Id == run.DungeonId);
+            if (dungeon is null) continue;
+            var instance = new DungeonFinderInstance(dungeon, run.Roster, run.Id, run.Assistants);
+            foreach(var candidate in run.Humans??[])instance.Humans[candidate.CharacterId]=candidate;
+            instance.Late.UnionWith(run.Late??[]);
+            instance.Leader=run.Leader;instance.Closed=run.Closed;
+            foreach (var id in run.Roster.Keys) Assigned.Add(id, instance);
+        }
+        loaded = true;
+    }
+
+    public static async Task SaveAsync(IrlmmoDbContext db, CancellationToken ct)
+    {
+        var runs = Assigned.Values.Distinct().Select(instance => new FoundRun(instance.Id, instance.Dungeon.Id,
+            Assigned.Where(member => member.Value == instance)
+                .ToDictionary(member => member.Key, member => instance.Roster[member.Key]),
+            instance.Assistants.Where(assistant => Assigned.GetValueOrDefault(assistant.SummonerCharacterId) == instance)
+                .ToArray(),instance.Humans.Values.ToArray(),instance.Late.ToArray(),instance.Closed,instance.Leader)).ToArray();
+        var json = JsonSerializer.Serialize(new FinderState(Tickets.ToArray(), runs, PreferredRoles), Json);
+        try
+        {
+            await db.Set<DungeonFinderStateEntity>().Where(row => row.Id == 1)
+                .ExecuteUpdateAsync(set => set.SetProperty(row => row.StateJson, json), ct);
+        }
+        catch
+        {
+            loaded = false;
+            throw;
+        }
+    }
+
+    private sealed record FinderState(DungeonFinderTicket[]? Tickets, FoundRun[]? Runs,
+        Dictionary<Guid, GroupFinderRole>? PreferredRoles);
+    private sealed record FoundRun(Guid Id, string DungeonId, Dictionary<Guid, DungeonFinderCharacter> Roster,
+        DungeonFinderAssistant[]? Assistants = null, GroupFinderCandidate[]? Humans=null, Guid[]? Late=null, bool Closed=false, Guid Leader=default);
+
+    public static DungeonFinderTicket? Ticket(Guid id) =>
+        Tickets.FirstOrDefault(ticket => ticket.Members.Any(member => member.CharacterId == id));
+}

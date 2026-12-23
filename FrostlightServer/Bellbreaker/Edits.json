@@ -1,0 +1,52 @@
+{
+  "server/IRLMMO.Core/Combat/RaidCombatReport.cs": [
+    [
+      "// Only Angel's recurring orbs share a report identity. Combat IDs and\n        // action/event history remain distinct, and all other actors remain independent.",
+      "// Collapse recurring raid adds only in summaries. Preserve combat IDs and action history.\n        static string ReportName(CombatParticipantEntity p) =>\n            p.Team == \"enemies\" && p.VisualAssetKey == Frostlight.Bell ? \"Frostlight Bells\" : p.DisplayName;"
+    ],
+    [
+      "participants.Where(AngelCombatPolicy.IsOrb).GroupBy",
+      "participants.Where(p => AngelCombatPolicy.IsOrb(p) || Frostlight.Add(p)).GroupBy"
+    ],
+    [
+      "foreach (var orb in wave) reportIds[orb.Id]",
+      "foreach (var add in wave) reportIds[add.Id]"
+    ],
+    [
+      "new RaidCombatPlayer(player.Id, player.DisplayName,",
+      "new RaidCombatPlayer(player.Id, ReportName(player),"
+    ],
+    [
+      "new RaidCombatAbility(fighters[row.Key.Actor].DisplayName,",
+      "new RaidCombatAbility(ReportName(fighters[row.Key.Actor]),"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/WorldBossLobbyEndpoints.cs": [
+    [
+      "OpenTestAsync(OpenLobbyRequest input, ClaimsPrincipal principal,",
+      "OpenTestAsync(OpenLobbyRequest input, ClaimsPrincipal principal, TimeProvider time,"
+    ],
+    [
+      "if (boss == null) return Error(\"unknown_boss\", \"Choose a World Boss to summon.\", 400);",
+      "if (boss == null) return Error(\"unknown_boss\", \"Choose a World Boss to summon.\", 400);\n        if (boss.Key == Frostlight.Key && !Frostlight.Active(time.GetUtcNow()))\n            return Error(\"festival_closed\", \"Kragthorn requires a public Frostlight Festival. Staff summons alert all players.\");"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/EditorSnapshotCreatures.cs": [
+    [
+      "enemy.MaximumEncounterLevel, enemy.MaxHealth,",
+      "enemy.MaximumEncounterLevel,\n                    MaxHealth = raid == Frostlight.Key ? WorldBossCombatProfiles.Kragthorn.MaximumHealth(WorldBossFightPolicy.MinimumRaidSize) : enemy.MaxHealth,"
+    ],
+    [
+      "(boss.Key != HollowMarshalCombatPolicy.BossKey",
+      "(boss.Key != Frostlight.Key || enemy.Id == \"raid_kragthorn\") &&\n                (boss.Key != HollowMarshalCombatPolicy.BossKey"
+    ],
+    [
+      "if (raid == AngelCombatPolicy.Key)\n                abilityKeys",
+      "if (raid == Frostlight.Key)\n                abilityKeys = [\"enemy_frostlight_smash\", \"enemy_frostlight_breath\", \"enemy_frostlight_hooves\",\n                    \"enemy_frostlight_despair\", \"enemy_frostlight_shatter\", \"enemy_frostlight_blizzard\", \"enemy_frostlight_chime\"];\n            if (raid == AngelCombatPolicy.Key)\n                abilityKeys"
+    ],
+    [
+      "if (raid == AngelCombatPolicy.Key)\n            return [",
+      "if (raid == Frostlight.Key)\n            return [\n                new(\"Frosthorn Smash\", \"Alternates with raid attacks\",\n                    \"Smash hits one fighter for 47% of maximum health. Winter's Breath hits everyone for 26%. Frozen Hooves hits for 12% and extends active ability cooldowns by two seconds.\"),\n                new(\"Call the Herd\", \"First at 10 seconds, then every 35 seconds or 25 seconds at 35% health\",\n                    \"Two goats arrive. Each escape after 18 seconds adds 20% to the next attack. Defeat them for raid bonuses.\"),\n                new(\"Cinderhoof and Frostbite\", \"While present\",\n                    \"Cinderhoof speeds Kragthorn and smashes a random fighter. Frostbite amplifies raid hits and casts Winter's Breath. Defeating them grants vulnerability on the boss or shields for the raid, respectively.\"),\n                new(\"Hollyhorn and Twinkle\", \"While present\",\n                    \"Hollyhorn heals the boss every three seconds. Twinkle casts Shatterfrost. Defeat Hollyhorn to heal the raid or Twinkle to skip the next raid cast.\"),\n                new(\"Midnight Blizzard\", \"At 35% health\",\n                    \"Watch for four pulses two seconds apart. Shields reduce the danger of Shatterfrost. Interrupt Bell of Despair to prevent a 45% raid hit.\"),\n                new(\"The Last Chime\", \"At 5% health\",\n                    \"Destroy all three bells within ten seconds to stun Kragthorn for eight seconds. Each surviving bell deals 28% of maximum health to the raid.\")\n            ];\n        if (raid == AngelCombatPolicy.Key)\n            return ["
+    ]
+  ]
+}

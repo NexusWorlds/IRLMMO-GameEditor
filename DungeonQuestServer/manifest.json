@@ -1,0 +1,57 @@
+[
+  {
+    "file": "server/IRLMMO.Tests/DungeonGoalTests.cs",
+    "before": null,
+    "after": "97636f420f11711c3c3d45551ce12b72115932b5531a33d1240175c53b0da6a9"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonClaims.cs",
+    "before": "963f2f023a64355f96cd2b5c2b7c632a5f99f3f7010f69cc3bd57f529f39abb8",
+    "after": "d365b6060b0ae0a2e55b7d18f3f27bb488b13878255a1ddf107426102f3c43ee"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonDelivery.cs",
+    "before": "29183ef37716ceda0ba955601caf13569a5ecb4e021b343db3862cd1bcbbbb97",
+    "after": "e8d517283d89fe0dbbe7983b28ac414e8b4158a9083af0ef13b73af8a2c66fce"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonExploration.cs",
+    "before": "fb10ae2baacd68e5eb585ecf40b39794a337fc76792ae995c92996f373a9aa7e",
+    "after": "2f9977ee0547760eb712222953bd08c433f0cb260f63618a5b5d63302cb643fe"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonGoal.cs",
+    "before": null,
+    "after": "570b3c6f5af470d948d7ba3b14839a389bc157e8186f4c4f15f7fd6ace8f8227"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonQuestCredit.cs",
+    "before": null,
+    "after": "97eb945b23598757e6b025439c6aa2dfd9add79b2056f0c3adb5e794b12daba0"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonQuestProgress.cs",
+    "before": null,
+    "after": "fe7b80b3b877bb1e7c51977f0b54ec3e47c25b3dc51679bbac47baaa194c766a"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "133aefcd471aedb51ec599302ea791f65088e8fb3db7930bdb87331db1811f13",
+    "after": "1c590a303bbf797639a2e3298649ae7d873e60556337c75d72d3e727343da665"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonLayout.cs",
+    "before": "7656f47527f34733551c33a6dae0f4bfd178f127a5d7f28adf3450e7625b8396",
+    "after": "ee7f770655c4f0ba4fd841c07d6904db409076ad6b5a8bf02b0464f018eb5ef0"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonRun.cs",
+    "before": "99b50d948d6cf0d1d9cd8c24e10e72589d8fb380f2ee3a668be363a446ee04fa",
+    "after": "8058c5aa858c7c3af94dfd5ddfb8a489e7351372ed64220f8c66c69ceb12b265"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/WorldObjectiveCatalog.cs",
+    "before": "34404134709989e750d3e0dc3cc0cc687f9bebe873b13f699c32910430e91605",
+    "after": "d07ce2b9fd20f62b3ad78902668cd64c666cfba319b4a0bfd2aa572e4368bd6d"
+  }
+]

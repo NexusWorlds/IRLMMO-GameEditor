@@ -1,0 +1,221 @@
+{
+  "currentZoneKey": "front_yard",
+  "zones": [
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "front_yard",
+      "definitionVersion": 1,
+      "displayName": "Courtyard",
+      "environment": "outdoor",
+      "assetKey": "guild_hall_courtyard_v1",
+      "assetContentHash": "697705f442b396baf10ef8aa764391afbc2ca7aac7fd88ec8c5af2a858e90619",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"front_yard\",\"roomId\":\"front_yard\",\"walkableBounds\":{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800},\"walkableRegions\":[{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800}],\"protectedZones\":[{\"key\":\"garden_path\",\"bounds\":{\"minX\":-210,\"minY\":-1800,\"maxX\":210,\"maxY\":1800}},{\"key\":\"courtyard_arrivals\",\"bounds\":{\"minX\":-655,\"minY\":-1220,\"maxX\":655,\"maxY\":-265}},{\"key\":\"enter_great_hall\",\"bounds\":{\"minX\":-275,\"minY\":1340,\"maxX\":275,\"maxY\":2020}},{\"key\":\"front_gate\",\"bounds\":{\"minX\":-275,\"minY\":-2070,\"maxX\":275,\"maxY\":-1390}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-1480,\"exitXCm\":0,\"exitYCm\":1680},\"artBounds\":{\"minX\":-2990,\"minY\":-2260,\"maxX\":2990,\"maxY\":2700},\"placementBounds\":{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800},\"doors\":[{\"transitionKey\":\"enter_great_hall\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":1680,\"interactionRadiusCm\":235,\"targetZoneKey\":\"interior\",\"targetFloorId\":\"interior\",\"targetRoomId\":\"interior\",\"targetXCm\":0,\"targetYCm\":-1500,\"targetFacingDegrees\":90},{\"transitionKey\":\"front_gate\",\"transitionKind\":\"exit_home\",\"anchorXCm\":0,\"anchorYCm\":-1730,\"interactionRadiusCm\":220,\"targetZoneKey\":null,\"targetFloorId\":null,\"targetRoomId\":null,\"targetXCm\":null,\"targetYCm\":null,\"targetFacingDegrees\":null}]}",
+      "contentHash": "2a62f25577269f4e4d13af0608fae26a706d6e33c231ccbfb0306d0e4a9c81ec",
+      "transitions": [
+        {
+          "transitionKey": "enter_great_hall",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": 1680,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "interior"
+        },
+        {
+          "transitionKey": "front_gate",
+          "transitionKind": "exit_home",
+          "anchorXCm": 0,
+          "anchorYCm": -1730,
+          "interactionRadiusCm": 220,
+          "targetZoneKey": null
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "interior",
+      "definitionVersion": 1,
+      "displayName": "Great Hall",
+      "environment": "indoor",
+      "assetKey": "guild_hall_great_hall_v1",
+      "assetContentHash": "2251b9481f801b7898d59eb991410aa6ff7386ec710d4cb93a97bce880436fdd",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"interior\",\"roomId\":\"interior\",\"walkableBounds\":{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800},\"walkableRegions\":[{\"minX\":-2700,\"minY\":-1800,\"maxX\":1530,\"maxY\":1400},{\"minX\":-2700,\"minY\":-600,\"maxX\":2700,\"maxY\":1400},{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":-1490},{\"minX\":2610,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800},{\"minX\":-2700,\"minY\":-1800,\"maxX\":-510,\"maxY\":1800},{\"minX\":510,\"minY\":-600,\"maxX\":2700,\"maxY\":1800}],\"protectedZones\":[{\"key\":\"treasury_steps\",\"bounds\":{\"minX\":1460,\"minY\":-1760,\"maxX\":2670,\"maxY\":-530}},{\"key\":\"upper_steps\",\"bounds\":{\"minX\":-570,\"minY\":1120,\"maxX\":570,\"maxY\":1800}},{\"key\":\"courtyard\",\"bounds\":{\"minX\":-275,\"minY\":-2080,\"maxX\":275,\"maxY\":-1400}},{\"key\":\"up_to_commons\",\"bounds\":{\"minX\":-275,\"minY\":1030,\"maxX\":275,\"maxY\":1710}},{\"key\":\"down_to_treasury\",\"bounds\":{\"minX\":1785,\"minY\":-1870,\"maxX\":2335,\"maxY\":-1190}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-1500,\"exitXCm\":0,\"exitYCm\":-1740},\"artBounds\":{\"minX\":-3150,\"minY\":-2360,\"maxX\":3150,\"maxY\":2360},\"placementBounds\":{\"minX\":-2700,\"minY\":-1800,\"maxX\":2700,\"maxY\":1800},\"doors\":[{\"transitionKey\":\"courtyard\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":-1740,\"interactionRadiusCm\":235,\"targetZoneKey\":\"front_yard\",\"targetFloorId\":\"front_yard\",\"targetRoomId\":\"front_yard\",\"targetXCm\":0,\"targetYCm\":1410,\"targetFacingDegrees\":270},{\"transitionKey\":\"up_to_commons\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":1370,\"interactionRadiusCm\":235,\"targetZoneKey\":\"commons\",\"targetFloorId\":\"commons\",\"targetRoomId\":\"commons\",\"targetXCm\":0,\"targetYCm\":-1300,\"targetFacingDegrees\":90},{\"transitionKey\":\"down_to_treasury\",\"transitionKind\":\"internal\",\"anchorXCm\":2060,\"anchorYCm\":-1530,\"interactionRadiusCm\":235,\"targetZoneKey\":\"treasury\",\"targetFloorId\":\"treasury\",\"targetRoomId\":\"treasury\",\"targetXCm\":1800,\"targetYCm\":950,\"targetFacingDegrees\":270}]}",
+      "contentHash": "7698b71d57b9353187c28d8eaf7943ac23d4dd5b7b01a8b30e7790ddad7f4cc8",
+      "transitions": [
+        {
+          "transitionKey": "courtyard",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": -1740,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "front_yard"
+        },
+        {
+          "transitionKey": "up_to_commons",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": 1370,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "commons"
+        },
+        {
+          "transitionKey": "down_to_treasury",
+          "transitionKind": "internal",
+          "anchorXCm": 2060,
+          "anchorYCm": -1530,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "treasury"
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "commons",
+      "definitionVersion": 1,
+      "displayName": "Hearth Commons",
+      "environment": "indoor",
+      "assetKey": "guild_hall_commons_v1",
+      "assetContentHash": "c631edcd28411123af5aa119637b4e68f58061a287b065fcb258f95672659cf7",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"commons\",\"roomId\":\"commons\",\"walkableBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"walkableRegions\":[{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1020},{\"minX\":-2400,\"minY\":-1600,\"maxX\":-1650,\"maxY\":1600},{\"minX\":-940,\"minY\":-1600,\"maxX\":-680,\"maxY\":1600},{\"minX\":-500,\"minY\":-1600,\"maxX\":500,\"maxY\":1210},{\"minX\":680,\"minY\":-1600,\"maxX\":940,\"maxY\":1600},{\"minX\":1650,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600}],\"protectedZones\":[{\"key\":\"upper_steps\",\"bounds\":{\"minX\":-650,\"minY\":910,\"maxX\":650,\"maxY\":1600}},{\"key\":\"down_to_great_hall\",\"bounds\":{\"minX\":-275,\"minY\":-1890,\"maxX\":275,\"maxY\":-1210}},{\"key\":\"up_to_gallery\",\"bounds\":{\"minX\":-275,\"minY\":820,\"maxX\":275,\"maxY\":1500}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-1300,\"exitXCm\":0,\"exitYCm\":-1550},\"artBounds\":{\"minX\":-2780,\"minY\":-2090,\"maxX\":2780,\"maxY\":2090},\"placementBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"doors\":[{\"transitionKey\":\"down_to_great_hall\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":-1550,\"interactionRadiusCm\":235,\"targetZoneKey\":\"interior\",\"targetFloorId\":\"interior\",\"targetRoomId\":\"interior\",\"targetXCm\":0,\"targetYCm\":1070,\"targetFacingDegrees\":270},{\"transitionKey\":\"up_to_gallery\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":1160,\"interactionRadiusCm\":235,\"targetZoneKey\":\"gallery\",\"targetFloorId\":\"gallery\",\"targetRoomId\":\"gallery\",\"targetXCm\":0,\"targetYCm\":-1300,\"targetFacingDegrees\":90}]}",
+      "contentHash": "5088bcfe56fe0c09578963dad09b2685d0ff670cb96bea500d9ce80028d2c56f",
+      "transitions": [
+        {
+          "transitionKey": "down_to_great_hall",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": -1550,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "interior"
+        },
+        {
+          "transitionKey": "up_to_gallery",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": 1160,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "gallery"
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "gallery",
+      "definitionVersion": 1,
+      "displayName": "Star Gallery",
+      "environment": "indoor",
+      "assetKey": "guild_hall_gallery_v1",
+      "assetContentHash": "04e48469e5d2428f716fb6bbcf9e6efe32f4acbe5b3a9112141c09a201ab70b3",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"gallery\",\"roomId\":\"gallery\",\"walkableBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"walkableRegions\":[{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600}],\"protectedZones\":[{\"key\":\"down_to_commons\",\"bounds\":{\"minX\":-275,\"minY\":-1890,\"maxX\":275,\"maxY\":-1210}},{\"key\":\"sun_chamber\",\"bounds\":{\"minX\":-1785,\"minY\":1200,\"maxX\":-1235,\"maxY\":1880}},{\"key\":\"moon_chamber\",\"bounds\":{\"minX\":1115,\"minY\":1200,\"maxX\":1665,\"maxY\":1880}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-1300,\"exitXCm\":0,\"exitYCm\":-1550},\"artBounds\":{\"minX\":-2780,\"minY\":-2090,\"maxX\":2780,\"maxY\":2090},\"placementBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"doors\":[{\"transitionKey\":\"down_to_commons\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":-1550,\"interactionRadiusCm\":235,\"targetZoneKey\":\"commons\",\"targetFloorId\":\"commons\",\"targetRoomId\":\"commons\",\"targetXCm\":0,\"targetYCm\":860,\"targetFacingDegrees\":270},{\"transitionKey\":\"sun_chamber\",\"transitionKind\":\"internal\",\"anchorXCm\":-1510,\"anchorYCm\":1540,\"interactionRadiusCm\":235,\"targetZoneKey\":\"sun\",\"targetFloorId\":\"sun\",\"targetRoomId\":\"sun\",\"targetXCm\":0,\"targetYCm\":-640,\"targetFacingDegrees\":90},{\"transitionKey\":\"moon_chamber\",\"transitionKind\":\"internal\",\"anchorXCm\":1390,\"anchorYCm\":1540,\"interactionRadiusCm\":235,\"targetZoneKey\":\"moon\",\"targetFloorId\":\"moon\",\"targetRoomId\":\"moon\",\"targetXCm\":0,\"targetYCm\":-640,\"targetFacingDegrees\":90}]}",
+      "contentHash": "d51655a80f40121d80b21a4ba02394f3617a1c49b9c811e244b35ce176feb9ed",
+      "transitions": [
+        {
+          "transitionKey": "down_to_commons",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": -1550,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "commons"
+        },
+        {
+          "transitionKey": "sun_chamber",
+          "transitionKind": "internal",
+          "anchorXCm": -1510,
+          "anchorYCm": 1540,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "sun"
+        },
+        {
+          "transitionKey": "moon_chamber",
+          "transitionKind": "internal",
+          "anchorXCm": 1390,
+          "anchorYCm": 1540,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "moon"
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "sun",
+      "definitionVersion": 1,
+      "displayName": "Sun Chamber",
+      "environment": "indoor",
+      "assetKey": "guild_hall_sun_v1",
+      "assetContentHash": "fae10b2dee529ee77996284966cad3a634779e9a43023148839c0fcda28addac",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"sun\",\"roomId\":\"sun\",\"walkableBounds\":{\"minX\":-1400,\"minY\":-900,\"maxX\":1400,\"maxY\":900},\"walkableRegions\":[{\"minX\":-1400,\"minY\":-685,\"maxX\":1400,\"maxY\":685},{\"minX\":-1180,\"minY\":-900,\"maxX\":1180,\"maxY\":900},{\"minX\":-1300,\"minY\":-790,\"maxX\":1300,\"maxY\":790}],\"protectedZones\":[{\"key\":\"star_gallery\",\"bounds\":{\"minX\":-275,\"minY\":-1180,\"maxX\":275,\"maxY\":-500}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-640,\"exitXCm\":0,\"exitYCm\":-840},\"artBounds\":{\"minX\":-1590,\"minY\":-1190,\"maxX\":1590,\"maxY\":1190},\"placementBounds\":{\"minX\":-1400,\"minY\":-900,\"maxX\":1400,\"maxY\":900},\"doors\":[{\"transitionKey\":\"star_gallery\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":-840,\"interactionRadiusCm\":235,\"targetZoneKey\":\"gallery\",\"targetFloorId\":\"gallery\",\"targetRoomId\":\"gallery\",\"targetXCm\":-1510,\"targetYCm\":1250,\"targetFacingDegrees\":270}]}",
+      "contentHash": "abe4c1908f5ccee5ed2b287ae5a524cd00d23661af7ab5e4eaee232ca222b0de",
+      "transitions": [
+        {
+          "transitionKey": "star_gallery",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": -840,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "gallery"
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "moon",
+      "definitionVersion": 1,
+      "displayName": "Moon Chamber",
+      "environment": "indoor",
+      "assetKey": "guild_hall_moon_v1",
+      "assetContentHash": "a5b971fb83b8a357e2e51d28437a88369ec68cb8d932a81810c4ea98ffc33437",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"moon\",\"roomId\":\"moon\",\"walkableBounds\":{\"minX\":-1400,\"minY\":-900,\"maxX\":1400,\"maxY\":900},\"walkableRegions\":[{\"minX\":-1400,\"minY\":-685,\"maxX\":1400,\"maxY\":685},{\"minX\":-1180,\"minY\":-900,\"maxX\":1180,\"maxY\":900},{\"minX\":-1300,\"minY\":-790,\"maxX\":1300,\"maxY\":790}],\"protectedZones\":[{\"key\":\"star_gallery\",\"bounds\":{\"minX\":-275,\"minY\":-1180,\"maxX\":275,\"maxY\":-500}}],\"ownerSpawnXCm\":0,\"ownerSpawnYCm\":-640,\"exitXCm\":0,\"exitYCm\":-840},\"artBounds\":{\"minX\":-1590,\"minY\":-1190,\"maxX\":1590,\"maxY\":1190},\"placementBounds\":{\"minX\":-1400,\"minY\":-900,\"maxX\":1400,\"maxY\":900},\"doors\":[{\"transitionKey\":\"star_gallery\",\"transitionKind\":\"internal\",\"anchorXCm\":0,\"anchorYCm\":-840,\"interactionRadiusCm\":235,\"targetZoneKey\":\"gallery\",\"targetFloorId\":\"gallery\",\"targetRoomId\":\"gallery\",\"targetXCm\":1390,\"targetYCm\":1250,\"targetFacingDegrees\":270}]}",
+      "contentHash": "ee821f4ebe8f2f2a2025e08e3853d890e3fea68cf52082c9450f7d208b3de7a0",
+      "transitions": [
+        {
+          "transitionKey": "star_gallery",
+          "transitionKind": "internal",
+          "anchorXCm": 0,
+          "anchorYCm": -840,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "gallery"
+        }
+      ]
+    },
+    {
+      "floorPlanDefinitionKey": "guild.castle.v1",
+      "zoneKey": "treasury",
+      "definitionVersion": 1,
+      "displayName": "Treasury",
+      "environment": "indoor",
+      "assetKey": "guild_hall_treasury_v1",
+      "assetContentHash": "d0530e4469712e57181cd15089a6d8e5bf4abe8e5a25c992277a123c18f201a5",
+      "artWidthPixels": 1448,
+      "artHeightPixels": 1086,
+      "cameraPixelsPerCm": 1,
+      "geometryJson": "{\"floor\":{\"floorId\":\"treasury\",\"roomId\":\"treasury\",\"walkableBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"walkableRegions\":[{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1220},{\"minX\":-2400,\"minY\":-1600,\"maxX\":1210,\"maxY\":1600},{\"minX\":2220,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600}],\"protectedZones\":[{\"key\":\"treasury_landing\",\"bounds\":{\"minX\":1200,\"minY\":700,\"maxX\":2310,\"maxY\":1600}},{\"key\":\"up_to_great_hall\",\"bounds\":{\"minX\":1455,\"minY\":850,\"maxX\":2005,\"maxY\":1530}}],\"ownerSpawnXCm\":1800,\"ownerSpawnYCm\":950,\"exitXCm\":1730,\"exitYCm\":1190},\"artBounds\":{\"minX\":-2780,\"minY\":-2060,\"maxX\":2780,\"maxY\":2220},\"placementBounds\":{\"minX\":-2400,\"minY\":-1600,\"maxX\":2400,\"maxY\":1600},\"doors\":[{\"transitionKey\":\"up_to_great_hall\",\"transitionKind\":\"internal\",\"anchorXCm\":1730,\"anchorYCm\":1190,\"interactionRadiusCm\":235,\"targetZoneKey\":\"interior\",\"targetFloorId\":\"interior\",\"targetRoomId\":\"interior\",\"targetXCm\":2070,\"targetYCm\":-1660,\"targetFacingDegrees\":90}]}",
+      "contentHash": "641a0afe04ebfcd918f7bf4ab4408e5ece9b0e411f4e263761ff36faf9ef0719",
+      "transitions": [
+        {
+          "transitionKey": "up_to_great_hall",
+          "transitionKind": "internal",
+          "anchorXCm": 1730,
+          "anchorYCm": 1190,
+          "interactionRadiusCm": 235,
+          "targetZoneKey": "interior"
+        }
+      ]
+    }
+  ]
+}

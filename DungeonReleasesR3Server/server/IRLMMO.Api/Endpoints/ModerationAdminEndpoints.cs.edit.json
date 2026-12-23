@@ -1,0 +1,6 @@
+{
+  "find": "        return Results.Ok(new StaffPortalAccess(access.Permissions,\n            access.Catalog.MaximumCustomRank(access.RoleKeys) > 0, roleLabels));",
+  "replace": "        return Results.Ok(new StaffPortalAccess(access.Permissions,\n            access.Catalog.MaximumCustomRank(access.RoleKeys) > 0, roleLabels)\n        {\n            CanTestDungeons = ResolveAdminUserId(principal) is Guid id &&\n                await DungeonReleases.For(db, id, cancellationToken) != DungeonReleases.Access.None\n        });",
+  "context": "private static async Task<IResult> GetPortalAccessAsync(",
+  "marker": "CanTestDungeons"
+}

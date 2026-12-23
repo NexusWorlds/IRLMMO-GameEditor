@@ -1,0 +1,40 @@
+IRLMMO World Publishing R2 | Game Editor 0.58.0
+
+UPGRADING FROM WORLD PUBLISHING 1
+
+Extract the new ZIP into its own folder. Run Install-and-test.cmd. Once the build and tests pass, redeploy the API only. Admin is unchanged. Do not deploy after a failure.
+
+The API can now publish a first appearance for a new or incomplete avatar. It keeps existing values, checks the original values and leaves sprite and custom renderers alone. Merrick's appearance now travels with the existing Tavern roster.
+
+Keep the existing draft. From Editor snapshot in the Staff Portal, create a new publishing code after deployment. Open Releases > Publish world, paste the code, select Merrick, add a note and preview. Confirm the intended changes. If your snapshot has gone stale, refresh and check the saved draft before previewing again. No dungeon export or client content pack is required.
+
+Use Android Alpha 0.1.171 (704) or Windows 0.0.112 to see the updated map avatar. Enter the Tavern and wait for the staff roster to refresh. Older builds still display their built-in bartender.
+
+FIRST INSTALLATION
+GameServer PC only | Dungeon Releases R3 and Portal Sessions R2 required
+Supports the original and reorganized Staff Portal navigation.
+
+INSTALL ONCE
+
+1. Back up the GameServer database and keep a copy of your current server source. Extract the entire ZIP outside the source folder, for example under D:\IRLMMO\_Patches.
+2. Run Install-and-test.cmd. The default checkout is D:\IRLMMO\IRLMMO.GameServer. For another location, run Install-WorldPublishing.ps1 with -ServerRoot and the full checkout path. Add -CheckOnly for a read-only source check.
+3. The installer checks every input, backs up changed files, builds API and Admin in Release and runs the server tests with .NET SDK 10. A build or test failure restores source files written in this run. If anything fails, do not deploy. Keep the error text.
+4. Only after all checks pass, use your normal deployment procedure for API first, then Admin. Sign in again. No new Android or Windows build is required for this feature.
+5. On startup the API creates editor_world_releases in PostgreSQL if missing. The API database account needs permission to create this table. It holds the audit history and the current content overrides. Include it in database backups. This release is for one running API instance. Codes and previews are in memory and expire on restart.
+
+FIRST CHECK
+
+Use a small NPC greeting change with a unique release note. First cancel the preview and confirm History has no new entry. Preview again and publish, reopen the NPC, check History and review rollback. Confirm rollback to restore the original text. Restart the API and verify the restored content is still there. Test with a staff account lacking this permission to confirm it cannot create a code.
+The actions in this check change live data when confirmed. Use a test server or a maintenance window.
+
+Publish world content directly
+
+1. Install World Publishing once on the GameServer PC. Deploy API and Admin together, API first. The Owner can publish and can enable Publish world content for the Administrator role under Roles. This permission applies to everyone assigned that role. Dungeon testing is independent.
+2. In the Staff Portal open Editor snapshot. Use Create publishing code after MFA. The code lasts ten minutes and replaces your previous code. Use HTTPS or a trusted private connection. Keep the code private. A read-only connection key cannot publish.
+3. Open Releases > Publish world. Paste the code and choose Refresh snapshot before editing. Refresh clears the box, so paste the same code again while it is valid. The older draft is kept when a refresh reconciles edits. If a record changed on both sides, check the sync report and previous draft.
+4. Save your edits. Return to Publish world, expand the records, tick only the changes you want and write a short release note. Select eligible leaves achievements unchecked because that choice replaces the whole catalogue. Choose Preview on server and review the changes. Cancel leaves the server unchanged. Confirming affects all players and refreshes your snapshot.
+5. Check the result in a fresh game interaction. History shows the last 25 releases. After a timeout, check history before trying again. Review rollback previews the reverse of the latest release. Confirmation creates a new release. New achievements are disabled, and previously granted rewards and player progress remain intact.
+
+Direct publishing covers supported fields of existing NPCs, shops, published dialogue, items, regular enemies and loot, recipes, world quests, classes, stored abilities and talents, plus the achievement catalogue and selected XP, gold and level band settings. Some definitions are supplied by server code. The server can decline a field without a stored row. The entire selection is checked together, with a maximum of 1,000 fields and 4 MiB per review.
+
+Use Individual exports for new or deleted world records, changed dialogue branches, dedicated boss mechanics and other structural edits. Use Send to Test for dungeon packages. Use Prepare content for artwork, sounds, UI and other client assets. Publish required client assets before referencing them in the world.

@@ -1,0 +1,31 @@
+@page
+@model DungeonTestingModel
+@{ ViewData["Title"]="Dungeon testing"; }
+<div class="page-heading"><h1>Dungeon testing</h1></div>
+@if(Model.Error is {} error){<div class="notice error" role="alert">@error</div>}
+@if(TempData["DungeonNotice"] is string notice){<div class="notice" role="status">@notice</div>}
+@if(Model.Options is {} settings){
+<section class="card">
+<h2>Test and Pre-Release</h2>
+<p>Only permitted staff can select these dungeons at the Wanted Board. Every human party member needs testing access. In the dungeon, drag the status panel by its heading.</p>
+@if(settings.Manage){
+<p>Generate a key and paste it into Send to Test in the Dungeon Editor. The key works for one hour or until you replace it or the API restarts. Keep it private.</p>
+<form method="post" asp-page-handler="Key"><button class="primary-button" type="submit">Create upload key</button></form>
+@if(Model.Key is {} token){<label>Dungeon upload key <input readonly value="@token" autocomplete="off" style="width:100%;font-family:monospace"/></label>}
+<p>Uploading a changed package replaces the current map and returns it to Test. Publishing makes it visible to players who meet its unlock requirements.</p>
+}
+</section>
+@if(settings.Owner){
+<h2>Role permissions</h2>
+<p>Owners always have both permissions. Manage includes testing, uploading and publishing. Grant it only to trusted content editors. Staff testing uses real rewards.</p>
+@foreach(var role in settings.Roles){
+<form method="post" asp-page-handler="Grant" class="card">
+<input type="hidden" name="roleId" value="@role.Id"/>
+<h3>@role.Name</h3>
+<label><input type="checkbox" name="test" value="true" checked="@role.Test"/> Dungeon testing</label>
+<label><input type="checkbox" name="manage" value="true" checked="@role.Manage"/> Manage dungeon releases</label>
+<button type="submit" class="primary-button">Save @role.Name</button>
+</form>
+}
+}
+}

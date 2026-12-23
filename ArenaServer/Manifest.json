@@ -1,0 +1,131 @@
+[
+  {
+    "path": "server/IRLMMO.Api/Program.cs",
+    "before": "95A9D5DDADCB789BF145EA69E6CEDC0EA00F943E9668F4922BE761798A5E8DA4",
+    "after": "2F1BB771B730CED0FB1F09722CBAB29F3E1109DB407DF425EF1D9E81C2F40935",
+    "changes": [
+      [
+        "var app = builder.Build();",
+        "builder.Services.AddSingleton<IRLMMO.Api.Endpoints.ArenaService>();\nbuilder.Services.AddHostedService(sp=>sp.GetRequiredService<IRLMMO.Api.Endpoints.ArenaService>());\nvar app = builder.Build();"
+      ],
+      [
+        "app.MapHub<HomeHub>(\"/realtime/home\").RequireAuthorization();",
+        "app.MapHub<HomeHub>(\"/realtime/home\").RequireAuthorization();\napp.MapHub<IRLMMO.Api.Endpoints.ArenaHub>(\"/realtime/arena\").RequireAuthorization();"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/SeasonPublication.cs",
+    "before": "620960AB6FA56887582DB13F5B5E90A9EAA58E48FB6EECB789CEE3611227121C",
+    "after": "27139B9FC711F960115CD597C48816FEF7B542CAF1917A8EFDEFE1F38722E510",
+    "changes": [
+      [
+        "byte[] Pack,Frostlight.Calendar Calendar);",
+        "byte[] Pack,Frostlight.Calendar Calendar, IRLMMO.Activities.ArenaRules? Arena=null);"
+      ],
+      [
+        "return new(d,payload,new(d.Enabled,d.StaffOnly,d.StartsUtc,d.EndsUtc));",
+        "var activity=meta.RootElement.TryGetProperty(\"arena\",out var node)\n            ? node.Deserialize<IRLMMO.Activities.ArenaRules>(JsonSerializerOptions.Web) : null;\n        activity?.Validate();\n        return new(d,payload,new(d.Enabled,d.StaffOnly,d.StartsUtc,d.EndsUtc),activity);"
+      ],
+      [
+        "current=revision;Frostlight.Schedule=revision.Calendar;",
+        "current=revision;Frostlight.Schedule=revision.Calendar;ArenaService.Current=revision.Arena;"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "E92738CB706AF7A691E7E9935391E17D5BB2F6CEBA4E31E3C9E4D17658ACBEEE",
+    "after": "8FA4FF0D75A26F79A8903CAB7CAA4388061F8FD1464ECED76C9FDFF77279B46B",
+    "changes": [
+      [
+        "var layout = instance.Dungeon.Layout;",
+        "if(publicRun && ArenaService.Active?.Busy(character.Id)==true &&\n                request.Action is not (\"enter\" or \"state\" or \"leave\"))\n                return Error(\"Leave the Snowgrounds before resuming village actions.\");\n            var layout = instance.Dungeon.Layout;"
+      ],
+      [
+        "market, release=run.ReleaseInfo,",
+        "arenaAvailable=instance?.Dungeon.Id==\"frostlight_bellrunner\" && ArenaService.Current!=null && Frostlight.Active(DateTimeOffset.UtcNow,true),\n        market, release=run.ReleaseInfo,"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/AdventureTravel.cs",
+    "before": "6F9A082581C5B8969835825FA2E7D089EAD703E1CBE7C64CB3491C82B0605B74",
+    "after": "AEFB135079CCF728E0960A5DAF61E9460BB5AB7924A05FAD40F3CDCA0A76F515",
+    "changes": [
+      [
+        "if(source.Leader!=player && source.Roster.Count>1)",
+        "if(source.Roster.Keys.Any(id=>ArenaService.Active?.Busy(id)==true))return \"Wait for party members to leave the Snowgrounds.\";\n        if(source.Leader!=player && source.Roster.Count>1)"
+      ]
+    ]
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/DungeonFinderEndpoints.cs",
+    "before": "B8B2DB9EB8CA7316070F01C41EB7F2809D5216AAD28CFC3E388FBFC12F20E48D",
+    "after": "B8B2DB9EB8CA7316070F01C41EB7F2809D5216AAD28CFC3E388FBFC12F20E48D",
+    "changes": []
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Gameplay/FrostlightWallet.cs",
+    "before": "03AF9411DB2846F801B9F0233A2004296B332F28B643D84D1B3D52E5E6FBA33E",
+    "after": "03AF9411DB2846F801B9F0233A2004296B332F28B643D84D1B3D52E5E6FBA33E",
+    "changes": []
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Gameplay/WorldBossVictoryRewards.cs",
+    "before": "19AD8F26580F7A1FF945BD28D5219476A5D6D597FF67EAD1D41FD1BB14ED8297",
+    "after": "19AD8F26580F7A1FF945BD28D5219476A5D6D597FF67EAD1D41FD1BB14ED8297",
+    "changes": []
+  },
+  {
+    "path": "server/IRLMMO.Core/Gameplay/Frostlight.cs",
+    "before": "82A9A78E024CEB033A53EC17C8A581CAEDB8E00C33677A8472446932274244CD",
+    "after": "82A9A78E024CEB033A53EC17C8A581CAEDB8E00C33677A8472446932274244CD",
+    "changes": []
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/DungeonFinderRegistry.cs",
+    "before": "FF434F90B9F1C24BAB90E62B12A5FFA694F1FF184F2430EB929BD8C107FF263C",
+    "after": "FF434F90B9F1C24BAB90E62B12A5FFA694F1FF184F2430EB929BD8C107FF263C",
+    "changes": []
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaRules.cs",
+    "file": "ArenaRules.cs",
+    "before": "EA0D9E27E1E2F1CDB91CB69BDC7C48C9A5E795BFF6DCFBBB1E1CF6C41F37E525",
+    "after": "037F5295FA292A331EB3DD95E17648786C3312DCC51C44B02FEB6CDF6EB14ED2"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaMatch.cs",
+    "file": "ArenaMatch.cs",
+    "before": "",
+    "after": "FAD4EF1D25CE13BDB27C3091617AA1151467EB67C8C00A6D180D6A2E93A7B2C4",
+    "from743": "F1CF2CAFF15CFF3489E88CF082FD5EF1C43B26B4A16F138840B010987E0852DD"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaQueue.cs",
+    "file": "ArenaQueue.cs",
+    "before": "",
+    "after": "BCB7039433A6E07609D027E9A5F7F338DA7DC073FEDA6688FF89E62FDFDDF6DF",
+    "from743": "F8E395A1282CC5FEBAD51722262A01DB616A1389A409B846859A14335512A952"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaHub.cs",
+    "file": "ArenaHub.cs",
+    "before": "75E273BA9E91AA2C122F03BBAB589478659D7C87EB569133CD9A2EC3842BA372",
+    "after": "0A651FDE9EEB4B6AB7FF26BCA377B0C928668BBF51001969047ED6E3C707F266",
+    "previous": "2F1A5524C78D134AE31425E2721B65A49171C300F45D14474907FF79DB20DB22",
+    "from743": "8E0D2D7F36AAC7BB6665F7236AF8B54CEC2E3EA22ED81F806B34D4CE001EF357"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/DungeonPresentation.cs",
+    "before": "E7B6899C375F688171876F5EC62D68F306D58783F82E363E8C7C6C5AEC9453B1",
+    "after": "35F24BD9F285E6C29CEB3D2836D7378EB0187A1FA4EC5AF73E05913D79C87D2E",
+    "changes": [
+      [
+        "        var scene = Fields(map,\"name width height metersPerTile\");",
+        "        var scene = Fields(map,\"name width height metersPerTile\");\n        // The public village ID selects the activity menu on Android and Windows.\n        // Availability and entry are still authorized by the server.\n        if (map[\"id\"] is JsonValue value && value.TryGetValue<string>(out var villageId) && villageId == \"frostlight_bellrunner\")\n            scene[\"id\"] = villageId;"
+      ]
+    ]
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "file": "server/IRLMMO.Admin/Pages/EditorSnapshot.cshtml",
+    "before": "d5f1480ae24d46ced49866bdec6ad68a85356ee6a6ec70813c92d84d4328f655",
+    "after": "e533b946bde7b07102f50549e4a21010cac3db4b0a5d6b87bee83691c01fa282"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/EditorSnapshot.cshtml.cs",
+    "before": "7cec6f6287aec142af3c67742349e156e28b5a0c5e385008a548c6588e508793",
+    "after": "97f5a788bce71f5be6384c741479806428605ae0ffa00b350a944dbd51e4fd7a"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/Roles/Index.cshtml",
+    "before": "a1f778baa18683ae49139f828dfe4f3a90708cde30eb42be8419999fdd0ead4e",
+    "after": "3a8f3c7d478385180018db67c23584bd594552a22879ad45cb8394ae1faa5526"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/Roles/Index.cshtml.cs",
+    "before": "a60e434757b2c08760c765ab566ba12483c162e7856f85444d4db7e8fdd62497",
+    "after": "03e8309462df751d60fc5e878a58b628db9505b62aad361d3b315502cc99bc26"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/AdminApiSession.World.cs",
+    "before": "60b40bce0bf4c19957195f7ec0490335f848fc99dea2fbab13973deb75d92975",
+    "after": "06c5ea5ed06b03f9663a23bcab7f43540670569a2e4c90ad07763bf47f3a8302"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/EditorSnapshotTicketEndpoints.cs",
+    "before": "8d97b5796e7d801f249b54dc3b1f49ae0afb85e6c3f1d1bf599b2ed6b53de7ca",
+    "after": "63b018fc67bdbc66c3d346e5cb03c9ab76df1f403c80bb41e7fc0246827228a7"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/Feed/AndroidPublishing.cs",
+    "before": "",
+    "after": "1c614648b73b25e55bd76ce8625789ac593f0c06ac2d431ae6fe31e0e74b6a42"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/Feed/FeedUpload.cs",
+    "before": "",
+    "after": "41d66c2fa71f264c6dd43dc7a9d93d5bb0e2b633c22a24910355cd14f8e78713"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/Feed/Publishing.cs",
+    "before": "",
+    "after": "4cdcf476bd3cd0bb35d6d200c76c8b6a08ed06aa57345bc6293ec1ac29781355"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/Feed/WindowsCatalog.cs",
+    "before": "",
+    "after": "be60792ed9352cae2bb416ca81e5bd4a9357d826b65d59ea0520a3a94a106c35"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/ModerationAdminEndpoints.RoleCatalog.cs",
+    "before": "c70979452ad839dcfcab4fb381dfb929050d19625e97d9ae0a57a08872676464",
+    "after": "fb2dad1bc018227acb0b9202643589d5908c99dff913402d1cc5871479ac721d"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/PackAccess.cs",
+    "before": "",
+    "after": "668dc19fdd2bc68adb5ee488e29ce9e8420a1e89cce336329499d22e53cd1ba3"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldPublishing.cs",
+    "before": "a684336720de433974d0f8520c55b3a7dc6c6e148085e780b089cfb025b27341",
+    "after": "e25297c7a5c7a067d1af80a7e5f82c89382ce47bce96fb791ba4c87a627f566b"
+  },
+  {
+    "file": "server/IRLMMO.Core/Security/StaffRoleCatalog.cs",
+    "before": "ba8e56550a056cf125cab6b301a71b9ba0e638794b9eb76e26993e492d390fca",
+    "after": "178d763ded519c9d796e6f0bff9100154747656c8292da17c5924974bbc68b92"
+  }
+]

@@ -1,0 +1,206 @@
+
+using System.Security.Claims;
+using IRLMMO.Core.Combat;
+using IRLMMO.Core.Gameplay;
+using IRLMMO.Core.Party;
+using IRLMMO.Core.Security;
+using IRLMMO.Infrastructure.Data;
+using IRLMMO.Infrastructure.Gameplay;
+using Microsoft.EntityFrameworkCore;
+
+namespace IRLMMO.Api.Endpoints;
+
+internal static class TestDungeonEndpoints
+{
+    private static SemaphoreSlim Gate => DungeonFinderRegistry.Gate;
+    private static readonly Dictionary<Guid, TestDungeonRun> Runs = [];
+
+    internal static void MapTestDungeon(this IEndpointRouteBuilder endpoints)
+    {
+        var group = endpoints.MapGroup("/api/game/staff/test-dungeon").RequireAuthorization(policy => policy
+            .RequireAuthenticatedUser().RequireClaim("mfa", "true")
+            .RequireAssertion(context => HasStaffRole(context.User)));
+        group.MapPost("", ActAsync);
+    }
+
+    internal static bool HasStaffRole(ClaimsPrincipal principal) =>
+        principal.FindAll(ClaimTypes.Role).Any(claim => AccountRoleNames.IsStaffRole(claim.Value));
+
+    public sealed record Request(string Action, string LayoutSha256, int Dx = 0, int Dy = 0, string? TargetId = null,
+        Guid? RunId = null, double DirectionX = 0, double DirectionY = 0, int ElapsedMs = 0, long Sequence = 0);
+
+    internal static async Task<IResult> ActAsync(Request request, HttpContext http, ClaimsPrincipal principal,
+        AuthenticatedCharacterContextResolver resolver, IrlmmoDbContext db, EncounterService encounters,
+        CombatSessionService combat, TimeProvider clock, ILoggerFactory loggerFactory, CancellationToken ct)
+    {
+        var resolved = await resolver.ResolveSelectedAsync(principal, ct);
+        if (!resolved.Success) return Results.Json(new { error = resolved.ErrorCode, resolved.Message }, statusCode: resolved.StatusCode);
+        var character = resolved.Context!.Character;
+        var publicRun = http.Request.Path.StartsWithSegments("/api/game/dungeon-finder");
+        await Gate.WaitAsync(ct);
+        try
+        {
+            var now = clock.GetUtcNow();
+            if (publicRun) await DungeonFinderRegistry.LoadAsync(db, ct);
+            var instance = publicRun ? DungeonFinderRegistry.Assigned.GetValueOrDefault(character.Id) : null;
+            if (publicRun && (instance is null || request.RunId != instance.Id))
+                return Error("The finder has no current dungeon for this character.");
+            var layout = instance?.Dungeon.Layout ?? TestDungeonLayout.Instance;
+            if ((!publicRun || request.Action != "enter") &&
+                !string.Equals(request.LayoutSha256, DungeonPresentation.Fingerprint(instance?.Dungeon.Package, layout.Sha256), StringComparison.OrdinalIgnoreCase))
+                return Error("Install the matching dungeon Android and server builds.");
+
+            TestDungeonRun? run;
+            if (instance is not null)
+            {
+                if (request.Action == "enter")
+                {
+                    if (await encounters.GetActiveAsync(character.Id, ct) is not null &&
+                        !instance.Arrived.ContainsKey(character.Id))
+                        return Error("Finish your active combat before entering.");
+                    run = instance.Enter(character.Id);
+                    if(run==null)return Error("Waiting for a safe entrance. Try again after combat.");
+                }
+                else if (!instance.Arrived.TryGetValue(character.Id, out run))
+                    return Error("Enter your assigned dungeon first.");
+            }
+            else if (!Runs.TryGetValue(character.Id, out run))
+            {
+                if (request.Action == "leave") return Results.Ok(new { left = true });
+                if (request.Action != "enter") return Error("The test run expired. Leave and enter again.");
+                if (await encounters.GetActiveAsync(character.Id, ct) is not null)
+                    return Error("Finish your active combat before entering.");
+                run = new TestDungeonRun(layout);
+                Runs.Add(character.Id, run);
+            }
+
+            if ((request.RunId.HasValue || request.Action == "move") && request.RunId != run.Id)
+                return Error("This dungeon session has ended. Enter again to continue.");
+
+            var active = await TestDungeonCombatBridge.RefreshAsync(db, run, ct);
+            Guid[]? activeHires = null;
+            if (instance != null && request.Action is ("enter" or "state"))
+            {
+                if(instance.Dungeon.Layout.Map.PartyPolicy!=null)activeHires=[];
+                var ids = instance.Assistants.Where(x => x.Name.StartsWith("[ai] ", StringComparison.Ordinal))
+                    .Select(x => x.Id).ToArray();
+                if (ids.Length > 0)
+                    activeHires = await db.PartyAssistants.AsNoTracking().Where(x => ids.Contains(x.Id))
+                        .Select(x => x.Id).ToArrayAsync(ct);
+            }
+            if (request.Action == "leave")
+            {
+                if (active is not null) return Error("Finish or retreat from combat before leaving.");
+                if (instance is null) Runs.Remove(character.Id);
+                else
+                {
+                    instance.Depart(character.Id);
+                    DungeonFinderRegistry.Assigned.Remove(character.Id);
+                    await DungeonFinderRegistry.SaveAsync(db, ct);
+                }
+                return Results.Ok(new { left = true });
+            }
+            if (active is not null && instance is not null && !await db.CombatParticipants.AsNoTracking()
+                    .AnyAsync(row => row.CombatSessionId == active.CombatSessionId && row.CharacterId == character.Id, ct))
+            {
+                return Snapshot(layout, run, null, instance, character.Id, request.Action == "enter", true, activeHires);
+            }
+            if (active is not null || run.Completed || request.Action is "enter" or "state")
+                return Snapshot(layout, run, active, instance, character.Id, request.Action == "enter", false, activeHires);
+
+            if (await encounters.GetActiveAsync(character.Id, ct) is not null)
+                return Error("Finish your active combat before continuing.");
+            var life = await db.CharacterWorldStates.AsNoTracking().Where(row => row.CharacterId == character.Id)
+                .Select(row => row.LifeState).FirstOrDefaultAsync(ct);
+            if (life is not null && life != CharacterLifeState.Alive)
+                return Error("Return to the world and revive before continuing.");
+
+            TestDungeonLayout.Placement? target = null;
+            switch (request.Action)
+            {
+                // Only server-budgeted movement is accepted for authored dungeons.
+                case "move":
+                    if (run.Move(request.DirectionX, request.DirectionY, request.ElapsedMs, request.Sequence, now))
+                        target = run.AggroTarget();
+                    break;
+                case "engage":
+                    target = layout.Map.Objects.FirstOrDefault(obj => obj.Id == request.TargetId && obj.IsHostileEnemy &&
+                        obj.Interactable && !run.Defeated.Contains(obj.Id) &&
+                        run.CanReach(obj, Math.Max(layout.Map.MetersPerTile, obj.AggroMeters)));
+                    if (target is null) return Error("Move into range with a clear path to engage.");
+                    break;
+                case "talk":
+                case "quest":
+                case "acceptQuest":
+                case "turnInQuest":
+                    var npc = layout.Map.Objects.FirstOrDefault(obj => obj.Id == request.TargetId && obj.Kind == 1 &&
+                        (request.Action == "talk" || obj.ContentId == layout.Quest.OfferNpcId) && obj.Interactable &&
+                        run.CanReach(obj, layout.Map.MetersPerTile * 1.5));
+                    if (npc is null) return Error("Move closer to the NPC with a clear path.");
+                    if (request.Action == "acceptQuest" || (request.Action == "quest" && !run.QuestAccepted))
+                        run.AcceptQuest();
+                    else if ((request.Action is "turnInQuest" or "quest") && !run.TryTurnInQuest())
+                        return Error("The quest objective is still in progress.");
+                    break;
+                default:
+                    return Results.BadRequest(new { error = "unknown_test_dungeon_action", message = "Unknown dungeon action." });
+            }
+
+            if (target is not null)
+            {
+                var start = await TestDungeonCombatBridge.StartAsync(db, encounters, combat, layout, run,
+                    character.Id, character.CurrentClassId, target, now, ct,
+                    instance?.Arrived.Where(member => member.Key != character.Id && !member.Value.Completed)
+                        .Select(member => member.Key).ToArray(),
+                    instance?.Arrived.Where(member => member.Value.HasActiveLocalQuest).Select(member => member.Key).ToArray(),
+                    instance?.PresentAssistants(), publicRun);
+                if (start.Error is not null) return Error(start.Error);
+                active = start.Active;
+            }
+            return Snapshot(layout, run, active, instance, character.Id);
+        }
+        catch (DbUpdateException exception)
+        {
+            loggerFactory.CreateLogger("IRLMMO.TestDungeon").LogError(exception,
+                "Could not persist Test Dungeon encounter for {CharacterId}", character.Id);
+            return Error("The server could not start the dungeon encounter. Check the API log for TestDungeon.");
+        }
+        finally
+        {
+            Gate.Release();
+        }
+    }
+
+    private static IResult Snapshot(TestDungeonLayout layout, TestDungeonRun run, TestDungeonFight? combat,
+        DungeonFinderInstance? instance, Guid characterId, bool includePackage = false, bool encounterInProgress = false,
+        Guid[]? activeHires = null) => Results.Ok(new
+    {
+        runId = run.Id, layoutSha256 = DungeonPresentation.Fingerprint(instance?.Dungeon.Package, layout.Sha256), package = includePackage ? DungeonPresentation.For(instance?.Dungeon.Package) : null,
+        members = instance?.Arrived.Where(member => member.Key != characterId && !member.Value.Completed)
+            .Select(member => new { characterId = member.Key, name = instance.Roster[member.Key].Name, appearance = instance.Roster[member.Key].Appearance,
+                positionXCm = (int)Math.Round(member.Value.XCm), positionYCm = (int)Math.Round(member.Value.YCm),
+                facingDegrees = member.Value.FacingDegrees }),
+        activeHires,
+        assistants = includePackage || (activeHires!=null && instance?.Dungeon.Layout.Map.PartyPolicy!=null) ? instance?.Assistants.Select(assistant => new
+        {
+            characterId = assistant.Id, displayName = assistant.Name, currentClassId = assistant.ClassId, assistant.Level,
+            memberKind = PartyAssistantPolicy.MemberKind, assistantRoleKey = assistant.Role, connectionState = "online",
+            assistantSummonerCharacterId = assistant.SummonerCharacterId, assistantFormationIndex = assistant.RoleOrdinal,
+            effectiveAppearance = assistant.Name.StartsWith("[ai] ", StringComparison.Ordinal)
+                ? MercenaryRules.Current.Roster.First(x => x.Definition.ClassId == assistant.ClassId).Appearance()
+                : PartyAssistantAppearancePolicy.CreateBaseAppearance(assistant.Id)
+        }) : null,
+        encounterInProgress,
+        position = run.Position, positionXCm = (int)Math.Round(run.XCm),
+        positionYCm = (int)Math.Round(run.YCm), facingDegrees = run.FacingDegrees, movementSequence = run.MoveSequence,
+        open = run.Open.ToArray(), defeated = run.Defeated.ToArray(),
+        quest = new
+        {
+            layout.Quest.Id, layout.Quest.Name, layout.Quest.Description, layout.Quest.OfferNpcId,
+            required = layout.Quest.Objective.Amount, progress = run.QuestProgress
+        },
+        completed = run.Completed, questAccepted = run.QuestAccepted, questTurnedIn = run.QuestTurnedIn, combat
+    });
+
+    private static IResult Error(string message) => Results.Conflict(new { error = "test_dungeon_unavailable", message });
+}

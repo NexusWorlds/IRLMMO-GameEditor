@@ -1,0 +1,20 @@
+
+*.aab
+*.apk
+
+# Build outputs
+**/bin/
+**/obj/
+.vs/
+*.user
+*.pdb
+
+# Installed editor and local data
+/App/*
+!/App/dungeon-assets/
+/Backups/
+
+# Generated packages
+*.zip
+*.log
+*.tmp

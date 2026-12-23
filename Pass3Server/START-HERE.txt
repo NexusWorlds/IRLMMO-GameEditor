@@ -1,0 +1,35 @@
+IRLMMO Editor Expansion | Pass 3 | Treasure and gathering
+
+GameServer PC only. Required baseline is Pass 1 R2 followed by Pass 2.
+Keep the existing server and source. Do not install from inside its repository.
+Extract this ZIP to a new folder beside your previous installer folders.
+Run Install-and-test.cmd. Requires the .NET 10 SDK. It checks the source before
+writing, backs up the changed files and runs the API build and server tests.
+If any step fails, do not deploy. Send the first error or unexpected filename.
+Wait for "Pass 3 API build and tests passed." No automatic deployment, database
+migration, service restart, publication or client release.
+
+This uses the existing single finder authority. Do not run multiple independent
+finder registries. Schedule updates between dungeon runs. Claim counts, pending
+offers and completed objectives are part of the existing finder state JSON.
+Other motion, fog and checkpoint positions are still in memory. Avoid replacing
+a dungeon package under an active instance ID. Keep prior content backups.
+
+Editor 0.50.0 / Android Alpha 0.1.158 (691) / Windows 0.0.99.
+Deploy API support before publishing a format 8 dungeon. Distribute both new
+clients first. Old maps do not need re-export. Full dungeon ZIPs belong only
+under server\IRLMMO.Api\PublishedDungeons. Publish item and quest definitions
+first, select a valid unlock quest, rebuild and test before separate deployment.
+Keep private loot tables, rules, requirements and map ZIPs out of client packs.
+
+Suggested staging checks with two human characters
+* Both press Open together. Only one set of gold and rewards should result.
+  Roll and Pass in Location. Check timeout, late entry, duplicate requests,
+  full bags, unique ownership, quest eligibility and a reconnect before payout.
+* Test a locked cache with and without its key. Keys are kept.
+* Try a node without the profession, then with it. Check personal and shared
+  limits, restart persistence, delay, and randomized spots across fresh runs.
+* Reach the exit early and after the required rescue and cache. Verify hidden
+  placements stay undisclosed, then check the exit and both party members.
+* Compare all door styles and directions on Android and Windows with the
+  editor preview, including walkable timing, sound, custom art and auto-close.

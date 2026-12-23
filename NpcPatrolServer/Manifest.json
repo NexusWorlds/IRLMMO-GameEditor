@@ -1,0 +1,44 @@
+[
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonLayout.cs",
+    "before": "CD299F1AD43DA9C8CAC15E0C3EAD24090EBB16F4D4D0E94F018BC3FE392A4E06",
+    "previous": null,
+    "file": "TestDungeonLayout.cs",
+    "after": "F04130B9D568F0299B015C4DFDD9B28EE890B369BF32520FF41AC1F4F697B59A"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "8FA4FF0D75A26F79A8903CAB7CAA4388061F8FD1464ECED76C9FDFF77279B46B",
+    "previous": null,
+    "file": "TestDungeonEndpoints.cs",
+    "after": "EAAA4EFA5557D8301DAA2337EB49CB186D1ED319F248ED26F2C29F2171B63139"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/DungeonPresentation.cs",
+    "before": "35F24BD9F285E6C29CEB3D2836D7378EB0187A1FA4EC5AF73E05913D79C87D2E",
+    "previous": "E7B6899C375F688171876F5EC62D68F306D58783F82E363E8C7C6C5AEC9453B1",
+    "file": "DungeonPresentation.cs",
+    "after": "A540102C33490B69AE0BC7E100D6D992FFF696A7419C4A96AA1DF41F09E4E6E7"
+  },
+  {
+    "path": "server/IRLMMO.Core/Party/MercenaryRules.cs",
+    "before": "BA5984FAA4619F6162006CC85C6B5C87E81268D3DE54928446F22BFF16BCACF7",
+    "previous": null,
+    "file": "MercenaryRules.cs",
+    "after": "01E0BED12A95B2D6384BA5DB98E102D81EB349C189AC736B6BE8F1A421BB632B"
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Party/PartyService.Mercenaries.cs",
+    "before": "7B358A2A13F655E0E74BE432D40B04D58F06FCAFAAE260D4F313813D8B8AA4AC",
+    "previous": null,
+    "file": "PartyService.Mercenaries.cs",
+    "after": "4A30413CF86D443B49797E8A5FCAFD9FDBCFB5329FD14DAF5489D7B5846716F3"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/NpcPatrolClock.cs",
+    "before": null,
+    "previous": null,
+    "file": "NpcPatrolClock.cs",
+    "after": "5A82318E1DEBC6D9CE6030B1ECEE25BF8BDABCBFF13083D9876481D087D9F35E"
+  }
+]

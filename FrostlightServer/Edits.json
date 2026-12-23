@@ -1,0 +1,248 @@
+{
+  "server/IRLMMO.Core/Gameplay/WorldBossLobbyRegistry.cs": [
+    [
+      "    public static WorldBossLobbyDefinition Resolve(",
+      "    public static WorldBossLobbyDefinition Kragthorn { get; } =\n        new(Frostlight.Key, \"Kragthorn, the Bellbreaker\", Frostlight.Visual);\n\n    public static WorldBossLobbyDefinition Resolve("
+    ],
+    [
+      "        Angel\n",
+      "        Angel,\n        Kragthorn\n"
+    ],
+    [
+      "var header = new WorldBossLobbyHeader(Guid.NewGuid(), boss,",
+      "if (boss.Key==Frostlight.Key && !Frostlight.Active(now)) return null;\n            var header = new WorldBossLobbyHeader(Guid.NewGuid(), boss,"
+    ],
+    [
+      "if (ritualReservation != id || !HasRitualReservation(now)) return null;",
+      "if (ritualReservation != id || !HasRitualReservation(now) || (boss.Key==Frostlight.Key && !Frostlight.Active(now))) return null;"
+    ]
+  ],
+  "server/IRLMMO.Core/Gameplay/WorldBossCombatProfiles.cs": [
+    [
+      "    public static WorldBossCombatProfile For(",
+      "    public static WorldBossCombatProfile Kragthorn { get; } = new(\n        24000, 20000, 1m, new(4m, 1.45m, 1.6m, 1m, 1m), new(3.35m, 1.42m, 1.15m), 1500,\n        \"enemy_basic_strike\", null, 3400, null, null);\n\n    public static WorldBossCombatProfile For("
+    ],
+    [
+      "AngelCombatPolicy.Key => Angel,",
+      "AngelCombatPolicy.Key => Angel,\n        Frostlight.Key => Kragthorn,"
+    ]
+  ],
+  "server/IRLMMO.Core/Gameplay/WorldBossLootTable.cs": [
+    [
+      "    private static readonly WorldBossLootProfile AngelProfile",
+      "    private static readonly string[] WinterRings = WeaponClasses.Select(id => $\"frostlight_{id}_ring\").ToArray();\n    private static readonly WorldBossLootProfile FrostlightProfile = new(\n        75m, 25, 250, 400, EnemyLootPolicy.GroupRoll, Array.AsReadOnly(WinterRings),\n        Array.AsReadOnly(WinterRings), Array.AsReadOnly(new[] { Frostlight.Cage }),\n        [new RaidBonusLootRule(\"item.home.furniture.frostlight_antlers\",5m,RaidBonusLootPolicy.Personal)]);\n\n    private static readonly WorldBossLootProfile AngelProfile"
+    ],
+    [
+      "AngelCombatPolicy.Key => AngelProfile,",
+      "AngelCombatPolicy.Key => AngelProfile,\n            Frostlight.Key => FrostlightProfile,"
+    ],
+    [
+      "PetCages.TryGetValue(itemId, out var pet) ?",
+      "itemId == Frostlight.Cage ? \"pip\" :\n        PetCages.TryGetValue(itemId, out var pet) ?"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/WorldBossRitualSummonService.cs": [
+    [
+      "var ritual = WorldBossRitualCatalog.All.SingleOrDefault(row => row.ItemId == itemKey);",
+      "if (itemKey == Frostlight.Idol && !Frostlight.Active(time.GetUtcNow()))\n            return new(null, \"festival_closed\", Frostlight.Active(time.GetUtcNow(),true)\n                ? \"World Boss summons are unavailable during the staff preview. Your idol is safe.\"\n                : \"Frostlight is closed. Keep your idol for the next festival.\");\n        var ritual = itemKey == Frostlight.Idol ? Frostlight.Ritual :\n            WorldBossRitualCatalog.All.SingleOrDefault(row => row.ItemId == itemKey);"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.WorldBoss.cs": [
+    [
+      "&& (boss.Key != HollowMarshalCombatPolicy.BossKey",
+      "&& (boss.Key != Frostlight.Key || item.Id == \"raid_kragthorn\")\n                && (boss.Key != HollowMarshalCombatPolicy.BossKey"
+    ]
+  ],
+  "server/IRLMMO.Api/Contracts/ResourceInteractionContracts.cs": [
+    [
+      "IReadOnlyList<CharacterClassProgressionDto> Classes);",
+      "IReadOnlyList<CharacterClassProgressionDto> Classes, long? FrostlightTokens = null);"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/AuthenticatedGameWorldEndpoints.Progression.cs": [
+    [
+      "            classes));",
+      "            classes,\n            await SeasonPublication.Visible(principal,db,character.UserId,timeProvider.GetUtcNow(),cancellationToken)\n                ? await db.CharacterCurrencyBalances.AsNoTracking()\n                    .Where(x => x.CharacterId == characterId && x.CurrencyType == IRLMMO.Core.Gameplay.Frostlight.Currency)\n                    .Select(x => x.Balance).SingleOrDefaultAsync(cancellationToken)\n                : null));"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Data/Migrations/DatabaseMigrationRunner.cs": [
+    [
+      "HomeFurnitureAdjustmentMigration.Definition\n",
+      "HomeFurnitureAdjustmentMigration.Definition,\n        FrostlightMigration.Definition\n"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/WorldBossVictoryRewards.cs": [
+    [
+      "var lootByCharacter = new Dictionary<Guid, string>();",
+      "var winter = fight.BossKey == Frostlight.Key;\n        if (winter) await FrostlightWallet.StageWins(db, fight.Id, eligible.Select(m=>m.CharacterId).ToArray(), now, ct);\n        var extra = new Dictionary<Guid,string>();\n        var lootByCharacter = new Dictionary<Guid, string>();"
+    ],
+    [
+      "foreach (var party in eligible.GroupBy(member => member.GroupId).OrderBy(group => group.Key))",
+      "foreach (var party in eligible.GroupBy(member => member.GroupId).OrderBy(group => group.Key))\n        for (var roll=0;roll<(winter?Frostlight.Drops(ascendant):1);roll++)"
+    ],
+    [
+      "lootByCharacter.Add(winner.CharacterId!.Value, drop.ItemDefinitionId);",
+      "(roll==0?lootByCharacter:extra).Add(winner.CharacterId!.Value, drop.ItemDefinitionId);"
+    ],
+    [
+      "lootByCharacter.Add(player.CharacterId!.Value, drop.ItemDefinitionId);",
+      "(roll==0?lootByCharacter:extra).Add(player.CharacterId!.Value, drop.ItemDefinitionId);"
+    ],
+    [
+      "foreach (var bonus in bonusByCharacter[characterId])",
+      "if(extra.TryGetValue(characterId,out var second))\n                await delivery.GrantAsync(await db.ItemDefinitions.AsNoTracking().SingleAsync(i=>i.Id==second && i.IsEnabled,ct),1,ct);\n            foreach (var bonus in bonusByCharacter[characterId])"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.Simulation.cs": [
+    [
+      "// Angel owns",
+      "if (Frostlight.Scripted(action.AbilityId) && IsKragthorn(session)) continue;\n            // Angel owns"
+    ],
+    [
+      "var preAiOutcome = DetermineOutcome(participants);",
+      "if (IsKragthorn(session))\n            changed |= await AdvanceFrostlight(session,participants,actions,statuses,attention,abilities,now,cancellationToken);\n        var preAiOutcome = DetermineOutcome(participants);"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.QueuedEnemyTurns.cs": [
+    [
+      "&& !AngelCombatPolicy.IsOrb(item)",
+      "&& !AngelCombatPolicy.IsOrb(item) && !Frostlight.Add(item) && !IsKragthorn(session)"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.Snapshots.cs": [
+    [
+      "var projected = new CombatSessionSnapshot(",
+      "if (isRaid && projectedBattlefield != null && participants.Any(Frostlight.Add))\n            projectedBattlefield = Frostlight.Assign(projectedBattlefield, participants);\n        var projected = new CombatSessionSnapshot("
+    ],
+    [
+      "participants.Select(item =>",
+      "participants.Where(p=>!Frostlight.Add(p)||p.CurrentHealth>0).Select(item =>"
+    ],
+    [
+      "!AngelCombatPolicy.IsOrb(item) ?",
+      "!AngelCombatPolicy.IsOrb(item) && !Frostlight.Add(item) ?"
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.DamageHealing.cs": [
+    [
+      "var damage = CombatDamageApplication.Apply(session.ObjectiveJson, target, amount);",
+      "if (target.Team==\"enemies\" && target.CreatureSpawnId==session.EncounterId && IsKragthorn(session)) {\n            var phase=WinterState.Read(target);\n            if (phase.FuryUntil>now) amount*=1.20m;\n            if (!phase.FinaleDone) amount=Math.Min(amount,Math.Max(0m,target.CurrentHealth-target.MaximumHealth*.05m));\n        }\n        var damage = CombatDamageApplication.Apply(session.ObjectiveJson, target, amount);"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs": [
+    [
+      "string? MapToken = null);",
+      "string? MapToken = null, string? MarketChoice = null);"
+    ],
+    [
+      "TestDungeonLayout.Placement? target = null;",
+      "object? market = null;\n            TestDungeonLayout.Placement? target = null;"
+    ],
+    [
+      "if (npc is null) return Error(\"Move closer to the NPC with a clear path.\");",
+      "if (npc is null) return Error(\"Move closer to the NPC with a clear path.\");\n                    if(request.Action==\"talk\" && layout.Map.Id==\"frostlight_market_preview\" &&\n                        npc.ContentId==\"adventure.frostlight_market_preview.merchant\"){\n                        if(!publicRun)return Error(\"Visit Merry in the public Frostlight Market to trade.\");\n                        market=await FrostlightShop.Visit(db,http.RequestServices,character,request.MarketChoice,now,ct);\n                        break;\n                    }"
+    ],
+    [
+      "return Snapshot(layout, run, active, instance, character.Id);",
+      "return Snapshot(layout, run, active, instance, character.Id, market:market);"
+    ],
+    [
+      "Guid[]? activeHires = null, object? gather = null)",
+      "Guid[]? activeHires = null, object? gather = null, object? market=null)"
+    ],
+    [
+      "release=run.ReleaseInfo,",
+      "market, release=run.ReleaseInfo,"
+    ],
+    [
+      "var layout = instance.Dungeon.Layout;",
+      "var layout = instance.Dungeon.Layout;\n            if(Frostlight.Map(instance.Dungeon.Id) && request.Action is not (\"leave\" or \"release\") &&\n                !await SeasonPublication.Visible(principal,db,character.UserId,now,ct))\n                return Error(\"Frostlight is closed. Leave the zone to return to the world.\");"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/DungeonReleases.cs": [
+    [
+      "var first=entries.Single",
+      "SeasonPublication.Restore(db);\n            var first=entries.Single"
+    ],
+    [
+      "PublishedDungeonCatalog.Activate(entries);",
+      "PublishedDungeonCatalog.Activate(entries);\n        SeasonPublication.Map(endpoints);"
+    ],
+    [
+      "            PublishedDungeon item;",
+      "            if(SeasonPublication.IsSeason(bytes)){\n                await DungeonFinderRegistry.Gate.WaitAsync(ct);\n                try{\n                    if(await For(db,session.User,ct)!=Access.Manage||session.Until<=DateTimeOffset.UtcNow||!Keys.ContainsKey(auth[7..]))return Results.Forbid();\n                    return await SeasonPublication.Apply(db,bytes,session.User,logs,ct);\n                }finally{DungeonFinderRegistry.Gate.Release();}\n            }\n            PublishedDungeon item;"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/DungeonFinderEndpoints.cs": [
+    [
+      "var testing=all.Any(d=>d.Private)&&await Testers(db,ids,ct);",
+      "var testing=(all.Any(d=>d.Private)||Frostlight.Schedule.StaffOnly&&Frostlight.Schedule.Enabled)&&await Testers(db,ids,ct);"
+    ],
+    [
+      "return all.Where(d=>d.Allows(testing,",
+      "return all.Where(d=>(!Frostlight.Map(d.Id)||Frostlight.Active(DateTimeOffset.UtcNow,testing))&&d.Allows(testing,"
+    ],
+    [
+      "if (people.Length is < 1 or > 5 ||",
+      "if(Frostlight.Map(zone.Id)&&!Frostlight.Active(DateTimeOffset.UtcNow,Frostlight.Schedule.StaffOnly&&await Testers(db,people,ct)))continue;\n            if (people.Length is < 1 or > 5 ||"
+    ],
+    [
+      "accessible=accessible.Where(d=>!d.Private)",
+      "accessible=accessible.Where(d=>!d.Private&&(!Frostlight.Map(d.Id)||!Frostlight.Schedule.StaffOnly))"
+    ],
+    [
+      "unlocked=unlocked.Where(d=>!d.Private)",
+      "unlocked=unlocked.Where(d=>!d.Private&&(!Frostlight.Map(d.Id)||!Frostlight.Schedule.StaffOnly))"
+    ],
+    [
+      "group.MapGet(\"/catalogue\", CatalogueAsync);",
+      "group.MapGet(\"/catalogue\", CatalogueAsync);\n        group.MapGet(\"/festival\", FestivalAsync);"
+    ],
+    [
+      "    private static async Task<IResult> CatalogueAsync(",
+      "    private const string FestivalVillage = \"frostlight_bellrunner\";\n\n    private static async Task<bool> FestivalOpenAsync(ClaimsPrincipal principal, IrlmmoDbContext db,\n        DateTimeOffset now, CancellationToken ct) =>\n        Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier) ?? principal.FindFirstValue(\"sub\"), out var user) &&\n        await SeasonPublication.Visible(principal, db, user, now, ct) &&\n        PublishedDungeonCatalog.All.Any(d => d.Id == FestivalVillage && d.Layout.Map.Zone?.Entry == true);\n\n    private static async Task<IResult> FestivalAsync(ClaimsPrincipal principal, AuthenticatedCharacterContextResolver resolver,\n        IrlmmoDbContext db, TimeProvider clock, CancellationToken ct)\n    {\n        var resolved = await resolver.ResolveSelectedAsync(principal, ct);\n        if (!resolved.Success) return Error(resolved.ErrorCode!, resolved.Message!, resolved.StatusCode);\n        var id = resolved.Context!.Character.Id;\n        if (!await FestivalOpenAsync(principal, db, clock.GetUtcNow(), ct)) return Results.Ok(new { available = false });\n        var party = await RosterAsync(db, id, ct);\n        if (!party.IsValid || party.LeaderId != id) return Results.Ok(new { available = false });\n        var ids = party.HumanIds();\n        var unlocked = await UnlockedAsync(db, ids, ct);\n        if (!principal.HasClaim(\"mfa\",\"true\") || !TestDungeonEndpoints.HasStaffRole(principal))\n            unlocked = unlocked.Where(d => !d.Private && !Frostlight.Schedule.StaffOnly).ToArray();\n        if (Choices(unlocked, FestivalVillage, null, party).Length != 1) return Results.Ok(new { available = false });\n        await DungeonFinderRegistry.Gate.WaitAsync(ct);\n        try\n        {\n            await DungeonFinderRegistry.LoadAsync(db, ct);\n            var available = ids.All(member => !DungeonFinderRegistry.Assigned.ContainsKey(member) &&\n                DungeonFinderRegistry.Ticket(member) is null);\n            return Results.Ok(new { available });\n        }\n        finally { DungeonFinderRegistry.Gate.Release(); }\n    }\n\n    private static async Task<IResult> CatalogueAsync("
+    ],
+    [
+      "            if (input.Action is not (\"queue\" or \"role\"))",
+      "            // This shortcut never accepts a client-supplied map, role or queue options.\n            var festival = input.Action == \"festival\";\n            if (festival)\n            {\n                if (!await FestivalOpenAsync(principal, db, now, ct))\n                    return Error(\"festival_closed\", \"The festival is unavailable.\", 403);\n                input = new Input(\"queue\", null, FestivalVillage);\n            }\n            if (input.Action is not (\"queue\" or \"role\"))"
+    ],
+    [
+      "if (!await IsAtWantedBoardAsync(db, id, ct))",
+      "if (!festival && !await IsAtWantedBoardAsync(db, id, ct))"
+    ],
+    [
+      "            if (!selected.Roles.Any(role => GroupFinderLobby.RoleKey(role) == input.Role))",
+      "            if (festival && selected.Roles.Any())\n                input = input with { Role = GroupFinderLobby.RoleKey(Candidate(selected).PreferredRole) };\n            if (!selected.Roles.Any(role => GroupFinderLobby.RoleKey(role) == input.Role))"
+    ],
+    [
+      "            DungeonFinderRegistry.PreferredRoles[id] = preferred;\n            var ticket =",
+      "            if (!festival) DungeonFinderRegistry.PreferredRoles[id] = preferred;\n            var ticket ="
+    ],
+    [
+      "\"Your party leader can queue at the Wanted Board.\"",
+      "festival ? \"Your party leader can enter the festival.\" : \"Your party leader can queue at the Wanted Board.\""
+    ]
+  ],
+  "server/IRLMMO.Infrastructure/Gameplay/ObjectiveClaimService.cs": [
+    [
+      "ClaimWithRetryAsync(characterId, objectiveDefinitionKey, null, cancellationToken, visit);",
+      "objectiveDefinitionKey.Equals(FrostlightDaily,StringComparison.OrdinalIgnoreCase)\n            ? Task.FromResult(new ObjectiveClaimOutcome(false,false,\"visit_santa\",\"Visit Santa in Frostlight Village.\",new(),null))\n            : ClaimWithRetryAsync(characterId, objectiveDefinitionKey, null, cancellationToken, visit);\n\n    private const string FrostlightDaily=\"adventure.frostlight_bellrunner.heart_of_frostlight\";\n    // The NPC endpoint verifies map, access, range and line of sight before entering the ordinary claim flow.\n    public Task<ObjectiveClaimOutcome> ClaimFromGiverAsync(Guid characterId,string key,CancellationToken ct) =>\n        key!=FrostlightDaily ? ClaimAsync(characterId,key,ct) :\n        !IRLMMO.Core.Gameplay.Frostlight.Active(timeProvider.GetUtcNow(),true)\n            ? Task.FromResult(new ObjectiveClaimOutcome(false,false,\"season_closed\",\"Frostlight has ended.\",new(),null))\n            : ClaimWithRetryAsync(characterId,key,null,ct);"
+    ]
+  ],
+  "server/IRLMMO.Api/Endpoints/AdventureHandIn.cs": [
+    [
+      ".ClaimAsync(characterId, quest.Key, ct);",
+      ".ClaimFromGiverAsync(characterId, quest.Key, ct);"
+    ]
+  ],
+  "server/IRLMMO.Tests/WorldBossLobbyTests.cs": [
+    [
+      "public sealed class WorldBossLobbyTests",
+      "// Tests temporarily change the in-process festival calendar. Keep other collections isolated.\n[CollectionDefinition(\"World boss festival calendar\", DisableParallelization = true)]\npublic sealed class WorldBossFestivalCalendarCollection { }\n\n[Collection(\"World boss festival calendar\")]\npublic sealed class WorldBossLobbyTests"
+    ],
+    [
+      "        foreach (var boss in WorldBossLobbyRegistry.Definitions)\n        {\n            var clock = new TestClock();\n            var registry = new WorldBossLobbyRegistry(clock);\n            var raid = registry.Open(boss, Site)!;\n            var player = Player(\"Amara\", Tank);\n            var id = player.Candidate.CharacterId;\n            Assert.Null(registry.Open(boss, Site));\n            Assert.Null(registry.Access(raid.Id, id, (finder, now) => finder.Queue(id, [player], null, now)).Error);\n            clock.Now = raid.ClosesAt.AddSeconds(-3);\n            Assert.Null(registry.Access(raid.Id, id, (finder, now) => finder.StartReadyCheck(id, now)).Error);\n            clock.Now = raid.ClosesAt;\n            Assert.Equal(\"outside\", registry.Access(raid.Id, id).Lobby!.Finder.State);\n            Assert.Equal(\"closed\", registry.Access(raid.Id, id, (finder, now) => finder.Queue(id, [player], null, now)).Error);\n\n            clock.Now = raid.EndsAt.AddMilliseconds(-1);\n            Assert.NotNull(registry.CaptureFight(raid.Id));\n\n            clock.Now = raid.EndsAt;\n            var expired = registry.Access(raid.Id, id);\n            Assert.Equal(\"event_unavailable\", expired.Error);\n            Assert.Null(expired.Lobby);\n            Assert.Null(registry.CurrentEvent());\n            Assert.Null(registry.MapMarker());\n            Assert.Null(registry.CaptureFight(raid.Id));\n            Assert.NotNull(registry.Open(boss, Site));\n        }",
+      "        var previous = Frostlight.Schedule;\n        try\n        {\n            Frostlight.Schedule = new(true, false, Now, Now.AddHours(1));\n            foreach (var boss in WorldBossLobbyRegistry.Definitions)\n            {\n                var clock = new TestClock();\n                var registry = new WorldBossLobbyRegistry(clock);\n                var raid = registry.Open(boss, Site);\n                Assert.NotNull(raid);\n                var player = Player(\"Amara\", Tank);\n                var id = player.Candidate.CharacterId;\n                Assert.Null(registry.Open(boss, Site));\n                Assert.Null(registry.Access(raid.Id, id, (finder, now) => finder.Queue(id, [player], null, now)).Error);\n                clock.Now = raid.ClosesAt.AddSeconds(-3);\n                Assert.Null(registry.Access(raid.Id, id, (finder, now) => finder.StartReadyCheck(id, now)).Error);\n                clock.Now = raid.ClosesAt;\n                Assert.Equal(\"outside\", registry.Access(raid.Id, id).Lobby!.Finder.State);\n                Assert.Equal(\"closed\", registry.Access(raid.Id, id, (finder, now) => finder.Queue(id, [player], null, now)).Error);\n\n                clock.Now = raid.EndsAt.AddMilliseconds(-1);\n                Assert.NotNull(registry.CaptureFight(raid.Id));\n\n                clock.Now = raid.EndsAt;\n                var expired = registry.Access(raid.Id, id);\n                Assert.Equal(\"event_unavailable\", expired.Error);\n                Assert.Null(expired.Lobby);\n                Assert.Null(registry.CurrentEvent());\n                Assert.Null(registry.MapMarker());\n                Assert.Null(registry.CaptureFight(raid.Id));\n                Assert.NotNull(registry.Open(boss, Site));\n            }\n        }\n        finally { Frostlight.Schedule = previous; }\n    }\n\n    [Fact]\n    public void FrostlightRequiresPublicAccessAtOpenAndRitualPublication()\n    {\n        var previous = Frostlight.Schedule;\n        try\n        {\n            var clock = new TestClock();\n            var registry = new WorldBossLobbyRegistry(clock);\n            var boss = WorldBossLobbyRegistry.Kragthorn;\n            var player = Guid.NewGuid();\n            foreach (var season in new Frostlight.Calendar[]\n            {\n                new(false, false, null, null),\n                new(true, true, null, null),\n                new(true, false, Now.AddSeconds(1), null),\n                new(true, false, null, Now)\n            })\n            {\n                Frostlight.Schedule = season;\n                Assert.Null(registry.Open(boss, Site));\n                Assert.NotNull(new WorldBossLobbyRegistry(clock).Open(WorldBossLobbyRegistry.Cinderback, Site));\n                var reservation = registry.ReserveRitual();\n                Assert.NotNull(reservation);\n                Assert.Null(registry.PublishRitual(reservation.Value, boss, Site, player));\n                registry.ReleaseRitual(reservation.Value);\n                Assert.Null(registry.CurrentEvent());\n            }\n\n            Frostlight.Schedule = new(true, false, Now, Now.AddSeconds(1));\n            var pending = registry.ReserveRitual();\n            Assert.NotNull(pending);\n            clock.Now = Now.AddSeconds(1);\n            Assert.Null(registry.PublishRitual(pending.Value, boss, Site, player));\n            registry.ReleaseRitual(pending.Value);\n\n            Frostlight.Schedule = new(true, false, clock.Now, null);\n            var allowed = registry.ReserveRitual();\n            Assert.NotNull(allowed);\n            Assert.NotNull(registry.PublishRitual(allowed.Value, boss, Site, player));\n        }\n        finally { Frostlight.Schedule = previous; }"
+    ]
+  ]
+}

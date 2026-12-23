@@ -1,0 +1,83 @@
+@page
+@using IRLMMO.Core.Security
+@model IRLMMO.Admin.Pages.Roles.IndexModel
+@{
+    ViewData["Title"] = "Roles";
+}
+
+<div class="page-heading">
+    <h1>Roles</h1>
+    <a asp-page="/DungeonTesting">Dungeon testing</a>
+    <a asp-page="./Index" class="primary-button">New role</a>
+</div>
+
+@if (Model.ErrorMessage is { } message)
+{
+    <div class="notice error" role="alert">@message</div>
+}
+
+@if (Model.Catalog is { } catalog)
+{
+    <div class="two-column">
+        <section class="panel">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Role</th><th>Rank</th><th>Permissions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in catalog.Roles)
+                        {
+                            <tr>
+                                <td><a asp-page="./Index" asp-route-roleKey="@entry.Role.Key"
+                                       aria-current="@(Model.RoleKey == entry.Role.Key ? "page" : null)">@entry.Role.DisplayName</a></td>
+                                <td>@entry.Role.Rank</td>
+                                <td>@StaffPortalPermissions.Options.Count(option => entry.Role.Permissions.HasFlag(option.Permission))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        @if (Model.Selected is not null || string.IsNullOrEmpty(Model.RoleKey))
+        {
+            var fixedIdentity = Model.Selected?.Role.BuiltIn == true;
+            <section class="panel">
+                <h2>@(Model.Selected?.Role.DisplayName ?? "New role")</h2>
+                <form method="post" class="stacked-form compact">
+                    <input asp-for="Input.RoleKey" type="hidden" />
+                    <input asp-for="Input.Revision" type="hidden" />
+                    <label asp-for="Input.DisplayName"></label>
+                    <input asp-for="Input.DisplayName" required minlength="2" maxlength="48" readonly="@(fixedIdentity || !Model.CanEdit)" />
+                    <label asp-for="Input.Rank"></label>
+                    <input asp-for="Input.Rank" type="number" required min="@(fixedIdentity ? 0 : 1)"
+                           max="@(fixedIdentity ? Model.Input.Rank : catalog.MaximumCustomRank)" readonly="@(fixedIdentity || !Model.CanEdit)" />
+                    @if (!fixedIdentity && Model.CanEdit)
+                    {
+                        <p>Higher ranks appear first. You can assign a custom rank up to @catalog.MaximumCustomRank.</p>
+                    }
+                    @foreach (var group in StaffPortalPermissions.Options.GroupBy(option => option.Group))
+                    {
+                        <fieldset>
+                            <legend>@group.Key</legend>
+                            @foreach (var option in group)
+                            {
+                                <label class="check-row">
+                                    <input type="checkbox" name="Input.Permissions" value="@option.Permission"
+                                           checked="@Model.Input.Permissions.Contains(option.Permission)"
+                                           disabled="@(!Model.CanEdit || !catalog.DelegablePermissions.HasFlag(option.Permission))" />
+                                    @option.Label
+                                </label>
+                            }
+                        </fieldset>
+                    }
+                    @if (Model.CanEdit)
+                    {
+                        <button type="submit" class="primary-button">Save role</button>
+                    }
+                </form>
+            </section>
+        }
+    </div>
+}

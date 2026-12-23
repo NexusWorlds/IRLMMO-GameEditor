@@ -1,0 +1,22 @@
+[
+  {
+    "file": "server/IRLMMO.Tests/DungeonHarvestRadarTests.cs",
+    "before": null,
+    "after": "65d0ebee56c133bfef1b12fe09f007034ebe41374349f6ccb32850578e94ffc4"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonExploration.cs",
+    "before": "2f9977ee0547760eb712222953bd08c433f0cb260f63618a5b5d63302cb643fe",
+    "after": "8b1c4a1fb6308429655fa844d9649d99cef89cbe317bd1f4db9add6b0a3e92d2"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonHarvestRadar.cs",
+    "before": null,
+    "after": "a95f59e337ab6cbd482ff70655488bd479fcfd9bd5d5070a709977438880538d"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "1c590a303bbf797639a2e3298649ae7d873e60556337c75d72d3e727343da665",
+    "after": "a30559709cf7022bdf2c97d1b8e87ee75f86e07d3ebe38048bbe3d05d59379b6"
+  }
+]

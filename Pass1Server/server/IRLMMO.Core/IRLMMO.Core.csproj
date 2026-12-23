@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Party/Mercenaries.json" LogicalName="IRLMMO.Core.Party.Mercenaries.json" />
+    <PackageReference Include="NetTopologySuite" Version="2.6.0" />
+    <EmbeddedResource Include="Gameplay/NpcDiscoveries.json" LogicalName="IRLMMO.Core.Gameplay.NpcDiscoveries.json" />
+    <EmbeddedResource Include="Gameplay/WorldBossLootOverrides.json" Condition="Exists('Gameplay/WorldBossLootOverrides.json')" />
+    <EmbeddedResource Include="Gameplay/EnemyLootOverrides.json" Condition="Exists('Gameplay/EnemyLootOverrides.json')" />
+    <EmbeddedResource Include="Progression/Achievements.json" Condition="Exists('Progression/Achievements.json')" LogicalName="IRLMMO.Core.Progression.Achievements.json" />
+  </ItemGroup>
+</Project>

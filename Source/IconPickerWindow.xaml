@@ -1,0 +1,140 @@
+<Window x:Class="IRLMMO.GameEditor.IconPickerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Choose a game icon" Width="920" Height="680" MinWidth="710" MinHeight="470"
+        WindowStartupLocation="CenterOwner" Background="#101A28" Foreground="#E7EFF7" FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="IconTile" TargetType="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="#D6E5F3" />
+            <Setter Property="Background" Value="#19283A" />
+            <Setter Property="BorderBrush" Value="#364C64" />
+            <Setter Property="Margin" Value="4" />
+            <Setter Property="Padding" Value="5" />
+            <Setter Property="Height" Value="103" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="#254158" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#78BDDE" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="#78BDDE" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Border Background="#101A28" Padding="22">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,16">
+            <TextBlock Text="Choose an icon" FontSize="28" FontWeight="SemiBold" />
+            <TextBlock x:Name="ContextLabel" Foreground="#AFC0D1" Margin="0,4,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+        <Grid Grid.Row="1" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="195" />
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,12,0">
+                <TextBlock Text="Search icons" Foreground="#CAD9E8" Margin="0,0,0,4" />
+                <TextBox x:Name="SearchBox" Padding="8,6" FontSize="14"
+                         AutomationProperties.Name="Search icons" TextChanged="FilterChanged" />
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Category" Foreground="#CAD9E8" Margin="0,0,0,4" />
+                <ComboBox x:Name="Categories" Padding="7,5" FontSize="14"
+                          AutomationProperties.Name="Icon category" SelectionChanged="FilterChanged" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="174" />
+            </Grid.ColumnDefinitions>
+            <ListBox x:Name="Tiles" Background="#131F2E" BorderBrush="#354A61" BorderThickness="1" Padding="4"
+                     ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                     HorizontalContentAlignment="Stretch" AutomationProperties.Name="Matching icons"
+                     IsSynchronizedWithCurrentItem="False">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Focusable" Value="False" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <ContentPresenter HorizontalAlignment="Stretch" />
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <ItemsControl ItemsSource="{Binding}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="5" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource IconTile}" Click="TileClicked" MouseDoubleClick="TileDoubleClicked"
+                                            ToolTip="{Binding Key}" AutomationProperties.Name="{Binding Name}">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="53" />
+                                                <RowDefinition />
+                                            </Grid.RowDefinitions>
+                                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" Width="50" Height="50" />
+                                            <TextBlock Grid.Row="1" Text="{Binding Name}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                                                       TextAlignment="Center" FontSize="11" Margin="1,3,1,0" VerticalAlignment="Top" MaxHeight="30" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+            <TextBlock x:Name="EmptyLabel" Text="No icons match this search." HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="#CAD9E8" Visibility="Collapsed" IsHitTestVisible="False" />
+            <Border Grid.Column="1" Margin="12,0,0,0" Background="#19283A" BorderBrush="#364C64" BorderThickness="1"
+                    CornerRadius="8" Padding="12">
+                <StackPanel>
+                    <TextBlock Text="Selected icon" Foreground="#9FB7CA" FontWeight="SemiBold" FontSize="12" />
+                    <Image x:Name="Preview" Height="88" Width="88" Stretch="Uniform" Margin="0,18,0,12" />
+                    <TextBlock x:Name="SelectedName" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock x:Name="SelectedKey" FontFamily="Consolas" FontSize="11" Foreground="#93A9BC" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+        </Grid>
+        <DockPanel Grid.Row="3" Margin="0,13,0,0" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="Cancel" IsCancel="True" Padding="14,6" Margin="0,0,7,0" />
+                <Button x:Name="UseButton" Content="Use icon" IsDefault="True" Click="UseClicked" Background="#93DEE2"
+                        BorderBrush="#86C2CB" FontWeight="SemiBold" Padding="16,6" IsEnabled="False" />
+            </StackPanel>
+            <TextBlock x:Name="CountLabel" VerticalAlignment="Center" Foreground="#B2C4D6" />
+        </DockPanel>
+    </Grid>
+    </Border>
+</Window>

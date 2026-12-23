@@ -1,0 +1,65 @@
+{
+  "hireGold": 500,
+  "renewGold": 100,
+  "minutes": 60,
+  "maxPeriods": 3,
+  "warningMinutes": 5,
+  "roster": [
+    {
+      "role": "tank",
+      "name": "Garrick Ironvale",
+      "hairStyle": 5,
+      "beardStyle": 3,
+      "lines": [
+        "Merrick, put it on my shield.|Last time you said that I got paid in dents.",
+        "I can hold the whole room. Someone else hold my soup.",
+        "I once blocked a dragon. Very narrow doorway.",
+        "That stool was wobbling. I've got its attention now.",
+        "Merrick, the usual!|A small milk in a very large mug.",
+        "My armour squeaks so the healer knows where I am."
+      ]
+    },
+    {
+      "role": "healer",
+      "name": "Sister Elara",
+      "hairStyle": 13,
+      "beardStyle": -1,
+      "lines": [
+        "Merrick, how old is this stew?|You tell me. Can you bring it back?",
+        "Do try to dodge. I brought a book.",
+        "Half my patients say 'watch this' just before we meet.",
+        "I'll heal the party. Your pride is a separate appointment.",
+        "Merrick, I need a clean cloth.|Planning surgery or checking my glasses?",
+        "Yes, I can cure a hangover. No, I won't take bookings for tomorrow."
+      ]
+    },
+    {
+      "role": "dps",
+      "name": "Finn Emberwick",
+      "hairStyle": 8,
+      "beardStyle": -1,
+      "lines": [
+        "Merrick, have you seen my wand?|You agreed to call it a spoon indoors.",
+        "Any volunteers for a very small experiment?",
+        "I've mastered the fireball. Still working on the stop part.",
+        "Those eyebrows will be back by Thursday.",
+        "Merrick, could we dim the lights?|Use the candles, Finn. Leave the roof alone.",
+        "I meant to toast the bread. The plate was a bonus."
+      ]
+    },
+    {
+      "role": "support",
+      "name": "Tobias Reed",
+      "hairStyle": 17,
+      "beardStyle": 2,
+      "lines": [
+        "Merrick, any requests?|The last thirty seconds of your set.",
+        "I know a song that makes you run faster. Usually away from me.",
+        "I take tips, requests and most forms of applause.",
+        "Who wants to hear the short version? It's only nine verses.",
+        "Merrick, where's my audience?|You gave them a speed boost.",
+        "I tune by ear. Tonight I'm borrowing Elara's."
+      ]
+    }
+  ]
+}

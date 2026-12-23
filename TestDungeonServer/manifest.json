@@ -1,0 +1,22 @@
+[
+  {
+    "file": "server/IRLMMO.Api/Endpoints/PublishedDungeonCatalog.cs",
+    "before": "e46ed824ffe9fd3c3ee81c6eb313f795f3941f3a051aa41caf49f8505ae63ea2",
+    "after": "a0614bccdae9562e20d54e5ec6068128b55cdb1afb6bb50045c0ff48177a9307"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "db959b978d5332f5650e5e04d2a27501e2dc34822abb07035a064d2ad319834c",
+    "after": "e738c19e0140fffa1d2ce212e10d5e10b7e2b3a97f2d7a8cc1fbe9f46833eae2"
+  },
+  {
+    "file": "server/IRLMMO.Tests/TestDungeonRevisionTests.cs",
+    "before": null,
+    "after": "7d074e830ffa1a3bcc60816a9af43fc870be89dfb1f42ac281b59b5ed56bfb91"
+  },
+  {
+    "file": "server/IRLMMO.Api/PublishedDungeons/IRLMMOTestDungeon.zip",
+    "before": null,
+    "after": "d56e0361f2b2a6313f5041343f559b7a58d5ce7fc89c3af8751e4d7eaba50f9e"
+  }
+]

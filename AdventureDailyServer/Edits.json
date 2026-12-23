@@ -1,0 +1,37 @@
+[
+  {
+    "file": "DungeonQuestProgress",
+    "before": "if(Quest.Id.Length>0)LocalSteps=",
+    "after": "if(Quest.Id.Length>0 && !ReadHandIn())LocalSteps="
+  },
+  {
+    "file": "PublishedDungeonCatalog",
+    "before": ".SelectMany(d=>d.Layout.Missions.Values).Select(m=>m.Definition));",
+    "after": ".SelectMany(d=>d.Layout.Missions.Values).Select(m=>m.Definition)\n            .Concat(next.Select(d=>d.Layout.HandIn).OfType<WorldObjectiveDefinition>()));"
+  },
+  {
+    "file": "DungeonReleases",
+    "before": "if(prior?.Revision==item.Revision)return Receipt(prior);",
+    "after": "if(prior?.Revision==item.Revision)return Receipt(prior);\n            if(item.Layout.HandIn is {} handIn && WorldObjectiveCatalog.TryGet(handIn.Key,out var occupied)\n                && !ReferenceEquals(prior?.Layout.HandIn,occupied))\n                return Problem(\"The daily quest ID is already in use.\");"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "run.Viewer=character.Id;",
+    "after": "run.Viewer=character.Id;\n            if(layout.HandIn!=null && (request.Action==\"enter\" ||\n                request.Action==\"state\" && now>=run.NextReset))\n            {\n                var dailyError=await run.VisitGiver(http.RequestServices,character.Id,\"view\",now,ct);\n                if(dailyError!=null)return Error(dailyError);\n            }"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "if (request.Action == \"acceptQuest\" || (request.Action == \"quest\" && !run.QuestAccepted))",
+    "after": "if (layout.HandIn is {} daily)\n                    {\n                        if (npc.ContentId!=daily.GrantNpcDefinitionId) break;\n                        if (request.Action==\"quest\") return Error(\"Select Accept Quest or Turn In Quest.\");\n                        var dailyError=await run.VisitGiver(http.RequestServices,character.Id,request.Action,now,ct);\n                        if(dailyError!=null)return Error(dailyError);\n                        break;\n                    }\n                    if (request.Action == \"acceptQuest\" || (request.Action == \"quest\" && !run.QuestAccepted))"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "required = layout.Required, progress = run.QuestProgress, steps=run.QuestRows()",
+    "after": "required = layout.HandIn?.RequiredCount ?? layout.Required,\n            progress = run.DailyView?.Count ?? run.QuestProgress, steps=run.DailyView?.Rows ?? run.QuestRows()"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "questAccepted = run.QuestAccepted, questTurnedIn = run.QuestTurnedIn",
+    "after": "questAccepted = run.DailyView?.Accepted ?? run.QuestAccepted, questTurnedIn = run.DailyView?.Claimed ?? run.QuestTurnedIn"
+  }
+]

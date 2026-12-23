@@ -1,0 +1,57 @@
+@page
+@model EditorSnapshotModel
+@{
+    ViewData["Title"] = "Editor snapshot";
+}
+<h1>Editor snapshot</h1>
+<p class="tool-help">Load current server content into the Game Editor. This connection is read-only. For a dungeon upload code, use Dungeon testing with release access.</p>
+<section class="panel narrow">
+<h2>Connect the editor</h2>
+<p>Create a one-time key, open <strong>Connect to server</strong> in the Windows Game Editor and paste the key within five minutes.</p>
+@if (Model.ErrorMessage is not null)
+{
+    <p class="notice error" role="alert">@Model.ErrorMessage</p>
+}
+@if (Model.ConnectionKey is not null)
+{
+    <p><label for="connection-key">Connection key</label></p>
+    <p><input id="connection-key" value="@Model.ConnectionKey" readonly size="70" autocomplete="off" /></p>
+    <p>Keep this key private. Copy it before leaving this page.</p>
+}
+<form method="post" asp-page-handler="Connect">
+    <button type="submit" class="primary-button">Create connection key</button>
+</form>
+<p><a asp-page-handler="Download">Download snapshot JSON instead</a></p>
+</section>
+<section class="panel narrow">
+    <h2>Publish world content</h2>
+    <p>Use this code in Game Editor → Releases → Publish world. You can review live differences,
+    publish supported fields, check history or reverse the latest release. Creating a code does not publish anything.</p>
+    <p>Owners have access. An Owner can grant Administrators <strong>Publish world content</strong> under Roles.
+    Keep the code private. It expires in ten minutes or when you create another code.</p>
+    @if (TempData["WorldNotice"] is string notice) { <p>@notice</p> }
+    @if (Model.PublishingCode != null)
+    {
+        <label for="world-key">World publishing code</label>
+        <input id="world-key" readonly autocomplete="off" value="@Model.PublishingCode" size="70" />
+    }
+    <form method="post" asp-page-handler="PublishCode">
+        <button type="submit" title="Requires a recent MFA check. Replaces your previous publishing code.">Create publishing code</button>
+    </form>
+    <p>Use Send to Test for dungeon packages. Use Prepare content for client artwork, sound and layouts.</p>
+</section>
+
+<section class="panel narrow">
+    <h2>Publish client packs</h2>
+    <p>For artwork, audio and supported screen layouts, open Releases → Client packs → Transfer &amp; verify.
+    A pack code lasts 15 minutes. Keep it private. A new code replaces your previous pack code.</p>
+    <p>Requires Publish client packs under Roles. This code cannot change world records, upload an app or change version requirements.</p>
+    @if (Model.PackCode != null)
+    {
+        <label for="pack-key">Client pack code</label>
+        <input id="pack-key" readonly autocomplete="off" value="@Model.PackCode" size="70" />
+    }
+    <form method="post" asp-page-handler="PackCode">
+        <button type="submit" title="Verify MFA and create a separate client pack code. Creating the code does not publish anything.">Create pack code</button>
+    </form>
+</section>

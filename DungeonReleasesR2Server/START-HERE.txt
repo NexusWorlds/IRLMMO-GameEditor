@@ -1,0 +1,22 @@
+Dungeon Releases R2 | one-time GameServer update
+
+Use this package instead of R1. If R1 is installed, this updates it in place.
+Existing testing permissions and current maps are kept. No Android or Windows client update is required for the portal correction.
+In Roles, select a role or New role. Use the Dungeon testing group and select Save role once.
+The separate Dungeon testing menu entry lets a release manager prepare a code before opening the editor. Playtesters can see instructions only.
+
+This package includes the December 18 Test Dungeon export. The first API startup seeds Test revision d56e0361. It uses the original dungeon ID. An existing database revision takes priority on every restart. Older bundled copies of this map are ignored.
+
+On the GameServer PC
+1. Start with the Dungeon Gathering server, Test Dungeon update or Dungeon Releases R1. Stop active dungeon runs and keep your normal database backup. Use a single API instance.
+2. Extract the entire ZIP to a new folder under D:\IRLMMO\_Patches. Run Install-and-test.cmd. Default source root is D:\IRLMMO\IRLMMO.GameServer. For a different location run Install-DungeonReleases.ps1 -ServerRoot with that folder.
+3. Wait for both Release builds and all server tests to pass. If they fail, do not deploy. Keep the error output. The installer checks every source before writing and restores files changed by that run on a build or test failure.
+4. Rebuild and deploy BOTH the API and Admin portal using your normal server process. The installer does not deploy. The API creates authored_dungeon_current in PostgreSQL on startup and needs permission to create the table. No separate SQL or ZIP import is needed. The portal must reach the updated API.
+5. Use Android Alpha 0.1.165 (698) or Windows 0.0.106, and Game Editor 0.55.0. Refresh staff sign-in and MFA. As Owner, open Roles, select a role and scroll to Dungeon testing. Grant Dungeon testing to playtesters. Manage dungeon releases includes testing and allows uploading and publishing. All human members need testing access for private runs. Use test characters because rewards are real.
+
+Each iteration
+- Use the existing dungeon project and keep its ID. In the Dungeon Editor choose Send to Test. Get dungeon upload code opens /DungeonTesting on the staff portal. Use HTTPS. Choose Create upload code, verify MFA if prompted and paste the code into the editor. The code expires after one hour, a replacement code or an API restart.
+- A different package replaces the single stored revision for its ID. Even a re-export with different ZIP metadata counts. It immediately removes that dungeon from public play, clears its assignments and selected queues, and resets it to Test. Finish combat and pending rolls first. Close stale sessions and enter again. Identical ZIP bytes keep the current stage.
+- Check the first eight revision characters on the floating panel against the editor receipt. Use the staff shortcut for the original Test Dungeon ID. Use the Wanted Board for any authorized Test or Pre-Release dungeon. Private dungeons never participate in Random Dungeon. Drag the caption to move the panel.
+- Managers can switch between Test and Pre-Release or choose Publish and confirm. Published entries respect any configured unlock quest and normal party rules. The included Test Dungeon has no unlock quest. The panel disappears on publication. Sending a changed export returns the map to Test.
+- Verify a player without access cannot see the private entry or join a staff party there. Verify that player can see the published map. Restart the API and check the latest stage and revision again. If a proxy limits upload sizes, allow the intended package size. Compressed and expanded packages are limited to 40 MiB.

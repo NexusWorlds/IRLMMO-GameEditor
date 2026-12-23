@@ -1,0 +1,22 @@
+[
+  {"id":"partyActor","wp":57,"hp":56,"ax":50,"ay":72,"x":-18,"y":-5},
+  {"id":"partyCard","fill":"#00000000","stroke":"#00000000","line":0,"radius":0,"wp":100,"w":-8,"maxW":150,"h":33,"ax":50,"y":18},
+  {"id":"partyName","ink":"#E4FFFA","wp":100,"w":0,"x":0,"y":0,"h":19,"fill":"#DE0C181B","stroke":"#E66FC4B8","radius":7,"line":1},
+  {"id":"partyHp","fill":"#121618","ink":"#48E081","radius":6,"wp":100,"x":5,"w":-10,"h":12,"y":21,"line":1,"stroke":"#D9FFFFFF"},
+  {"id":"partyShield","fill":"#121618","ink":"#4DCDFF","radius":3,"wp":100,"x":5,"w":-10,"h":6,"y":34},
+  {"id":"partyEnergy","fill":"#121618","ink":"#649AFF","radius":3,"wp":100,"x":5,"w":-10,"h":6,"y":41},
+  {"id":"partyCast","wp":100,"x":0,"w":0,"y":47,"h":17,"fill":"#0C141A"},
+  {"id":"classBadge","fill":"#E31A2629","radius":4,"ink":"#FFE297","w":80,"h":19,"ay":100,"y":-26,"x":46},
+  {"id":"partyCosmetic","wp":25,"maxW":42,"hp":24,"maxH":42,"ay":100,"y":-18,"x":2},
+  {"id":"partyClassPet","wp":50,"maxW":84,"hp":50,"maxH":80,"x":14,"ay":100,"ax":100,"y":-30},
+  {"id":"partyPetSprite","wp":62,"hp":52,"ax":50,"ay":25},
+  {"id":"partyPetName","fill":"#D7281C12","ink":"#FFFFFF","radius":5,"wp":100,"h":14,"ay":100,"y":-11,"stroke":"#E6D6A65C","line":1},
+  {"id":"partyPetHealth","fill":"#ED14232E","ink":"#FFC248","radius":5,"wp":100,"x":2,"w":-4,"h":9,"ay":100,"stroke":"#D9FFFFFF","line":1},
+  {"id":"partyPetShield","fill":"#ED14232E","ink":"#69C5F9","radius":2,"wp":100,"x":3,"w":-6,"h":4,"ay":100,"y":5},
+  {"id":"enemyActor","w":126,"h":126,"ax":50,"ay":100,"y":-36},
+  {"id":"enemyCard","fill":"#E03A1414","stroke":"#EBE86F5B","line":1,"radius":7,"wp":100,"w":-20,"maxW":156,"h":37,"ax":100,"x":-18,"y":2},
+  {"id":"enemyName","ink":"#FFDED2","wp":100,"w":-8,"x":4,"y":2,"h":19},
+  {"id":"enemyHp","fill":"#121618","ink":"#FF5B52","radius":6,"wp":100,"x":8,"w":-16,"h":12,"y":22,"line":1,"stroke":"#D9FFFFFF"},
+  {"id":"enemyShield","fill":"#121618","ink":"#4DCDFF","radius":3,"wp":100,"x":9,"w":-18,"h":6,"y":35},
+  {"id":"enemyCast","wp":100,"x":4,"w":-8,"y":41,"h":17,"fill":"#0C141A"}
+]

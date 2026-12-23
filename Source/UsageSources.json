@@ -1,0 +1,662 @@
+[
+  {
+    "Kind": "Enemy",
+    "Id": "alien_wizard",
+    "Label": "World dungeon / Dungeon Alien Wizard Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "dark_ritual_flame_focus",
+    "Label": "World dungeon / Dungeon Alien Wizard Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "bee_devil",
+    "Label": "World dungeon / Dungeon Bee Devil Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "golem_iron",
+    "Label": "World dungeon / Dungeon Golem Iron Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "ancient_ironworks_pressure_system",
+    "Label": "World dungeon / Dungeon Golem Iron Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "walker_mushroom",
+    "Label": "World dungeon / Dungeon Golem Tree Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "golem_tree",
+    "Label": "World dungeon / Dungeon Golem Tree Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "mantis_flower",
+    "Label": "World dungeon / Dungeon Mantis Flower Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "octopus_pirate",
+    "Label": "World dungeon / Dungeon Octopus Pirate Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "cursed_black_spot_sigil",
+    "Label": "World dungeon / Dungeon Octopus Pirate Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "cursed_davy_jones_locker",
+    "Label": "World dungeon / Dungeon Octopus Pirate Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "plant_nepenthes",
+    "Label": "World dungeon / Dungeon Plant Nepenthes Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "corrupted_feeding_root",
+    "Label": "World dungeon / Dungeon Plant Nepenthes Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "skeleton_soldier",
+    "Label": "World dungeon / Dungeon Skeleton Warlord Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "skeleton_warrior",
+    "Label": "World dungeon / Dungeon Skeleton Warlord Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "skeleton_warlord",
+    "Label": "World dungeon / Dungeon Skeleton Warlord Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "spider_frozen",
+    "Label": "World dungeon / Dungeon Spider Frozen Combat Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "frozen_web_anchor",
+    "Label": "World dungeon / Dungeon Spider Frozen Combat Policy"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.skeleton.soldier",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.skeleton.warrior",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.ghost.baby",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.ghost.mask",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bat.skull",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.walker.candle",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.skeleton.warlord",
+    "Label": "World dungeon / Haunted Necropolis"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.walker.mushroom",
+    "Label": "World dungeon / Fungal Overgrown Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.goat.mushroom",
+    "Label": "World dungeon / Fungal Overgrown Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.snake.mushroom",
+    "Label": "World dungeon / Fungal Overgrown Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.walker.stump",
+    "Label": "World dungeon / Fungal Overgrown Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.golem.tree",
+    "Label": "World dungeon / Fungal Overgrown Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.ant.worker",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.ant.honey",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bee.honey",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bee.hornet",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.mantis.green",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.dragonfly.green",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bee.devil",
+    "Label": "World dungeon / Insect Hive"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.lizard.fire",
+    "Label": "World dungeon / Ashen Volcanic Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.snake.fire",
+    "Label": "World dungeon / Ashen Volcanic Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bud.fire",
+    "Label": "World dungeon / Ashen Volcanic Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.beetle.red",
+    "Label": "World dungeon / Ashen Volcanic Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.turtle.volcano",
+    "Label": "World dungeon / Ashen Volcanic Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bear.white",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bird.snow",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.beetle.ice",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.crab.snow",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.jellyfish.ice",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.fairy.snow",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.spider.frozen",
+    "Label": "World dungeon / Frozen Hollow"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.turtle.alligator",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.snake.green",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.snail.green",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.lizard.snail",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.plant.spiky",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.plant.nepenthes",
+    "Label": "World dungeon / Bog Corrupted Swamp"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.ghost.pirate",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bird.parrot",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bird.gull",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.snail.conch",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.goby.helmet",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.crab.rock",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.octopus.pirate",
+    "Label": "World dungeon / Pirate Cursed Cove"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.walker.box",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.dragonfly.bot",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.dragonfly.armor",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.fly.iron",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.beetle.iron",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.crab.iron",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.golem.iron",
+    "Label": "World dungeon / Ancient Ironworks"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.fairy.dust",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.fairy.lamp",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.bud.flower",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.fly.glow",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.plant.red",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.mantis.flower",
+    "Label": "World dungeon / Corrupted Faerie Garden"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.alien.vampire",
+    "Label": "World dungeon / Dark Ritual Demon Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.wolf.demon",
+    "Label": "World dungeon / Dark Ritual Demon Ruins"
+  },
+  {
+    "Kind": "Theme",
+    "Id": "enemy.alien.wizard",
+    "Label": "World dungeon / Dark Ritual Demon Ruins"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "turtle_volcano",
+    "Label": "World dungeon / Dungeon Turtle Volcano Combat Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "chloromancer_mentor_liora_greenwake",
+    "Label": "Chloromancer Unlock Content Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "dark_knight_mentor_vael_oathless",
+    "Label": "Dark Knight Unlock Content Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "dark_knight_oath_eater",
+    "Label": "Dark Knight Unlock Content Policy"
+  },
+  {
+    "Kind": "Item",
+    "Id": "wild_herb",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "iron_ore",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "coal",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "shadowbloom_petal",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "brightroot",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "moonleaf",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "starbloom",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "Item",
+    "Id": "iron_bar",
+    "Label": "Generic Gathering Catalog"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.bear.grizzly",
+    "Label": "Hunter class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.wolf.gray",
+    "Label": "Hunter class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.bird.eagle",
+    "Label": "Hunter class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.turtle.tower",
+    "Label": "Hunter class pet"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_slime_bloom",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_slime_engorged",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_slime_bloomheart",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_skeleton_restless",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_skeleton_gravebound",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "event_skeleton_bone_warden",
+    "Label": "World event roster"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.skeleton.soldier",
+    "Label": "Necromancer class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.skeleton.warrior",
+    "Label": "Necromancer class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.skeleton.warlord",
+    "Label": "Necromancer class pet"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "necromancer_mentor_veyra_ashveil",
+    "Label": "Necromancer Unlock Content Policy"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.alien.wizard",
+    "Label": "Warlock class pet"
+  },
+  {
+    "Kind": "ClassPet",
+    "Id": "enemy.alien.vampire",
+    "Label": "Warlock class pet"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "wolf_demon",
+    "Label": "Warlock Unlock Content Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "warlock_bound_demon_trial",
+    "Label": "Warlock Unlock Content Policy"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.smoldering_shell_shard",
+    "Label": "Dungeon ritual drop / Turtle Volcano"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.furnace_heart_slag",
+    "Label": "Dungeon ritual drop / Golem Iron"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.resinbound_heartwood",
+    "Label": "Dungeon ritual drop / Golem Tree"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.sulfur_stinger",
+    "Label": "Dungeon ritual drop / Bee Devil"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.rime_silk",
+    "Label": "Dungeon ritual drop / Spider Frozen"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.black_candle_wick",
+    "Label": "Dungeon ritual drop / Alien Wizard"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.warlords_broken_insignia",
+    "Label": "Dungeon ritual drop / Skeleton Warlord"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.iron_guard_rivet",
+    "Label": "Dungeon ritual drop / Golem Iron"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.drowned_captains_pennant",
+    "Label": "Dungeon ritual drop / Octopus Pirate"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.black_candle_seal",
+    "Label": "Dungeon ritual drop / Alien Wizard"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.frostbound_banner_thread",
+    "Label": "Dungeon ritual drop / Spider Frozen"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.grave_pitch",
+    "Label": "Dungeon ritual drop / Plant Nepenthes"
+  },
+  {
+    "Kind": "Item",
+    "Id": "world_boss.ritual.mourning_petal",
+    "Label": "Dungeon ritual drop / Mantis Flower"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "npc.vendor.furniture.v1",
+    "Label": "Player Village Furniture Merchant Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "npc.vendor.general.mira_holt.v1",
+    "Label": "Player Village General Merchant Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "npc.vendor.pet.hilda_nadir.v1",
+    "Label": "Player Village Pet Merchant Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "field_miner",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "field_skinner",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "village_blacksmith_trainer",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "village_tailor_trainer",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "village_leatherworker_trainer",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "village_alchemist_trainer",
+    "Label": "Player Village Profession Trainer Policy"
+  },
+  {
+    "Kind": "NPC",
+    "Id": "npc.story.bramble.v1",
+    "Label": "Player Village Story Policy"
+  },
+  {
+    "Kind": "Enemy",
+    "Id": "test_dungeon_bob",
+    "Label": "Instanced dungeon / test encounter"
+  }
+]

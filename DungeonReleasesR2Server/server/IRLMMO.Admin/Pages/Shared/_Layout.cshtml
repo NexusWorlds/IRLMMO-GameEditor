@@ -1,0 +1,83 @@
+@using System.Security.Claims
+@inject IRLMMO.Admin.Services.AdminApiSession AdminApi
+@{
+    var title = ViewData["Title"] as string ?? "Moderation";
+    var access = User.Identity?.IsAuthenticated == true
+        ? (await AdminApi.GetPortalAccessAsync(ViewContext.HttpContext)).Value ?? StaffPortalAccess.Empty
+        : StaffPortalAccess.Empty;
+    (string Page, string Label, StaffGamePermission Permission)[] tools =
+    [
+        ("/Reports/Index", "Reports", StaffPortalPermissions.Reports),
+        ("/Players/Index", "Accounts", StaffPortalPermissions.AccountTools),
+        ("/Characters/Index", "Characters", StaffPortalPermissions.CharacterTools),
+        ("/Chat/Index", "Chat moderation", StaffGamePermission.RemoveChatMessages),
+        ("/Announcements/Index", "Announcements", StaffGamePermission.PublishAnnouncements),
+        ("/Audit/Index", "Audit", StaffGamePermission.ViewAuditLog),
+        ("/Events/Index", "World Events", StaffPortalPermissions.WorldEvents),
+        ("/Raids/Index", "Raid Reports", StaffGamePermission.ViewRaidReports),
+        ("/WorldBuffs/Index", "World Buffs", StaffGamePermission.ManageWorldBuffs),
+        ("/Dungeons/Index", "Dungeon Operations", StaffPortalPermissions.DungeonOperations),
+        ("/Testing/Index", "Class Testing", StaffGamePermission.UnlockTestClasses)
+    ];
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@title · IRLMMO Staff</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/roster.css" asp-append-version="true" />
+</head>
+<body>
+<header class="site-header">
+    <div class="brand-block">
+        <a asp-page="/Index" class="brand">IRLMMO Staff</a>
+        <span class="subtitle">Moderation authority</span>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <nav aria-label="Staff navigation">
+            <a asp-page="/Index">Dashboard</a>
+            @foreach (var tool in tools)
+            {
+                if (access.AllowsAny(tool.Permission))
+                {
+                    <a asp-page="@tool.Page">@tool.Label</a>
+                }
+            }
+            @if (access.CanTestDungeons)
+            {
+                <a asp-page="/DungeonTesting" title="Prepare a one-hour upload code or review testing access">Dungeon testing</a>
+            }
+            @if (access.CanManageRoles)
+            {
+                <a asp-page="/Staff/Index">Staff</a>
+                <a asp-page="/Roles/Index">Roles</a>
+            }
+        </nav>
+        <div class="session-block">
+            <span class="session-user">@User.FindFirstValue(ClaimTypes.NameIdentifier)</span>
+            <a asp-page="/Account/StepUp" class="secondary-link">Refresh MFA</a>
+            <form method="post" asp-page="/Account/Logout" class="inline-form">
+                <button type="submit" class="link-button">Sign out</button>
+            </form>
+        </div>
+    }
+</header>
+<main class="page-shell">
+    @if (TempData["StatusMessage"] is string statusMessage)
+    {
+        <div class="notice success" role="status">@statusMessage</div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMessage)
+    {
+        <div class="notice error" role="alert">@errorMessage</div>
+    }
+    @RenderBody()
+</main>
+<footer class="site-footer">
+    <span>No GPS, movement history, or unrelated private account data is displayed here.</span>
+</footer>
+</body>
+</html>

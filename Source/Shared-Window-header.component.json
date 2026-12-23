@@ -1,0 +1,73 @@
+{
+  "format": "irlmmo.layout",
+  "version": 5,
+  "screen": "CharacterEditor",
+  "nodes": [
+    {
+      "id": "template",
+      "name": "Window header",
+      "kind": "Panel",
+      "wp": 100,
+      "fill": "#211D18",
+      "line": 1,
+      "stroke": "#C39652",
+      "radius": 15,
+      "w": -30,
+      "maxW": 380,
+      "h": 72,
+      "ax": 50,
+      "ay": 0,
+      "y": 24,
+      "children": [
+        {
+          "id": "title",
+          "name": "Title",
+          "text": "WINDOW TITLE",
+          "kind": "Text",
+          "wp": 100,
+          "ink": "#FFE099",
+          "y": 10,
+          "h": 28,
+          "font": 18,
+          "align": "Left",
+          "x": 12,
+          "w": -76
+        },
+        {
+          "id": "subtitle",
+          "name": "Subtitle",
+          "text": "Short description",
+          "kind": "Text",
+          "wp": 100,
+          "ink": "#C9BCA6",
+          "y": 38,
+          "h": 21,
+          "font": 12,
+          "align": "Left",
+          "x": 12,
+          "w": -76,
+          "bold": false
+        },
+        {
+          "id": "close",
+          "name": "Close",
+          "text": "✕",
+          "kind": "Text",
+          "wp": 0,
+          "ink": "#FFE099",
+          "y": 14,
+          "h": 44,
+          "font": 18,
+          "fill": "#453624",
+          "stroke": "#AF8240",
+          "line": 1,
+          "radius": 10,
+          "w": 44,
+          "x": -12,
+          "ax": 100
+        }
+      ]
+    }
+  ],
+  "images": {}
+}

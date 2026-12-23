@@ -1,0 +1,29 @@
+Editor expansion | Pass 2 | Exploration
+
+Install on the GameServer PC after Editor Pass 1 R2 passed.
+Extract into a new folder outside D:\IRLMMO\IRLMMO.GameServer.
+Run Install-and-test.cmd. The .NET 10 SDK is required.
+Wait for "Pass 2 API build and tests passed." On failure, do not deploy.
+Report the first error. Never bypass the source comparison.
+
+This installer updates source and runs tests. It does not publish maps,
+change the database, restart Docker or release either client. Existing
+published ZIPs and unlock requirements are preserved. Publish format 7
+maps only after Android 690 and Windows 0.0.98 are available to testers.
+Use Editor 0.49.0. Add a real Unlock quest before publishing a workshop
+copy to server\IRLMMO.Api\PublishedDungeons. Keep the full ZIP private.
+
+Live checks with two test accounts
+- Confirm the leader lands at centre regardless of network arrival order.
+- Both players uncover terrain. Only the user and that user's followers
+  travel through a portal. Return with Location on a two-way landing.
+- Trigger the gate and check movement, delayed collision and the closing
+  delay while another player is standing in the doorway.
+- Discover a hidden marker. Check that the other player sees it too.
+- Reach a checkpoint, then test a late arrival and Location > Return to checkpoint.
+- Check key possession, quest completion and a defeated encounter on
+  a gated passage. Using a key does not consume it.
+- Check music, minimap, large map and indicator placement on both devices.
+
+The current instance service keeps exploration state in memory.
+Schedule any separate API deployment between runs.

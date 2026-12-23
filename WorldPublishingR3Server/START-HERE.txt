@@ -1,0 +1,21 @@
+IRLMMO World Publishing R3
+Requires World Publishing R2. Works with or without the separate Client Pack Publishing patch.
+
+1. Extract this folder on the GameServer PC, outside the server repository.
+2. Run Install-and-test.cmd. It targets D:\IRLMMO\IRLMMO.GameServer. For another location, run Install-WorldPublishing.ps1 with -ServerRoot.
+3. The installer checks all seven source files first. It backs up changed files, builds API and Admin, and runs the server tests. If it reports any error, do not deploy. If it reports an unexpected source, keep that file and report the name. A failed build or test rolls back the files copied by this run.
+4. After the success message, deploy the API using the usual server process. No Admin, Android or Windows client update is required. No database migrations or content edits are included.
+5. Open Game Editor 0.60.0. Use Connect to server with a fresh snapshot key, or Release Centre > Publish world > Refresh snapshot with a publishing code. Check for Expanded world publishing connected. The snapshot revision includes -c3.
+6. Save your edits, open Release overview and check the intended records under Publish world. Preview before confirming. Publish existing art keys here. Ship any new image files through the client pack feed first.
+7. Review history and use the normal world publishing undo for the latest release if needed. Keep the R3 API deployed for R3 overrides. Changing live quest values does not retroactively grant rewards or reset existing progress.
+
+NPCs
+Profiles, existing avatar parts, gold shop listings and published dialogue continue to work. Existing NPCs also expose interaction range, map marker, talk and inspect. NPC type is inferred. Class and profession mentors come from unlock quests. Keep quest contacts available.
+
+Quests
+Existing world quests support category, level, schedule, rotation group, overflow mail, eligible NPC changes and amounts on existing requirements and item rewards. Use Requirements for ingredient-driven totals. Keep the ghost guide on A Light Beyond the Veil. Class and profession relationships are derived. Check the effect on players already on the quest, especially before changing schedules or NPCs.
+
+Items and enemies
+Items support category, compatible armor and accessory slots, rarity, availability, trading and vendor values. Review equipped gear and binding rules before publishing. Creature profiles support classification, archetype, disposition, visual keys and existing difficulty and reward options. Dedicated raids and structural edits stay separate.
+
+Teal means direct publishing. Blue means a client pack. Amber means a server update or individual export is needed. A split teal and amber line marks an otherwise direct field on a record with an incompatible edit. Hover for the reason. New world records, custom mechanics and structural changes still use Individual exports. Dungeon-only additions use Send to Test.

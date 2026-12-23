@@ -1,0 +1,126 @@
+[
+  {
+    "file": "server/IRLMMO.Admin/Pages/EditorSnapshot.cshtml",
+    "before": "d44ea9bfd5e63af6c0c44ed9839910f25131d1ccf15128095190652d46cc3785",
+    "after": "d5f1480ae24d46ced49866bdec6ad68a85356ee6a6ec70813c92d84d4328f655",
+    "alternate": "4128fb42fa80fbe9b6a6076a3fe77edd5aac254a62f15a09e9802b8b5efe4ebc"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/EditorSnapshot.cshtml.cs",
+    "before": "4d43be01b6278ed7c88ef8f53f08605fba898d5dd5d4b7e6fcbca3dd783abb05",
+    "after": "7cec6f6287aec142af3c67742349e156e28b5a0c5e385008a548c6588e508793"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/Roles/Index.cshtml",
+    "before": "dbca328f935eebadb028ba6630b4ad480071228e54608e5b0e652cecc9ec7e40",
+    "after": "a1f778baa18683ae49139f828dfe4f3a90708cde30eb42be8419999fdd0ead4e",
+    "alternate": "914dbe8853030275c0084dba92ea21c29b148f70c6dbc858bb99ef7d2a875838"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Pages/Roles/Index.cshtml.cs",
+    "before": "4dbcd542f9559888453e4080b8222b4f3cb76550049e3de246be7991e3514db4",
+    "after": "a60e434757b2c08760c765ab566ba12483c162e7856f85444d4db7e8fdd62497"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/AdminApiSession.World.cs",
+    "before": "",
+    "after": "60b40bce0bf4c19957195f7ec0490335f848fc99dea2fbab13973deb75d92975"
+  },
+  {
+    "file": "server/IRLMMO.Admin/Services/EditorSnapshotTicketEndpoints.cs",
+    "before": "4cfe712c7c8657c4f72a738cd04c7beee61d7bef0049a775c0f5a52647421640",
+    "after": "8d97b5796e7d801f249b54dc3b1f49ae0afb85e6c3f1d1bf599b2ed6b53de7ca"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/EditorSnapshotEndpoints.cs",
+    "before": "4b05a877bd1000474da6cc36178a5ab30cd941909b3a5548eeb0fbd5a5c1980a",
+    "after": "1d7df2aff5de3f66cdb34174f4d79656609a3a30a9fdfaa3d57f8138d7661b92"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/ModerationAdminEndpoints.RoleCatalog.cs",
+    "before": "9e42d53a92714053b51c31fe7e1cff1775be09b793dc84c01fa958db0498a1a2",
+    "after": "c70979452ad839dcfcab4fb381dfb929050d19625e97d9ae0a57a08872676464"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldContract.cs",
+    "before": "",
+    "after": "9c9c56acabc31fdd0d3fb6985b4b63f9070bbcd303ab7d9289f2abca6912097d"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldDialogue.cs",
+    "before": "",
+    "after": "4469ea5d3f46a54d7326358d9d45768ef0d7c916464e375f40c02aaac0c072c8"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldMutation.cs",
+    "before": "",
+    "after": "1ba23220e264c2198de0d359360f164d846c0c97b8adb864aeddf73c860c4ec5"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldPublishing.cs",
+    "before": "",
+    "after": "a684336720de433974d0f8520c55b3a7dc6c6e148085e780b089cfb025b27341"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldRules.cs",
+    "before": "",
+    "after": "cbdc064bcf432db84642da16f5e75ddb27f0bec856a4cd7e1a8094139b433985",
+    "alternate": "735f375c69b61c70655d34afc32c4b96ddd2d55525e83c3e4fc3181fcad96fe1"
+  },
+  {
+    "file": "server/IRLMMO.Core/Combat/CombatRewardAuthority.cs",
+    "before": "0159b0250934dc33d08da83db659aa7745179eaa11fc7a1e25df6eef1db8bb8c",
+    "after": "886616131e07381be8c9a123510a63fd1ac302039843f0db26b24ff9420f2fa1"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/CreatureRangeZonePolicy.cs",
+    "before": "4874c04e4f4dc2587c5d137e04541a3d25cd0b6b5aa312e2df3e1dea9c0b99f8",
+    "after": "a7273b863ba1f078250d4cc6c4fe54b4647b7580f8c01f2bf9d6d6b8538d89a4"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/EnemyLootProfileCatalog.cs",
+    "before": "d4b9d6a088c7fe381dfd9e2f7e3cb5d101fe091690d473295eecab8163c3a65a",
+    "after": "0d1e3001cdd1801a2415995111d145d9c86f5e19811fa2b1b58bb9cdf995a953"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/PublishedWorld.cs",
+    "before": "",
+    "after": "0c8afbbd220755e91840b8eaf5c85417ef6fa4beff40709447fd1b649c8c4594"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/QuestExperiencePolicy.cs",
+    "before": "df8987c0fb0a3b4df304da93a7acf0ae305ba176829ff323d146bd92be2badbd",
+    "after": "332c406d4f8cde9fa95ab4113d99ec1889e3eca483a48efeac7013595fde9369"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/WorldObjectiveCatalog.cs",
+    "before": "d07ce2b9fd20f62b3ad78902668cd64c666cfba319b4a0bfd2aa572e4368bd6d",
+    "after": "94f604d67572e54eec19c858c32ff70f99a9b392d0566d58cc87ffc4439114f9"
+  },
+  {
+    "file": "server/IRLMMO.Core/Security/StaffRoleCatalog.cs",
+    "before": "7b6e70aa85d666fdb2c489b0ad9df5b2e0a42ba4921765f4852777cfc330822f",
+    "after": "ba8e56550a056cf125cab6b301a71b9ba0e638794b9eb76e26993e492d390fca"
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Progression/LifetimeProgressionService.Catalogue.cs",
+    "before": "321bbbf0c959e7dcc9496f32ace829e9b27f5a3144928b464f7e8ef50520d42f",
+    "after": "ec78cfd7244dba418db03beb8414b3f6233a510f1b6332a63a97905876fe8815"
+  },
+  {
+    "file": "server/IRLMMO.Tests/EditorWorldPublishingTests.cs",
+    "before": "",
+    "after": "540e5d0390bd2d7f525a5ebc5e83d5a92e7327182f1bab1d43e526c1f0ef7698",
+    "alternate": "2b65ecfcf56e22e5a9df264b10045dcb904873021e25d8999349c8e9179275cf"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/EditorNpcAvatar.cs",
+    "before": "",
+    "after": "f5f17112d92db0a7b591c66975d061852ae96fd66db99d5b69117be6c8471054"
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Party/PartyService.Mercenaries.cs",
+    "before": "da2da6760b341ff0dc929df30b0e86833fa4e4ffee79212d8bd0c07adb42e6ba",
+    "after": "7b358a2a13f655e0e74be432d40b04d58f06fcafaae260d4f313813d8b8aa4ac"
+  }
+]

@@ -1,0 +1,102 @@
+<UserControl x:Class="IRLMMO.GameEditor.SeasonWorkspace" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Foreground="#19334A" Background="#F3F7FA">
+ <UserControl.Resources>
+  <Style x:Key="LabelText" TargetType="TextBlock"><Setter Property="Margin" Value="4,12,4,5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#25445C"/></Style>
+  <Style TargetType="CheckBox"><Setter Property="Margin" Value="6,9,18,9"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+  <Style TargetType="TabItem"><Setter Property="Padding" Value="14,9"/></Style>
+ </UserControl.Resources>
+ <DockPanel Margin="12">
+  <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+   <ComboBox x:Name="Preset" SelectedIndex="0" Width="138" VerticalAlignment="Center" Margin="3"><ComboBoxItem Content="Frostlight Festival"/><ComboBoxItem Content="Valentine’s Day"/><ComboBoxItem Content="Easter"/><ComboBoxItem Content="Halloween"/><ComboBoxItem Content="Custom"/><ComboBoxItem Content="Christmas"/></ComboBox>
+   <Button Content="New event" Click="NewEvent" Margin="3" Padding="10,6"/>
+   <Button Content="Open draft" Click="OpenDraft" Margin="3" Padding="10,6"/>
+   <Button Content="Save draft" Click="SaveDraft" Margin="3" Padding="10,6"/>
+   <Button Content="Attach arena map" Click="EditArena" Margin="3" Padding="10,6"/>
+   <Button Content="Publish Frostlight" Click="PublishSeason" Margin="3" Padding="10,6" ToolTip="Apply the current schedule, visibility and linked content through the staff portal."/>
+   <Button Content="Export season…" Click="Export" Background="#17695F" Foreground="White" Margin="3" Padding="12,6"/>
+  </WrapPanel>
+  <Border DockPanel.Dock="Bottom" Background="#E1F1EF" Padding="11" Margin="0,8,0,0">
+   <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="#19584F"/>
+  </Border>
+  <TabControl x:Name="Tabs">
+   <TabItem Header="Schedule &amp; snowfall">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="18">
+      <TextBlock Text="Event details" FontSize="19" FontWeight="SemiBold"/>
+      <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+       <StackPanel Margin="0,0,10,0"><TextBlock Text="Name" Style="{StaticResource LabelText}"/><TextBox x:Name="EventName" MaxLength="80"/></StackPanel>
+       <StackPanel Grid.Column="1"><TextBlock Text="Event ID" Style="{StaticResource LabelText}"/><TextBox x:Name="EventId" MaxLength="48"/></StackPanel>
+      </Grid>
+      <WrapPanel><CheckBox x:Name="EnabledFlag" Content="Enable event"/><CheckBox x:Name="Staff" Content="Staff only"/><Button Content="Check schedule" Click="CheckTime" Padding="8,4" Margin="3"/></WrapPanel>
+      <TextBlock Text="Optional calendar window  ·  UTC" Style="{StaticResource LabelText}"/>
+      <WrapPanel>
+       <TextBlock Text="Start" VerticalAlignment="Center" Margin="4,4,8,4"/><DatePicker x:Name="Start" Width="148"/><TextBox x:Name="StartTime" Width="66" Margin="4,0,16,0"/>
+       <TextBlock Text="End" VerticalAlignment="Center" Margin="4,4,8,4"/><DatePicker x:Name="End" Width="148"/><TextBox x:Name="EndTime" Width="66" Margin="4,0,0,0"/>
+      </WrapPanel>
+      <TextBlock Text="Use 24-hour time (HH:mm). The start is inclusive and the end is exclusive. Clear either date for an open boundary." TextWrapping="Wrap" Margin="4,7" Foreground="#4B6276"/>
+      <Separator Margin="0,12"/>
+      <TextBlock Text="Falling snow" FontSize="19" FontWeight="SemiBold"/>
+      <DockPanel Margin="3,12,3,0">
+       <TextBlock DockPanel.Dock="Right" Text="{Binding ElementName=Snow,Path=Value,StringFormat={}{0:0}%}" Width="55" TextAlignment="Right"/>
+       <Slider x:Name="Snow" Minimum="0" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" IsMoveToPointEnabled="True"/>
+      </DockPanel>
+      <WrapPanel><CheckBox x:Name="World" Content="Overworld and villages"/><CheckBox x:Name="Home" Content="House yards"/><CheckBox x:Name="Guild" Content="Guild courtyard"/></WrapPanel>
+      <TextBlock Text="Interiors stay dry. Set the slider to zero to use seasonal artwork alone. The server controls the live calendar and audience." TextWrapping="Wrap" Margin="4" Foreground="#4B6276"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem Header="Community project">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel Margin="18">
+      <Border CornerRadius="6" Background="#E8F3F6" Padding="12" BorderThickness="1" BorderBrush="#C1DBE3">
+       <StackPanel>
+        <WrapPanel>
+         <Button Content="Sync from server" Click="PullSeason" Margin="0,0,8,6" Padding="12,6" Background="#176B70" Foreground="White"/>
+         <Button Content="Refresh progress" Click="RefreshTotals" Margin="0,0,8,6" Padding="12,6"/>
+        </WrapPanel>
+        <TextBlock x:Name="ServerHeading" FontWeight="SemiBold" FontSize="16" TextWrapping="Wrap"/>
+        <ProgressBar x:Name="ProjectMeter" Visibility="Collapsed" Height="12" Margin="0,7,0,3" Maximum="100" Foreground="#168375"/>
+        <TextBlock x:Name="ServerNote" TextWrapping="Wrap" Margin="0,4,0,0"/>
+       </StackPanel>
+      </Border>
+      <StackPanel x:Name="ProjectHost"/>
+     </StackPanel>
+    </ScrollViewer>
+   </TabItem>
+   <TabItem Header="Festival appearance">
+    <Grid Margin="10">
+     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="344"/></Grid.ColumnDefinitions>
+     <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FestivalFields" Margin="4,0,12,20"/></ScrollViewer>
+     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="FestivalSample" Margin="4,0,6,10"/></ScrollViewer>
+    </Grid>
+   </TabItem>
+   <TabItem Header="Seasonal artwork">
+    <Grid Margin="12"><Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition/></Grid.ColumnDefinitions>
+     <DockPanel Margin="0,0,10,0">
+      <TextBlock DockPanel.Dock="Top" Text="Outdoor assets" Style="{StaticResource LabelText}"/>
+      <ListBox x:Name="Keys" SelectionChanged="PreviewArt" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+     </DockPanel>
+     <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+       <TextBlock x:Name="KeyName" Style="{StaticResource LabelText}"/>
+       <Grid Background="#223D53"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Image x:Name="Original" Height="205" Margin="8"/><Image Grid.Column="1" x:Name="Alternate" Height="205" Margin="8"/>
+       </Grid>
+       <UniformGrid Columns="2"><TextBlock Text="Original" HorizontalAlignment="Center" Margin="6"/><TextBlock x:Name="ArtLabel" HorizontalAlignment="Center" Margin="6"/></UniformGrid>
+       <WrapPanel Margin="0,8"><Button Content="Import PNG…" Click="Import" Margin="3" Padding="9,6"/><Button Content="Snow on selected" Click="Dust" Margin="3" Padding="9,6"/><Button Content="Snow on all missing" Click="Fill" Margin="3" Padding="9,6"/><Button Content="Use original" Click="RemoveArt" Margin="3" Padding="9,6"/></WrapPanel>
+       <TextBlock Text="Snow tools create editable starting images from local art. Review each roof and yard. Import a matching PNG for finer details. Gear, pets and reward icons always stay in permanent packs." TextWrapping="Wrap" Margin="4" Foreground="#466074"/>
+      </StackPanel>
+     </ScrollViewer>
+    </Grid>
+   </TabItem>
+   <TabItem Header="Activities &amp; rewards">
+    <DockPanel Margin="18">
+     <TextBlock DockPanel.Dock="Top" Text="Link existing content" FontSize="19" FontWeight="SemiBold"/>
+     <TextBlock DockPanel.Dock="Top" Text="Choose a record or enter a server ID. Create the underlying content in its own editor. The server must validate each link and enforce availability and rewards." Margin="0,8" TextWrapping="Wrap"/>
+     <WrapPanel DockPanel.Dock="Top" Margin="0,8"><ComboBox x:Name="Kind" Width="150" SelectionChanged="ChooseKind" Margin="3"/><ComboBox x:Name="Target" Width="260" IsEditable="True" Margin="3"/><Button Content="Add link" Click="Link" Margin="3" Padding="10,5"/></WrapPanel>
+     <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Content="Remove selected link" Click="Unlink" Margin="0,8" Padding="10,5"/>
+     <ListBox x:Name="Links"/>
+    </DockPanel>
+   </TabItem>
+  </TabControl>
+ </DockPanel>
+</UserControl>

@@ -1,0 +1,34 @@
+{
+  "AdventureTravel.cs": [
+    [
+      "            var spot=new Cell(origin.X+delta.X,origin.Y+delta.Y);",
+      "            var spot=new Cell(Math.Clamp(origin.X,1,Math.Max(1,layout.Map.Width-2))+delta.X,\n                Math.Clamp(origin.Y,1,Math.Max(1,layout.Map.Height-2))+delta.Y);"
+    ]
+  ],
+  "DungeonExploration.cs": [
+    [
+      "markers=layout.Markers.Values.Where(Visible).Select(o=>{",
+      "markers=layout.Markers.Values.Where(o=>Visible(o) && (o.Kind!=10 || Available(o))).Select(o=>{"
+    ]
+  ],
+  "TestDungeonEndpoints.cs": [
+    [
+      "run.CanReach(obj, Math.Max(layout.Map.MetersPerTile, obj.AggroMeters))",
+      "run.CanReach(obj, Math.Max(layout.Map.MetersPerTile * (layout.Map.Zone==null ? 1 : 2), obj.AggroMeters))"
+    ]
+  ],
+  "FrostlightShop.cs": [
+    [
+      "object Page(string text)=>new{text,choices};",
+      "object Page(string text)=>new{text,choices,canTrade=Frostlight.Active(now,true)};"
+    ],
+    [
+      "parts[0]==\"winter\" && parts[1]==\"buy\" && Costs",
+      "parts[0]==\"winter\" && (parts[1]==\"buy\" || parts[1]==\"order\") && Costs"
+    ],
+    [
+      "        var names=await db.ItemDefinitions",
+      "        // Use the standard vendor offer format while keeping the seasonal wallet separate from Gold.\n        // Older builds still use the paged dialogue below.\n        if(choice==\"winter:shop\" || parts is [\"winter\",\"order\",..]){\n            var items=await db.ItemDefinitions.AsNoTracking().Where(i=>i.IsEnabled && i.Id.StartsWith(Prefix))\n                .Select(i=>new { i.Id,i.Name,i.Description,i.IconKey,i.Rarity })\n                .ToDictionaryAsync(i=>i.Id,ct);\n            var offers=new List<object>();\n            foreach(var pair in Costs){\n                if(!items.TryGetValue(Prefix+pair.Key,out var product))continue;\n                offers.Add(new {\n                    offerKey=pair.Key,offerVersionToken=$\"winter:order:{pair.Key}:{balance?.RowVersion??0}:{Guid.NewGuid():N}\",\n                    itemDefinitionId=product.Id,displayName=product.Name,product.Description,product.IconKey,product.Rarity,\n                    currencyType=\"Tokens\",unitPrice=pair.Value,grantedQuantity=1,maximumPurchaseQuantity=1\n                });\n            }\n            return new {catalogue=new {npcDefinitionId=\"adventure.frostlight_market_preview.merchant\",\n                tokenBalance=amount,canSell=false,offers,notice}};\n        }\n        var names=await db.ItemDefinitions"
+    ]
+  ]
+}

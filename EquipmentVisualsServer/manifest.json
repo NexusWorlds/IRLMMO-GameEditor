@@ -1,0 +1,32 @@
+[
+  {
+    "file": "server/IRLMMO.Tests/EquipmentVisualTests.cs",
+    "before": "",
+    "after": "6ea21e122e6e118ec497caae097dec4e62944082d4d2c137e795e59e91f1c10d"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/EditorSnapshotEndpoints.cs",
+    "before": "d69d91df235563f73feec0c9ff2673073b949934735163e66f5f798bf4e57f31",
+    "after": "52c168bb997e1ab307c3897934600ff96992addcff6a36b3e38975597755d4d0"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldCatalogue.cs",
+    "before": "05ac16a5e8bd65218642c00699dba9d15704fe5318bdd6273748f8a3c006c45c",
+    "after": "eb90a120564943e7d93ffe99112926c3175c529be20f6e36c5aa0690b1440e4a"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldContract.cs",
+    "before": "84d132adf7379409ceccbf70c8eacd39f5a6ed73ea316a686b6f614f668dded5",
+    "after": "2088e4c763b64c694f9513bbcec6ccdcf857142969fe1c162475fb129153c685"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldCreation.cs",
+    "before": "fdfd300eda55d59744a4639bfe4ca1f34af4919c85f72f585fafd1de266a2d0a",
+    "after": "9008e674b32e430807a3ce1397de0dcf0dc4e0d4bf2e2aee61b12d50ae7c41ba"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldMutation.cs",
+    "before": "0c9eb7bf3039ba12a8f18bbbc5d68bde3803ef58352305ba06e9401914bac3f8",
+    "after": "8abd59d575c98e51cc8c549cc6dddd7836fec75a9de01e5a82efbf356f3a0e0d"
+  }
+]

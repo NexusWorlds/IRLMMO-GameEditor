@@ -1,0 +1,1224 @@
+{
+  "format": "irlmmo.tutorials",
+  "version": 1,
+  "tutorials": [
+    {
+      "id": "guided_intro",
+      "name": "Combat basics",
+      "screen": "combat_training",
+      "event": "intro",
+      "classId": "*",
+      "mode": "guided",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "header",
+          "text": "The dummy waits for your move. In real combat, these timers keep running. We'll use borrowed skills and supplies. {rewards}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "target_health",
+          "text": "This is your target's health. Bring it to zero to win. In a group of enemies, check your selected target before every move.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "player_health",
+          "text": "This is your health. At zero you're defeated in the field. Here the dummy stops at 1 HP, and you leave with your real health untouched.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "resource",
+          "text": "This is your mana. Spells spend it. In this drill your fallback restores some so you can always keep going.",
+          "title": "",
+          "button": "Next",
+          "condition": "mana",
+          "action": false
+        },
+        {
+          "target": "enemy_cast",
+          "text": "The cast bar under the enemy's health shows its move and time left. Watch the bar fill as the attack approaches.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "enemy_focus",
+          "text": "This portrait shows who the enemy is aiming at. That's you. The ring counts down to the hit.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "Look up here for the incoming attack, its target or hint, and how long you have to react.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "grid",
+          "text": "The first three buttons are combat abilities. The next two are utilities. Hold an icon for details. Some moves are on loan for this lesson.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "retreat",
+          "text": "Retreat opens training options. Leave or restart any time. In a real fight retreat takes time and an enemy may interrupt it.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "class_intro",
+      "name": "Class training introduction",
+      "screen": "combat_training",
+      "event": "intro",
+      "classId": "*",
+      "mode": "class",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "grid",
+          "text": "We'll go straight to your {className} moves. Skills and supplies are on loan, and the dummy waits for you. {rewards}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "potion_intro",
+      "name": "Practice potion",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "training_tonic",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "{potionIntro}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "after_potion",
+      "name": "Health after potion",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "guided",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You drank the practice potion and the dummy hit back. You now have {health}/100 HP. Watch your health after each exchange.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_warrior",
+      "name": "warrior class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warrior",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Watch the Edge count and your last move family here. {principle}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_mage",
+      "name": "mage class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "mage",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "These two slots hold Cinder and Rime. {principle}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_hunter",
+      "name": "hunter class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "hunter",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "This line shows your companion's health and orders. Look for an opening on the enemy before using Take the Gap.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your practice {companion}. Its gold health bar is separate from yours. Give it a target before starting your attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_priest",
+      "name": "priest class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "priest",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "The stars at your feet track Grace. Damage and healing missing health build it. At three, your next effective heal is stronger.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_paladin",
+      "name": "paladin class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "paladin",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Your Oath and shield indicator sit at your feet. Strikes build Oath. At three, a ward or heal can spend it for a stronger effect.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_bard",
+      "name": "bard class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "bard",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Your notes appear here in order. Play three to complete a phrase. The same notes can have different effects in each Harmony.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "harmony",
+          "text": "You start in Dissonant Harmony. Finish a phrase before shifting, or you'll lose the notes you've played.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "phrases",
+          "text": "PHRASES opens your phrasebook in a fight. It lists the note order and the effects for each Harmony.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_necromancer",
+      "name": "necromancer class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "necromancer",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "This line shows your skeleton's health and current orders. {principle}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your practice {companion}. Its gold health bar is separate from yours. Give it a target before starting your attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_chloromancer",
+      "name": "chloromancer class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "chloromancer",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Lifeweave tracks damage here. In combat, every six damage triggers party healing. The drill shows the count and uses practice health.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_warlock",
+      "name": "warlock class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "warlock",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Watch this line for your demon's health and orders. {principle}",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "companion",
+          "text": "This is your practice {companion}. Its gold health bar is separate from yours. Give it a target before starting your attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mechanic_dark_knight",
+      "name": "dark knight class mechanic",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": 2,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "This line tracks Corruption. Some moves build it and others bring it down. Leave room for your next attack.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "resource",
+          "text": "The bar under your health fills as Corruption rises. Watch it after Corrupting Strength and again after Contain.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "focus_orders",
+      "name": "Companion focus",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": 3,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Focus now names the training dummy. In a fight, check this line after giving an order so you know which enemy your companion is attacking.",
+          "title": "",
+          "button": "Next",
+          "condition": "focused",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_draw_rime",
+      "name": "mage draw rime",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_draw_rime",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Cinder is in the first slot. Add Rime next to make Pale Steam.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_knot_the_weave",
+      "name": "mage knot the weave",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_knot_the_weave",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Two Cinders are ready. Knot them to start a burn, then look for its icon on the dummy.",
+          "title": "",
+          "button": "Next",
+          "condition": "two_cinders",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Both slots are full. Knot the Weave uses both threads and clears these slots for the next pair.",
+          "title": "",
+          "button": "Next",
+          "condition": "not_two_cinders",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "mage_combust_the_braid",
+      "name": "mage combust the braid",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "mage_combust_the_braid",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "This icon is Scorching Braid. Combust needs a burning target. Use it while the effect is still active.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "hunter_take_the_gap",
+      "name": "hunter take the gap",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_take_the_gap",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "This mark is your opening. In a fight, land Take the Gap before the timer runs out. The mark disappears when you use it.",
+          "title": "",
+          "button": "Next",
+          "condition": "opening",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "priest_mend",
+      "name": "priest mend",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "priest_mend",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You're at {health}/100 HP. Mend restores missing health. In a group, check each ally's bar before choosing who to heal.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "All three Grace marks are full. Mend will spend them when it restores health.",
+          "title": "",
+          "button": "Next",
+          "condition": "grace_full",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Mend builds Grace when it restores missing health. Check the marks again after the cast.",
+          "title": "",
+          "button": "Next",
+          "condition": "grace_not_full",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "paladin_guardians_verdict",
+      "name": "paladin guardians verdict",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_guardians_verdict",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Valiant Strike built Oath and exposed the target. Guardian's Verdict gets a bonus if it lands in that window. Watch its button timer.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "paladin_aegis_ward",
+      "name": "paladin aegis ward",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_aegis_ward",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "You have three Oath. Aegis Ward can spend them to strengthen your shield. Cast before the hit lands.",
+          "title": "",
+          "button": "Next",
+          "condition": "oath_full",
+          "action": false
+        },
+        {
+          "target": "mechanic",
+          "text": "Guardian's Verdict gives Aegis Ward a brief bonus. You can ward before Oath is full when a heavy hit is coming.",
+          "title": "",
+          "button": "Next",
+          "condition": "oath_not_full",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "bard_third_note",
+      "name": "bard third note",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "bard_third_note",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "mechanic",
+          "text": "Root is in the phrase bar. Third then Fifth completes Swaying Measure.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "bard_shift_the_harmony",
+      "name": "bard shift the harmony",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "bard_shift_the_harmony",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "harmony",
+          "text": "Dissonant Swaying Measure hurt the dummy and reduced its accuracy. Now switch Harmony and try the same three notes again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "necromancer_soul_spear",
+      "name": "necromancer soul spear",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_soul_spear",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "This is Wither. It keeps damaging the target. In combat, Soul Spear gets a bonus if Wither is still active when the spell lands.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloromancer_thorn_lance",
+      "name": "chloromancer thorn lance",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_thorn_lance",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "effects",
+          "text": "Withering Seed is active here. Its ongoing damage counts toward Lifeweave while you attack or heal.",
+          "title": "",
+          "button": "Next",
+          "condition": "dot",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "chloromancer_green_mend",
+      "name": "chloromancer green mend",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "chloromancer_green_mend",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_health",
+          "text": "You're at {health}/100 HP. Use Green Mend for one injured ally. Use Canopy Pulse when several need healing.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warlock_lifepledge",
+      "name": "warlock lifepledge",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_lifepledge",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "enemy_focus",
+          "text": "The target portrait has changed to your demon. Lifepledge spends your health to shield it. Check your own health before using it.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "warlock_veinburn",
+      "name": "warlock veinburn",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_veinburn",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "companion",
+          "text": "The shield bar belongs to your demon. Veinburn also costs health in a real fight. Use Dread Spark when it's unsafe to channel.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "dark_knight_contain",
+      "name": "dark knight contain",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "dark_knight_contain",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "resource",
+          "text": "Check how far Corruption has climbed. Contain brings it down so you have room to attack again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "heavy_tell",
+      "name": "Incoming heavy swing",
+      "screen": "combat_training",
+      "event": "before_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "enemy_cast",
+          "text": "Heavy Tell is the dummy's heavy swing. Find its cast bar here. In a real fight you need to react before the timer reaches zero.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "Check the target here. This attack is aimed at your demon. Watch the time left and protect it before the hit.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy_pet",
+          "action": false
+        },
+        {
+          "target": "incoming",
+          "text": "The same attack appears here because it's aimed at you. Check the time left before choosing your response.",
+          "title": "",
+          "button": "Next",
+          "condition": "heavy_player",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "heavy_warning",
+      "name": "Heavy Tell warning",
+      "screen": "combat_training",
+      "event": "heavy_warning",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "warning",
+          "text": "This warning flashes as the enemy commits. The cast bar stays visible after the warning fades.",
+          "title": "{mentor} · Heavy Tell",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "required_action",
+      "name": "Required ability",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "{actionInstruction}",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "first_cast",
+      "name": "Your cast bar",
+      "screen": "combat_training",
+      "event": "first_cast",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "player_cast",
+          "text": "You've committed to {moveName}. This is your cast bar. Your move resolves when this timer runs out.",
+          "title": "{mentor} · Your cast",
+          "button": "Continue",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "channeling",
+      "name": "Channeling",
+      "screen": "combat_training",
+      "event": "channeling",
+      "classId": "warlock",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "feedback",
+          "text": "Watch the tick count and timer here. A channel takes time, so check the enemy's cast before you start. The drill combines the damage at the end.",
+          "title": "{mentor} · Channeling",
+          "button": "Continue",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "first_result",
+      "name": "First action result",
+      "screen": "combat_training",
+      "event": "after_first_move",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "feedback",
+          "text": "Your move resolved and the dummy answered. This line shows the result. Recovery briefly delays your next move.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        },
+        {
+          "target": "last_slot",
+          "text": "The shaded timer shows when a move will be ready. During a longer cooldown, pick a different ready move.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_bard",
+      "name": "bard recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "bard",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "harmony",
+          "text": "In Concordant Harmony, Swaying Measure protected your party. Choose the mode you need before you start the next phrase.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_dark_knight",
+      "name": "dark_knight recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "dark_knight",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "resource",
+          "text": "Contain lowered your Corruption. Check the bar before building it again.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "finish_mage",
+      "name": "mage recap",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "mage",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "target_health",
+          "text": "Combust used up the burn. To use it again, draw two Cinders and knot them first.",
+          "title": "",
+          "button": "Next",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "free_finish",
+      "name": "Finish the fight",
+      "screen": "combat_training",
+      "event": "free_finish",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "target_health",
+          "text": "Finish the fight on your own. Tap a move during recovery to queue it next. Watch the incoming attacks and get the dummy to zero.",
+          "title": "{mentor} · Your turn",
+          "button": "Fight",
+          "condition": "",
+          "action": false
+        }
+      ]
+    },
+    {
+      "id": "ally_target",
+      "name": "Choose a target",
+      "screen": "combat_training",
+      "event": "ally_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "Tap your highlighted character to cast {moveName} on yourself. In a group, tap the highlighted ally you want to help.",
+          "title": "{mentor} · Choose a target",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "companion_target",
+      "name": "Focus Target",
+      "screen": "combat_training",
+      "event": "companion_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "Tap Focus Target to send your {companion} after the selected dummy. In combat, this tray also lets you recall your companion.",
+          "title": "{mentor} · Focus Target",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "tonic_target",
+      "name": "Drink practice potion",
+      "screen": "combat_training",
+      "event": "tonic_target",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "interaction",
+          "text": "{potionDrink}",
+          "title": "{mentor} · Healing potion",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_training_tonic",
+      "name": "Action: training tonic",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "training_tonic",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "{potionOpen}",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_paladin_valiant_strike",
+      "name": "Action: paladin valiant strike",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "paladin_valiant_strike",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Use Valiant Strike to set up Guardian's Verdict. Have your shield ready for the follow-up.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_warlock_lifepledge",
+      "name": "Action: warlock lifepledge",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_lifepledge",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Tap Lifepledge to shield your demon. This practice cast costs 10 HP. In combat the cost depends on your health.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_hunter_pet_commands",
+      "name": "Action: hunter pet commands",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_pet_commands",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Select the enemy you want your companion to attack. The dummy is already selected. Tap {moveName} to open the command tray.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_necromancer_command_undead",
+      "name": "Action: necromancer command undead",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "necromancer_command_undead",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Select the enemy you want your companion to attack. The dummy is already selected. Tap {moveName} to open the command tray.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_warlock_command_demon",
+      "name": "Action: warlock command demon",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "warlock_command_demon",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Select the enemy you want your companion to attack. The dummy is already selected. Tap {moveName} to open the command tray.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    },
+    {
+      "id": "action_hunter_trick_shot",
+      "name": "Action: hunter trick shot",
+      "screen": "combat_training",
+      "event": "required_action",
+      "classId": "*",
+      "mode": "*",
+      "step": -1,
+      "move": "hunter_trick_shot",
+      "enabled": true,
+      "frames": [
+        {
+          "target": "required_slot",
+          "text": "Use Trick Shot to interrupt the dummy's Heavy Tell before it lands. In live combat, save it for a dangerous interruptible cast; it can be dodged.",
+          "title": "{mentor} · {moveName}",
+          "button": "",
+          "condition": "",
+          "action": true
+        }
+      ]
+    }
+  ]
+}

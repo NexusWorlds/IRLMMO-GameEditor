@@ -1,0 +1,39 @@
+IRLMMO | Dungeon quests and timed rescues | Editor 0.51.0
+
+GameServer PC only. Requires Editor Pass 1 R2, Pass 2 and Pass 3 in order.
+Extract this ZIP to a new folder under D:\IRLMMO\_Patches outside the server
+repository. Run Install-and-test.cmd with the .NET 10 SDK available. The
+default checkout is D:\IRLMMO\IRLMMO.GameServer. The installer checks every
+file before writing, saves backups and runs the Release API build and server
+tests. A build or test failure rolls back the source changes from this run.
+
+Wait for "Dungeon Quests API build and tests passed." If anything fails,
+do not deploy. Keep your source and send the first error or unexpected filename.
+The installer does not publish a map, restart a service or deploy a build.
+No database migration. Keep one Finder authority. Deploy between runs.
+
+To publish your own content, use Editor 0.51.0 and a valid existing dungeon
+unlock quest. Export the dungeon with the linked quests and artwork. Copy
+the full ZIP to server/IRLMMO.Api/PublishedDungeons/<dungeon-id>.zip on
+the server only. Replace the previous export for the same ID. Rebuild and
+test with the map present before deploying through your normal process.
+The new features require format 9. Keep private dungeon data off clients.
+Use Android 693 and Windows 0.0.101 for the new tracker and prompts.
+
+Place a Rescue or Quest item from Tools. Set Respawn delay (seconds) in
+Selection. Zero is once per run. 1 through 86400 returns the object for the
+whole party. Each new use can count until the target is met. Quest items
+do not consume inventory space. Chests keep their once-per-run limit.
+
+Choose a quest objective, dungeon, placement or group and amount. Use one
+dungeon per quest and unique quest IDs. Players should accept before using
+one-time objects. Members inside with the active quest share progress.
+A placed giver supports one local quest per map. Link it on that NPC and
+use the same NPC for turn-in. A local quest with Complete dungeon turns
+in automatically on completion. Use an existing outside NPC for persistent
+quests with XP or item rewards. Keep IDs stable for active quests.
+
+Smoke test with two players. Accept the quest together, collect one book,
+check both trackers, retry early, then collect it again after the delay.
+Verify independent turn-in and no extra inventory item. Test the rescue,
+switch, checkpoint, chest and successful exit in the same run.

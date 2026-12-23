@@ -1,0 +1,25 @@
+IRLMMO Test Dungeon | Windows 0.0.105 | Android Alpha 0.1.164 (697)
+
+Install after Dungeon Gathering on the GameServer PC. The editor ZIP is
+embedded in this patch. No re-export, database migration or portal upload.
+Let existing groups finish and leave before deploying the new layout.
+
+1. Extract into a new folder under D:\IRLMMO\_Patches outside the repo.
+2. Run Install-and-test.cmd. Requires .NET 10 and the server checkout in
+   D:\IRLMMO\IRLMMO.GameServer. The installer verifies versions and the
+   archive, backs up changed sources, builds Release and runs the tests.
+   If it stops, do not deploy. Keep the first error and any backup folder.
+3. Wait for "Test Dungeon API build and tests passed." Deploy separately
+   and use the updated clients. Older staff clients will be asked to update.
+   A new client on an older server still loads the old bundled staff room.
+
+Test staff entry and Dungeon Finder separately. The staff shortcut requires
+verified MFA and a staff role. It uses private in-memory progress, real
+server rewards and normal gathering requirements. Use a test character.
+Finder keeps the Tavern unlock, the same dungeon ID and the exported party
+settings. Check that only one Test Dungeon appears.
+
+Accept Kill Bob from Phil, walk onto the switch, defeat Bob and return to
+Phil. Revisit the upper right corner for the chest after turn-in. Check both
+directions of the teleporter, the rescue fade and both gathering games.
+The two shared nodes have one charge per run. Check the exit south of spawn.

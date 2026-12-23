@@ -1,0 +1,32 @@
+[
+  {
+    "path": "server/IRLMMO.Api/Endpoints/SeasonPublication.cs",
+    "file": "SeasonPublication.cs",
+    "before": "75383067833D7761E1630BAB1DAF4CC7AD0B515C3E12FB55040FAB1DE8CC82B9",
+    "after": "1B7DEFE0E2DF1940DF769EC796ED036B319C23F6FFFA2C6C06442BDDCB72C03F"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ProjectEconomy.cs",
+    "file": "ProjectEconomy.cs",
+    "before": "560DC02C40F1AEDF4405CDBD7E30EB0D9813A2FD59A363597B2533A622F5BD39",
+    "after": "7141A6F1805946B6A8F2E4AB47DBD307CDCE51DB9DA8BA68A42B8FBD750E43E8"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/SeasonDownload.cs",
+    "file": "SeasonDownload.cs",
+    "before": null,
+    "after": "B6B7167F0DFA6EC0C93E990481B39348B64218424ADE2F811B3D55B8EF4683DE"
+  },
+  {
+    "path": "server/IRLMMO.Admin/Pages/SeasonDownload.cshtml",
+    "file": "SeasonDownload.cshtml",
+    "before": null,
+    "after": "D0FE966757CD94AFD5005FC47490B00B861D9AEC6B8630FEA40012111D84A797"
+  },
+  {
+    "path": "server/IRLMMO.Admin/Pages/SeasonDownload.cshtml.cs",
+    "file": "SeasonDownload.cshtml.cs",
+    "before": null,
+    "after": "F4C48B9D32CB4AD15916D8436D47ED8F27F3E777E9FD03F3085E4C08AC680844"
+  }
+]

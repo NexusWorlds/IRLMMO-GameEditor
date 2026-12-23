@@ -1,0 +1,6 @@
+{
+  "find": "            @if (access.CanManageRoles)\n            {\n                <a asp-page=\"/Staff/Index\">Staff</a>\n                <a asp-page=\"/Roles/Index\">Roles</a>\n            }",
+  "replace": "            @if (access.CanTestDungeons)\n            {\n                <a asp-page=\"/DungeonTesting\" title=\"Prepare a one-hour upload code or review testing access\">Dungeon testing</a>\n            }\n            @if (access.CanManageRoles)\n            {\n                <a asp-page=\"/Staff/Index\">Staff</a>\n                <a asp-page=\"/Roles/Index\">Roles</a>\n            }",
+  "context": "<nav aria-label=\"Staff navigation\">",
+  "marker": "/DungeonTesting"
+}

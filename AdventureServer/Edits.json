@@ -1,0 +1,117 @@
+[
+  {
+    "file": "TestDungeonLayout",
+    "before": "Room[]? Rooms=null);",
+    "after": "Room[]? Rooms=null, AdventureZone? Zone=null);"
+  },
+  {
+    "file": "TestDungeonLayout",
+    "before": "if (package.FormatVersion is < 2 or > 9",
+    "after": "if (Map.Zone!=null || Map.Objects.Any(o=>o.Passage?.ToMap!=null))\n        {\n            if(package.FormatVersion!=10 || !Map.ExplorationEnabled || Map.Width>256 || Map.Height>256 ||\n               Map.Tiles.Length>24576 || Map.Objects.Length>512 ||\n               Map.Zone is {} z && (z.HardCap is <5 or >50 || z.SoftCap<1 || z.SoftCap>z.HardCap))\n                throw new InvalidDataException(\"Invalid linked map size, version or population settings.\");\n        }\n        if (package.FormatVersion is < 2 or > 10"
+  },
+  {
+    "file": "PublishedDungeonCatalog",
+    "before": "GetInt32() is <1 or >9 ||",
+    "after": "GetInt32() is <1 or >10 ||"
+  },
+  {
+    "file": "PublishedDungeonCatalog",
+    "before": "if(w is <1 or >16384",
+    "after": "if(root.GetProperty(\"formatVersion\").GetInt32()==10 &&\n                   (pixels+(long)w*h>4194304 || art.Values.Sum(a=>(long)a.Length)>6291456 || map.Length+linked.Length>4194304))\n                    throw new InvalidDataException(\"Reduce linked map artwork or data.\");\n                if(w is <1 or >16384"
+  },
+  {
+    "file": "DungeonExploration",
+    "before": "int RespawnSeconds=0);",
+    "after": "int RespawnSeconds=0,string? ToMap=null);"
+  },
+  {
+    "file": "DungeonExploration",
+    "before": "if(!Map.Objects.Any(x=>x.Id==p.Landing",
+    "after": "if(p.ToMap!=null)\n                {\n                    if(p.ToMap==Map.Id || string.IsNullOrWhiteSpace(p.ToMap) || string.IsNullOrWhiteSpace(p.Landing) ||\n                       p.ReturnTrip || p.Automatic || !o.Interactable)\n                        throw new InvalidDataException(\"Invalid linked destination \"+o.Name);\n                }\n                else if(!Map.Objects.Any(x=>x.Id==p.Landing"
+  },
+  {
+    "file": "DungeonExploration",
+    "before": "var cell=o==source?layout.Markers",
+    "after": "if(p.ToMap!=null)return false;\n        var cell=o==source?layout.Markers"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "public bool Listed => !Closed",
+    "after": "internal string MapToken {get;set;} = Guid.NewGuid().ToString(\"N\");\n    internal bool Linked => Dungeon.Layout.Map.Zone!=null || Dungeon.Layout.Markers.Values.Any(o=>o.Passage?.ToMap!=null);\n    internal Dictionary<string,DungeonFinderInstance> Visits {get;set;} = [];\n    internal Dictionary<string,DungeonClaims> SavedClaims {get;set;} = [];\n    public bool Listed => !Linked && !Closed"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "        if(Arrived.Remove(id",
+    "after": "        if(Linked)\n        {\n            AdventureTravel.Remove(this,id);\n            foreach(var prior in Visits.Values.Where(v=>v!=this))\n            {\n                prior.Arrived.Remove(id);\n                prior.Humans.Remove(id);\n                prior.Roster.Remove(id);\n                prior.Assistants.RemoveAll(a=>a.SummonerCharacterId==id);\n            }\n            if(id==Leader)Leader=Roster.Keys.FirstOrDefault(other=>other!=id);\n        }\n        if(Arrived.Remove(id"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "Assigned.Clear();",
+    "after": "Assigned.Clear();\n        AdventureTravel.Reset();"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "instance.Claims=run.Claims??new();",
+    "after": "instance.Claims=run.Claims??new();\n            instance.SavedClaims=run.OtherMaps??new();"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "instance.PremadeAssistants.ToArray())).ToArray();",
+    "after": "instance.PremadeAssistants.ToArray(),\n                instance.SavedClaims.Count==0?null:instance.SavedClaims)).ToArray();"
+  },
+  {
+    "file": "DungeonFinderRegistry",
+    "before": "Guid[]? PremadeAssistants=null);",
+    "after": "Guid[]? PremadeAssistants=null, Dictionary<string,DungeonClaims>? OtherMaps=null);"
+  },
+  {
+    "file": "DungeonFinderEndpoints",
+    "before": "dungeons = accessible.Select",
+    "after": "dungeons = accessible.Where(d=>d.Layout.Map.Zone?.Entry!=false).Select"
+  },
+  {
+    "file": "DungeonFinderEndpoints",
+    "before": "unlocked.Where(d=>(selected!=null||!d.Private)",
+    "after": "unlocked.Where(d=> (d.Layout.Map.Zone==null || (selected==d.Id && d.Layout.Map.Zone.Entry)) && (selected!=null||!d.Private)"
+  },
+  {
+    "file": "DungeonFinderEndpoints",
+    "before": "private static async Task<PublishedDungeon[]> UnlockedAsync",
+    "after": "internal static async Task<PublishedDungeon[]> UnlockedAsync"
+  },
+  {
+    "file": "DungeonFinderEndpoints",
+    "before": "        var policies=PublishedDungeonCatalog.All.ToDictionary(d=>d.Id,d=>d.Layout.Map.PartyPolicy);",
+    "after": "        // Public maps accept exactly the consenting party. Never fill spare seats with strangers.\n        foreach(var ticket in ready.ToArray())\n        {\n            var zone=PublishedDungeonCatalog.All.FirstOrDefault(d=>d.Id==ticket.SelectedDungeonId && d.Layout.Map.Zone!=null);\n            if(zone==null)continue;\n            ready.Remove(ticket);\n            if(zone.Layout.Map.Zone?.Entry!=true || !ticket.Choices.Contains(zone.Id) || ticket.ReadyCheck?.Complete==false)continue;\n            var people=ticket.HumanIds().Distinct().ToArray();\n            if(people.Length is <1 or >5 || people.Any(DungeonFinderRegistry.Assigned.ContainsKey))continue;\n            var roster=await db.Characters.AsNoTracking().Where(c=>people.Contains(c.Id))\n                .ToDictionaryAsync(c=>c.Id,c=>new DungeonFinderCharacter(c.Name,c.AvatarAppearanceJson),ct);\n            if(roster.Count!=people.Length)continue;\n            var hires=partyByOwner[ticket.OwnerId].Assistants.Where(a=>ticket.AssistantIds?.Contains(a.Id)==true).ToArray();\n            var room=new DungeonFinderInstance(zone,roster,assistants:hires){Leader=ticket.OwnerId};\n            room.PremadeAssistants.UnionWith(hires.Select(a=>a.Id));\n            foreach(var candidate in ticket.Members.Where(m=>roster.ContainsKey(m.CharacterId)))room.Humans[candidate.CharacterId]=candidate;\n            foreach(var player in people)DungeonFinderRegistry.Assigned.Add(player,room);\n            ClearTicket(ticket);\n            DungeonFinderRegistry.Tickets.RemoveAll(t=>t.OwnerId==ticket.OwnerId);\n            changed=true;\n        }\n        var policies=PublishedDungeonCatalog.All.ToDictionary(d=>d.Id,d=>d.Layout.Map.PartyPolicy);"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "bool DownloadTestDungeon = false);",
+    "after": "bool DownloadTestDungeon = false, int MapLinks = 0, string? MapToken = null);"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "            if (request.Action != \"enter\" && (request.RunId",
+    "after": "            if(publicRun && instance.Linked && request.Action!=\"leave\")\n            {\n                if(request.MapLinks!=1)return Error(\"Update your client to visit linked maps.\");\n                if(request.Action!=\"enter\" && request.MapToken!=instance.MapToken)\n                    return Results.Ok(new {runId=instance.Id,mapChanged=true});\n            }\n            if ((request.Action != \"enter\" && !(publicRun && instance.Linked && request.Action==\"leave\")) && (request.RunId"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "            run.Viewer=character.Id;",
+    "after": "            run.Viewer=character.Id;\n            if(publicRun && layout.Map.Zone!=null && request.Action!=\"leave\")\n                await AdventureTravel.Presence(db,instance,character.Id,now,ct);"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "                case \"use\":",
+    "after": "                case \"use\":\n                    if(request.TargetId is {} marker && layout.Markers.TryGetValue(marker,out var portal) &&\n                       portal.Kind==7 && portal.Passage?.ToMap!=null)\n                    {\n                        if(!publicRun || instance==null)return Error(\"Use the finder to test linked maps.\");\n                        var issue=await AdventureTravel.Cross(db,instance,run,character.Id,portal,ct);\n                        if(issue!=null)return Error(issue);\n                        return Results.Ok(new {runId=instance.Id,mapChanged=true});\n                    }"
+  },
+  {
+    "file": "TestDungeonEndpoints",
+    "before": "        members = instance?.Arrived.Where(member => member.Key != characterId && !member.Value.Completed)\n            .Select(member => new { characterId = member.Key, name = instance.Roster[member.Key].Name, appearance = instance.Roster[member.Key].Appearance,\n                positionXCm = (int)Math.Round(member.Value.XCm), positionYCm = (int)Math.Round(member.Value.YCm),\n                facingDegrees = member.Value.FacingDegrees }),",
+    "after": "        mapToken = instance?.Linked==true ? instance.MapToken : null,\n        members = instance==null ? null : AdventureTravel.Members(instance,characterId,run,includePackage),"
+  },
+  {
+    "file": "PublishedDungeonCatalog",
+    "before": "        var pkg=new DungeonPackage(Encoding.UTF8.GetString(map)",
+    "after": "        if(root.GetProperty(\"formatVersion\").GetInt32()==10 && (long)map.Length+linked.Length>4194304)\n            throw new InvalidDataException(\"Reduce linked map data.\");\n        var pkg=new DungeonPackage(Encoding.UTF8.GetString(map)"
+  }
+]

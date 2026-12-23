@@ -1,0 +1,23 @@
+IRLMMO | Client Pack Publishing | Game Editor 0.59.0
+
+Install on the GameServer PC with World Publishing R2 and the existing client feed installed. This patch is for the single API and Admin instance in the standard Docker Compose deployment. It requires the .NET 10 SDK.
+
+1. Extract the entire ZIP into its own folder under D:\IRLMMO\_Patches, outside the checkout. Keep a copy of the current server checkout and live feed.
+2. Run Install-and-test.cmd. The default checkout is D:\IRLMMO\IRLMMO.GameServer. For another checkout use Install-ClientPacks.ps1 -ServerRoot with the full path. Add -CheckOnly for a read-only preflight.
+3. The installer checks expected source revisions, backs up changed files and adds the release folder to deploy/docker-compose.yml. The API serves it read-only. Admin writes approved releases. The offline checks use temporary signing keys and scratch files. API and Admin must build and the complete server tests must pass, including SourceSizeBudgetTests. The installer restores its changes on failure. Keep the error and do not deploy if it fails.
+4. After success, redeploy and recreate both services, API first, then Admin. Sign in again. A restart of an old container will not apply new mounts.
+5. In the existing Release Manager, confirm that the active signed Windows app matches the target version. Verify the Android Play build and any published version limits. The sibling IRLMMO.DesktopReleases folder must have manifest.json, windows-public.pem and android-content-public.pem. Use the existing trusted public keys. Never copy a private key to the server. Restrict the staff portal to trusted access and use HTTPS. Do not run simultaneous publishers.
+
+USING THE EDITOR
+
+The Owner has access by default. An Owner can grant Publish client packs under Roles > Administrator independently of Publish world content. Staff Portal > Editor snapshot > Create pack code requires MFA. Codes last 15 minutes. A new pack code replaces the old one. The server checks access on every request.
+
+Use Releases > Release overview. Direct to server contains world records and the separate Send to Test route. Client packs contains supported artwork, UI, audio and tutorials. Manual integration covers structural changes, new logic and app builds.
+
+For client packs, first use Build setup to confirm the exact shipped Android bundle and Windows release baselines. Do this once per build. Prepare content > Prepare preview checks 26 files. Review and Generate release to create the signed Feed ZIP locally. Transfer & verify selects it automatically. Enter your portal address and pack code and choose Upload & validate. Review both platforms before you confirm. Cancel leaves the live release unchanged. Only signed combined content is accepted. An empty override list restores that platform to its bundled content.
+
+The staging copy stays private in the Admin container. An interrupted transfer can resume with the same staff account and ZIP. Get a fresh code if needed. Staged copies expire after 45 minutes of inactivity, are cleared on subsequent requests and can be discarded. A recreated container needs a fresh upload. The API download checks run automatically after publication. Use Live status after timeouts. Verify downloads retries both checks. These checks cover the internal game API. Also test device login, restart and a second login through the public network.
+
+For changes needing new art, verify both client downloads before publishing the related world references. The two approval steps are independent. Avoid referencing unsupported identifiers on older clients. This patch does not sign or distribute executable code or change login requirements.
+
+To restore content, prepare the previous inputs and sign a newer combined revision. Generate bundled restore is available when both previews match their original baselines. Earlier catalogues remain in the feed history folders. The two live manifests are replaced individually. If the second write fails, the publisher tries to restore the first one. After a machine failure check both live revisions before continuing. Release Manager remains available for manual transfer.

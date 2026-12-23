@@ -1,0 +1,58 @@
+[
+  {
+    "path": "server/IRLMMO.Api/Endpoints/ArenaHub.cs",
+    "before": "0A651FDE9EEB4B6AB7FF26BCA377B0C928668BBF51001969047ED6E3C707F266",
+    "previous": null,
+    "file": "ArenaHub.cs",
+    "after": "E00D190D464696BD67CBEE4130AF8370315F231254B9A2C43CA94069A87A7C4E"
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Chat/DungeonChatScope.cs",
+    "before": null,
+    "previous": null,
+    "file": "DungeonChatScope.cs",
+    "after": "C6E8245507FDDE3E56AD63FBB5723A67C50ED9D40ADD8102874BA888DD945D9D"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/DungeonPresentation.cs",
+    "before": "A540102C33490B69AE0BC7E100D6D992FFF696A7419C4A96AA1DF41F09E4E6E7",
+    "previous": null,
+    "file": "DungeonPresentation.cs",
+    "after": "276620DA95976E94CB26BCF279C8C7D0A7DC787468C3BDA5D5D5B66BC375615A"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/EnemyPatrol.cs",
+    "before": null,
+    "previous": null,
+    "file": "EnemyPatrol.cs",
+    "after": "B2362B9BD7DBAFC9DFA2EBFA247156A6810E5816376455EFF81213BF1EFFB46A"
+  },
+  {
+    "path": "server/IRLMMO.Infrastructure/Chat/HomeChatScope.cs",
+    "before": "31F55F98F3430227DD3CBB5DA96BCEA6213E670D537EBC715F4201DE0EB1F155",
+    "previous": null,
+    "file": "HomeChatScope.cs",
+    "after": "D2EC0DD3EDC7ADA2ECF974470B4E7E8FC44A67D1BB203BAE8A2B4BECC8E8DD2E"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/NpcPatrolClock.cs",
+    "before": "5A82318E1DEBC6D9CE6030B1ECEE25BF8BDABCBFF13083D9876481D087D9F35E",
+    "previous": null,
+    "file": "NpcPatrolClock.cs",
+    "after": "641C76200C8C31D62DCA57C892A9FF7513698F7FD5F33C492F68EDAF5989099A"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "EAAA4EFA5557D8301DAA2337EB49CB186D1ED319F248ED26F2C29F2171B63139",
+    "previous": null,
+    "file": "TestDungeonEndpoints.cs",
+    "after": "7F0D8980491F26D2FB25331F340E5E4331799AE8B05CCABD8E5D940D6A527934"
+  },
+  {
+    "path": "server/IRLMMO.Api/Endpoints/TestDungeonLayout.cs",
+    "before": "F04130B9D568F0299B015C4DFDD9B28EE890B369BF32520FF41AC1F4F697B59A",
+    "previous": null,
+    "file": "TestDungeonLayout.cs",
+    "after": "1A8F749906B48367F2B4F94D483E17823744E7BCCF4C23734397297C6446425A"
+  }
+]

@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 1,
+  "revision": "bramble-rituals-v1",
+  "source": "Bramble World Boss ritual quest example",
+  "androidRevision": null,
+  "serverRevision": null,
+  "npcs": [
+    {
+      "role": "Nature Guide",
+      "description": "",
+      "greeting": "",
+      "enabled": true,
+      "appearance": {
+        "schemaVersion": 2,
+        "hairStyle": 0,
+        "beardStyle": -1,
+        "eyesStyle": 0,
+        "browStyle": 0,
+        "mouthStyle": 0,
+        "eyewearStyle": -1,
+        "topStyle": 0,
+        "bottomStyle": 0,
+        "glovesStyle": 0,
+        "bootsStyle": 0,
+        "helmetStyle": -1,
+        "backStyle": -1,
+        "gearRightStyle": -1,
+        "gearLeftStyle": -1,
+        "skinColor": "#E9B58E",
+        "hairColor": "#4A3023",
+        "beardColor": "#4A3023",
+        "browColor": "#4A3023"
+      },
+      "shop": [],
+      "quests": [
+        {
+          "targetId": "bramble.ritual.cinderback"
+        },
+        {
+          "targetId": "bramble.ritual.hollow_marshal"
+        }
+      ],
+      "entryDialogueId": "",
+      "dialogue": [],
+      "id": "npc.story.bramble.v1",
+      "name": "Bramble"
+    }
+  ],
+  "items": [
+    {
+      "description": "Turtle Volcano in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.smoldering_shell_shard",
+      "name": "Smoldering Shell Shard"
+    },
+    {
+      "description": "Golem Iron in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.furnace_heart_slag",
+      "name": "Furnace Heart Slag"
+    },
+    {
+      "description": "Golem Tree in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.resinbound_heartwood",
+      "name": "Resinbound Heartwood"
+    },
+    {
+      "description": "Bee Devil in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.sulfur_stinger",
+      "name": "Sulfur Stinger"
+    },
+    {
+      "description": "Spider Frozen in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.rime_silk",
+      "name": "Rime Silk"
+    },
+    {
+      "description": "Alien Wizard in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.black_candle_wick",
+      "name": "Black Candle Wick"
+    },
+    {
+      "description": "Mining",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "chromite_ore",
+      "name": "Chromite Ore"
+    },
+    {
+      "description": "Herbalism",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "brightroot",
+      "name": "Brightroot"
+    },
+    {
+      "description": "Place Bramble\u0027s smoldering lure on open ground to call Cinderback.",
+      "iconKey": "",
+      "category": "Consumable",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 1,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.cinder_lure",
+      "name": "Cinder Lure"
+    },
+    {
+      "description": "Skeleton Warlord in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.warlords_broken_insignia",
+      "name": "Warlord\u0027s Broken Insignia"
+    },
+    {
+      "description": "Golem Iron in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.iron_guard_rivet",
+      "name": "Rivet of the Iron Guard"
+    },
+    {
+      "description": "Octopus Pirate in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.drowned_captains_pennant",
+      "name": "Drowned Captain\u0027s Pennant"
+    },
+    {
+      "description": "Alien Wizard in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.black_candle_seal",
+      "name": "Black Candle Seal"
+    },
+    {
+      "description": "Spider Frozen in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.frostbound_banner_thread",
+      "name": "Frostbound Banner Thread"
+    },
+    {
+      "description": "Plant Nepenthes in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.grave_pitch",
+      "name": "Grave Pitch"
+    },
+    {
+      "description": "Mantis Flower in level 48\u002B dungeons",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.mourning_petal",
+      "name": "Mourning Petal"
+    },
+    {
+      "description": "Mining",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "graveiron_ore",
+      "name": "Graveiron Ore"
+    },
+    {
+      "description": "Herbalism",
+      "iconKey": "",
+      "category": "Material",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 100,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "moonleaf",
+      "name": "Moonleaf"
+    },
+    {
+      "description": "Raise Bramble\u0027s restored battle standard on open ground to call the Hollow Marshal.",
+      "iconKey": "",
+      "category": "Consumable",
+      "equipmentSlot": "",
+      "requiredLevel": 1,
+      "maximumStack": 1,
+      "stats": [],
+      "effects": [],
+      "actions": [],
+      "id": "world_boss.ritual.hollow_standard",
+      "name": "Hollow Standard"
+    }
+  ],
+  "quests": [
+    {
+      "cadence": "Daily",
+      "rotationGroup": "bramble_world_boss_rituals",
+      "minimumActiveClassLevel": 50,
+      "mailOverflowRewards": true,
+      "type": "Side quest",
+      "description": "Gather the offerings and return to Bramble. Place Bramble\u0027s smoldering lure on open ground to call Cinderback.",
+      "offerNpcId": "npc.story.bramble.v1",
+      "turnInNpcId": "npc.story.bramble.v1",
+      "experience": 0,
+      "gold": 0,
+      "conditions": [],
+      "objectives": [
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.smoldering_shell_shard",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.furnace_heart_slag",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.resinbound_heartwood",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.sulfur_stinger",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.rime_silk",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.black_candle_wick",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "chromite_ore",
+          "amount": 12
+        },
+        {
+          "kind": "collectItem",
+          "target": "brightroot",
+          "amount": 8
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "item",
+          "target": "world_boss.ritual.cinder_lure",
+          "amount": 1
+        }
+      ],
+      "id": "bramble.ritual.cinderback",
+      "name": "Wake the Cinders"
+    },
+    {
+      "cadence": "Daily",
+      "rotationGroup": "bramble_world_boss_rituals",
+      "minimumActiveClassLevel": 50,
+      "mailOverflowRewards": true,
+      "type": "Side quest",
+      "description": "Gather the offerings and return to Bramble. Raise Bramble\u0027s restored battle standard on open ground to call the Hollow Marshal.",
+      "offerNpcId": "npc.story.bramble.v1",
+      "turnInNpcId": "npc.story.bramble.v1",
+      "experience": 0,
+      "gold": 0,
+      "conditions": [],
+      "objectives": [
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.warlords_broken_insignia",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.iron_guard_rivet",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.drowned_captains_pennant",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.black_candle_seal",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.frostbound_banner_thread",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.grave_pitch",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "world_boss.ritual.mourning_petal",
+          "amount": 1
+        },
+        {
+          "kind": "collectItem",
+          "target": "graveiron_ore",
+          "amount": 10
+        },
+        {
+          "kind": "collectItem",
+          "target": "moonleaf",
+          "amount": 6
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "item",
+          "target": "world_boss.ritual.hollow_standard",
+          "amount": 1
+        }
+      ],
+      "id": "bramble.ritual.hollow_marshal",
+      "name": "The Last Muster"
+    }
+  ],
+  "storyDialogues": [],
+  "enemies": [],
+  "sourceMap": {}
+}

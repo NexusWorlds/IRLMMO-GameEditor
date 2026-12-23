@@ -1,0 +1,132 @@
+{
+  "Api/Endpoints/AdventureSeats": [
+    [
+      "        internal Dictionary<Guid,HashSet<Guid>> Groups",
+      "        internal AdventureEnemies Enemies {get;}=new();\n        internal Dictionary<Guid,HashSet<Guid>> Groups"
+    ],
+    [
+      "    internal int Rooms =>",
+      "    internal AdventureEnemies Enemies(Guid group)=>assignments[group].Enemies;\n    internal int Rooms =>"
+    ]
+  ],
+  "Api/Endpoints/AdventureTravel": [
+    [
+      "    internal static void Reset()=>",
+      "    internal static AdventureEnemies Enemies(Guid group)=>seats.Enemies(group);\n    internal static void Reset()=>"
+    ],
+    [
+      "if(run.Look!=null && now<run.NextLookAt)return;",
+      "if(!entering && run.Look!=null && now<run.NextLookAt)return;"
+    ],
+    [
+      "        var values=JsonSerializer.SerializeToElement(new {",
+      "        run.AdventureViewerLevel=profile.Level;\n        var values=JsonSerializer.SerializeToElement(new {"
+    ],
+    [
+      "            destination.Look=previous.Look;",
+      "            destination.AdventureViewerLevel=previous.AdventureViewerLevel;\n            destination.Look=previous.Look;"
+    ]
+  ],
+  "Api/Endpoints/TestDungeonRun": [
+    [
+      "obj.IsHostileEnemy && !Defeated.Contains(obj.Id) && CanReach(obj, obj.AggroMeters)",
+      "obj.IsHostileEnemy && !Defeated.Contains(obj.Id) && RoomEnemies?.At(obj.Id)==null && CanReach(obj, obj.AggroMeters)"
+    ],
+    [
+      "        CombatEncounterId = null;",
+      "        if(RoomEnemies!=null && CombatEncounterId is Guid completedEncounter){\n            RoomEnemies.Clear(completedEncounter);\n            NextLookAt=default;\n        }\n        CombatEncounterId = null;"
+    ]
+  ],
+  "Api/Endpoints/TestDungeonEndpoints": [
+    [
+      "                await AdventureTravel.Presence(db,instance,character.Id,now,ct);",
+      "            {\n                await AdventureTravel.Presence(db,instance,character.Id,now,ct);\n                await run.ProjectEnemies(db,AdventureTravel.Enemies(instance.Id),now,request.Action==\"enter\",ct);\n            }"
+    ],
+    [
+      "                case \"engage\":",
+      "                case \"assist\":\n                case \"engage\":"
+    ],
+    [
+      "                    if (target is null) return Error(\"Move into range with a clear path to engage.\");",
+      "                    if (target is null) return Error(\"Move into range with a clear path to engage.\");\n                    if(request.Action==\"assist\"){\n                        if(!publicRun || instance==null || layout.Map.Zone==null ||\n                            run.RoomEnemies?.At(target.Id) is not { } tag)\n                            return Error(\"That fight has ended. Select the enemy again.\");\n                        var problemJoining=await run.AssistAdventure(combat,tag,character.Id,now,ct);\n                        if(problemJoining!=null)return Error(problemJoining);\n                        return Snapshot(layout,run,tag.Fight,instance,character.Id);\n                    }"
+    ],
+    [
+      "                var combatParty = publicRun ? instance : null;",
+      "                if(run.RoomEnemies is {} room && run.GroupFor(target).Any(o=>room.At(o.Id)!=null))\n                    return Error(\"That enemy is already fighting. Select it again to assist.\");\n                var combatParty = publicRun ? instance : null;"
+    ],
+    [
+      "        market, release=run.ReleaseInfo,",
+      "        adventureLevels=run.AdventureLevels, adventureTags=run.RoomEnemies?.Locks(),\n        market, release=run.ReleaseInfo,"
+    ]
+  ],
+  "Api/Endpoints/TestDungeonCombatBridge": [
+    [
+      "        var definitions = placements.Select",
+      "        var adventure=publicRun && layout.Map.Zone!=null && run.RoomEnemies!=null;\n        if(adventure){\n            var levels=await AdventureEnemies.Levels(db,layout,level,now,ct);\n            placements=placements.Select(p=>p with {Level=levels[p.Id]}).ToArray();\n            target=placements[0];\n        }\n        var definitions = placements.Select"
+    ],
+    [
+      "                publicRun ? layout.Map.MinimumRecommendedLevel : 0);",
+      "                publicRun ? layout.Map.MinimumRecommendedLevel : 0, adventure);"
+    ],
+    [
+      "        return (new(encounterId, started.Session.CombatSessionId, spawnIds[0], target.Name,\n            definitions[0].GetProperty(\"visualAssetKey\").GetString()!, target.Level), null);",
+      "        var fight=new TestDungeonFight(encounterId,started.Session.CombatSessionId,spawnIds[0],target.Name,\n            definitions[0].GetProperty(\"visualAssetKey\").GetString()!,target.Level);\n        if(adventure)run.RoomEnemies!.Track(fight,placements.ToDictionary(p=>p.Id,p=>p.Level));\n        return (fight,null);"
+    ]
+  ],
+  "Core/Dungeons/TestDungeonCombat": [
+    [
+      "int PublicDungeonLevel = 0)",
+      "int PublicDungeonLevel = 0, bool AdventureZone = false)"
+    ]
+  ],
+  "Infrastructure/Gameplay/CombatSessionService.SessionJoin": [
+    [
+      "    private async Task<CombatSessionStartResult> JoinOrResumeCoreAsync(",
+      "    // Called only by the server's authored-zone room authority after checking tag, reach and visibility.\n    public Task<CombatSessionStartResult> JoinAdventureAsync(Guid characterId, Guid encounterId, Guid spawnId,\n        DateTimeOffset now, CancellationToken ct) =>\n        JoinOrResumeCoreAsync(characterId,encounterId,now,false,ct,adventureSpawn:spawnId);\n\n    private async Task<CombatSessionStartResult> JoinOrResumeCoreAsync("
+    ],
+    [
+      "WorldBossFighterEntity? admittedRaidMember = null)",
+      "WorldBossFighterEntity? admittedRaidMember = null, Guid? adventureSpawn = null)"
+    ],
+    [
+      "        if (isAuthoredDungeon && !(await ReadAuthoredDungeonRosterAsync",
+      "        if(adventureSpawn is Guid taggedSpawn){\n            if(!isAuthoredDungeon || encounter.CreatureSpawnId!=taggedSpawn)\n                return new(false,\"adventure_mismatch\",\"The target is no longer available.\",null);\n            var seed=await db.CreatureSpawns.AsNoTracking().Where(s=>s.Id==taggedSpawn)\n                .Select(s=>s.Seed).SingleOrDefaultAsync(cancellationToken);\n            if(seed==null || IRLMMO.Core.Dungeons.TestDungeonCombat.Placement.Read(true,seed)?.AdventureZone!=true)\n                return new(false,\"adventure_mismatch\",\"The target is not in an adventure zone.\",null);\n        }\n        else if (isAuthoredDungeon && !(await ReadAuthoredDungeonRosterAsync"
+    ],
+    [
+      "            if (isRaid) return new(false, \"world_boss_preparing\",",
+      "            if(adventureSpawn.HasValue)return new(false,\"adventure_closed\",\"The fight has ended.\",null);\n            if (isRaid) return new(false, \"world_boss_preparing\","
+    ]
+  ],
+  "Infrastructure/Gameplay/CombatSessionService.TestDungeonRewards": [
+    [
+      "        var rollers = humans.Select",
+      "        async Task<AuthoredLoot> Drops(CombatParticipantEntity[] eligible)\n        {\n        var rollers = eligible.Select"
+    ],
+    [
+      "ReadActiveEnemyLootQuestsAsync(entries, humans.Select",
+      "ReadActiveEnemyLootQuestsAsync(entries, eligible.Select"
+    ],
+    [
+      "        var loot = await PrepareAuthoredLootAsync",
+      "        return await PrepareAuthoredLootAsync"
+    ],
+    [
+      "        var rewards = new List<CombatParticipantRewardSnapshot>(humans.Length);",
+      "        }\n        // Use world participation, mentoring, progression and kill rewards exactly once.\n        // Keep the editor's quest-aware drop table instead of rolling another species table.\n        if(placements.FirstOrDefault()?.AdventureZone==true)\n            return await GrantVictoryRewardsAsync(session,participants,encounter.EncounterLevel,now,ct,encounter.CreatureLevel,Drops);\n        var loot=await Drops(humans);\n        var rewards = new List<CombatParticipantRewardSnapshot>(humans.Length);"
+    ]
+  ],
+  "Infrastructure/Gameplay/CombatSessionService.VictoryRewards": [
+    [
+      "DateTimeOffset now, CancellationToken cancellationToken)",
+      "DateTimeOffset now, CancellationToken cancellationToken, int? adventureLevel=null,\n        Func<CombatParticipantEntity[],Task<AuthoredLoot>>? adventureDrops=null)"
+    ],
+    [
+      "            : Math.Max(1, enemyContext?.Level ?? encounterLevel);",
+      "            : Math.Max(1, adventureLevel ?? enemyContext?.Level ?? encounterLevel);"
+    ],
+    [
+      "            : await PrepareWorldEnemyLootAsync(session, enemySpawnIds,",
+      "            : adventureDrops!=null ? await adventureDrops(characters.Where(row=>evaluations[row.Id].RewardEligible).ToArray())\n            : await PrepareWorldEnemyLootAsync(session, enemySpawnIds,"
+    ]
+  ]
+}

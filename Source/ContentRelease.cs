@@ -1,0 +1,230 @@
+using System.Diagnostics;
+using System.IO;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace IRLMMO.GameEditor;
+
+internal record ReleasePack(string Platform,string Name,long Bytes,string Hash,string? Baseline)
+{
+    public bool Changed => Baseline!=null && Baseline!=Hash;
+    public string State => Baseline==null?"No baseline":Changed?"Update":"Bundled";
+}
+internal record ReleasePreview(string Android,string Windows,ReleasePack[] Files)
+{
+    public bool CanSign => Files.Length==26 && Files.All(x=>x.Bytes>0 && x.Baseline!=null) &&
+        new[]{"Android","Windows"}.All(platform=>{
+            var rows=Files.Where(x=>x.Platform==platform);
+            return PackSet.Valid(platform,rows.Select(x=>new KeyValuePair<string,string>(x.Name,x.Baseline!))) &&
+                   PackSet.Valid(platform,rows.Select(x=>new KeyValuePair<string,string>(x.Name,x.Hash)));
+        });
+    public bool Ready => CanSign && Files.Any(x=>x.Changed);
+    public string Summary(string platform)
+    {
+        var rows=Files.Where(x=>x.Platform==platform).ToArray();
+        var changes=rows.Where(x=>x.Changed).ToArray();
+        if(rows.Any(x=>x.Baseline==null))return $"{platform}   •   {rows.Length} checked   •   baseline needed";
+        if(changes.Length==0)return $"{platform}   •   restores bundled content";
+        return $"{platform}   •   {changes.Length} changed   •   {changes.Sum(x=>x.Bytes)/1e6:N2} MB";
+    }
+    public string Notes() => string.Join(Environment.NewLine,
+        Files.Where(x=>x.Changed).GroupBy(x=>x.Name).Select(g=>$"- {g.Key}    {string.Join(" + ",g.Select(x=>x.Platform))}"));
+}
+
+internal record ReleaseProjects(string Root,string Android,string Windows)
+{
+    public string AndroidRoot=>Path.Combine(Root,"IRLMMO.Android");
+    public string Desktop=>Path.Combine(Root,"IRLMMO.Desktop");
+    public string AndroidBase=>Path.Combine(AndroidRoot,"config",$"android-{Android}-baseline.json");
+    public string WindowsBase=>Path.Combine(Desktop,"ReleaseTool",$"windows-{Windows}-baseline.json");
+    public string Documents=>Path.Combine(Desktop,"artifacts","Play-"+Android,"documents.irlpak");
+    public string Runtime=>Path.Combine(AndroidRoot,"app","src","main","assets","ui");
+    public string Editor=>Path.Combine(Root,"IRLMMO.GameEditor","Source");
+    public static ReleaseProjects Open(string? android)
+    {
+        if(android==null)throw new InvalidOperationException("Locate IRLMMO.Android in the editor before preparing a release.");
+        var root=Directory.GetParent(android)!.FullName;
+        var code=Regex.Match(File.ReadAllText(Path.Combine(android,"app","build.gradle.kts")),@"(?m)^\s*versionCode\s*=\s*(\d+)").Groups[1].Value;
+        var version=XDocument.Load(Path.Combine(root,"IRLMMO.Desktop","Client","IRLMMO.Desktop.csproj")).Descendants("Version").First().Value;
+        if(!int.TryParse(code,out _)||!Version.TryParse(version,out _))throw new InvalidDataException("Cannot read the two app versions.");
+        return new(root,code,version);
+    }
+    public string LayoutName(string path)
+    {
+        if(new FileInfo(path).Length>48_000_000)throw new InvalidDataException("The UI export exceeds 48 MB.");
+        using var doc=JsonDocument.Parse(File.ReadAllText(path));
+        var root=doc.RootElement;
+        if(root.TryGetProperty("tutorials",out var courses)&&courses.ValueKind==JsonValueKind.Array && courses.GetArrayLength()>0)
+        {
+            TutorialDocument.Open(path).Validate();
+            return "Tutorials.json";
+        }
+        if(root.TryGetProperty("actions",out _) && root.TryGetProperty("colors",out _) && root.TryGetProperty("images",out _))
+        {
+            MainWindow.CheckReleaseRadial(path);
+            return "RadialMenu.editor.json";
+        }
+        if(root.TryGetProperty("screen",out var screen)&&root.TryGetProperty("nodes",out var nodes)&&nodes.ValueKind==JsonValueKind.Array){
+            CombatLayout.Open(path);
+            foreach(var file in Directory.EnumerateFiles(Editor,"*.json").Where(f=>f.EndsWith(".editor.json")||f.EndsWith(".layout.json"))){
+                using var candidate=JsonDocument.Parse(File.ReadAllText(file));
+                if(candidate.RootElement.TryGetProperty("screen",out var expected)&&expected.GetString()==screen.GetString())
+                    return Path.GetFileName(file);
+            }
+        }
+        throw new InvalidDataException("Choose an exported UI layout, radial menu or Tutorials.json. A world draft, dungeon or course draft cannot go into a client pack.");
+    }
+    // Read only the root manifest attributes in the Android App Bundle's AAPT2 protobuf.
+    static IEnumerable<byte[]> Fields(byte[] data,int field)
+    {
+        using var input=new BinaryReader(new MemoryStream(data));
+        while(input.BaseStream.Position<data.Length){
+            int tag=input.Read7BitEncodedInt();
+            if((tag&7)==0){input.Read7BitEncodedInt64();continue;}
+            if((tag&7)!=2)throw new InvalidDataException("Unsupported Android manifest encoding.");
+            int length=input.Read7BitEncodedInt();
+            if(length<0||length>input.BaseStream.Length-input.BaseStream.Position)throw new InvalidDataException("Incomplete Android manifest.");
+            var value=input.ReadBytes(length);
+            if((tag>>3)==field)yield return value;
+        }
+    }
+    internal static string BundleVersion(ZipArchive bundle)
+    {
+        var entry=bundle.GetEntry("base/manifest/AndroidManifest.xml");
+        if(entry==null||entry.Length>4_194_304)throw new InvalidDataException("Select an Android Studio release AAB.");
+        using var input=entry.Open();
+        var data=new byte[entry.Length];input.ReadExactly(data);
+        var attributes=Fields(Fields(data,1).Single(),4).ToArray();
+        string Attribute(string key)=>Encoding.UTF8.GetString(Fields(attributes.Single(a=>
+            Encoding.UTF8.GetString(Fields(a,2).Single())==key),3).Single());
+        if(Attribute("package")!="com.nexusworlds.irlmmo")throw new InvalidDataException("This AAB belongs to another app.");
+        return Attribute("versionCode");
+    }
+    public void ImportBundle(string path)
+    {
+        using var bundle=ZipFile.OpenRead(path);
+        var code=BundleVersion(bundle);
+        if(code!=Android)throw new InvalidDataException($"This AAB is Android {code}. Select the exact Play bundle for build {Android}.");
+        var table=new Dictionary<string,string>();
+        byte[] docs=[];
+        foreach(var name in "avatar combat-vfx crafting documents enemies interface interiors inventory music pets sounds world media.index".Split(' ')){
+            var file=name=="media.index"?name:name+".irlpak";
+            var entry=bundle.Entries.SingleOrDefault(e=>e.FullName=="base/assets/packs/"+file);
+            if(entry==null||entry.Length<12||entry.Length>(name=="documents"?8:128)*1048576L)
+                throw new InvalidDataException($"Missing or invalid Android pack {file}.");
+            using var stream=entry.Open();
+            if(name=="documents"){
+                docs=new byte[entry.Length];stream.ReadExactly(docs);
+                table[file]=Convert.ToHexString(SHA256.HashData(docs));
+            }else table[file]=Convert.ToHexString(SHA256.HashData(stream));
+        }
+        if(File.Exists(AndroidBase)){
+            var previous=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(AndroidBase))!;
+            if(previous.Count!=table.Count||table.Any(x=>previous.GetValueOrDefault(x.Key)!=x.Value))
+                throw new InvalidDataException("A different baseline exists for this build. Use the original Play bundle or a new build number.");
+        }
+        if(File.Exists(Documents)&&!File.ReadAllBytes(Documents).SequenceEqual(docs))
+            throw new InvalidDataException("The archived documents differ from this bundle. Check which AAB went to Play.");
+        Directory.CreateDirectory(Path.GetDirectoryName(Documents)!);
+        if(!File.Exists(Documents))Create(Documents,docs);
+        if(!File.Exists(AndroidBase))Create(AndroidBase,JsonSerializer.SerializeToUtf8Bytes(table,new JsonSerializerOptions{WriteIndented=true}));
+        static void Create(string destination,byte[] bytes){
+            var tmp=destination+"."+Guid.NewGuid().ToString("N")+".tmp";
+            try{File.WriteAllBytes(tmp,bytes);File.Move(tmp,destination);}finally{File.Delete(tmp);}
+        }
+    }
+}
+
+// The reviewed snapshot is private to this editor session. Only the verified ZIP leaves it.
+internal sealed class ReleaseJob : IDisposable
+{
+    public readonly string Folder=Directory.CreateTempSubdirectory("IRL-").FullName;
+    public ReleasePreview? Preview {get;private set;}
+    public string[] Changes {get;private set;}=[];
+    string? reviewHash;
+    public void Dispose(){
+        try{Directory.Delete(Folder,true);}catch(IOException){}catch(UnauthorizedAccessException){}
+    }
+    public async Task Run(ReleaseProjects projects,Dictionary<string,string> layouts,bool sign,
+        IProgress<string> progress,CancellationToken token)
+    {
+        string manifest=Path.Combine(Folder,"preview.json");
+        if(sign && (Preview?.CanSign!=true||reviewHash==null))throw new InvalidOperationException("Prepare a preview with both baselines first.");
+        if(!sign){
+            var inputs=new Dictionary<string,string>();
+            foreach(var (name,path) in layouts){
+                var frozen=Path.Combine(Directory.CreateDirectory(Path.Combine(Folder,"UI exports")).FullName,name);
+                File.Copy(path,frozen);
+                if(projects.LayoutName(frozen)!=name)throw new InvalidDataException($"The saved screen for {name} changed. Select its export again.");
+                inputs.Add(name,frozen);
+            }
+            File.WriteAllText(Path.Combine(Folder,"inputs.json"),JsonSerializer.Serialize(inputs));
+        }
+        var script=Path.Combine(AppContext.BaseDirectory,"Build-ContentFeed.ps1");
+        var start=new ProcessStartInfo("pwsh.exe"){UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,
+            RedirectStandardError=true,RedirectStandardInput=true,StandardOutputEncoding=Encoding.UTF8,StandardErrorEncoding=Encoding.UTF8,WorkingDirectory=Folder};
+        foreach(var value in new[]{"-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",script,"-Workspace",projects.Root,
+            "-Job",Folder,"-Action",sign?"Sign":"Preview"})start.ArgumentList.Add(value);
+        if(sign){start.ArgumentList.Add("-ReviewHash");start.ArgumentList.Add(reviewHash!);}
+        using var process=new Process{StartInfo=start};
+        try{process.Start();}catch(System.ComponentModel.Win32Exception ex){
+            throw new InvalidOperationException("Cannot start pwsh.exe. Install PowerShell 7 on this build PC, then reopen the editor.",ex);
+        }
+        process.StandardInput.Close();
+        using var cancel=token.Register(()=>{try{if(!process.HasExited)process.Kill(true);}catch(InvalidOperationException){}catch(System.ComponentModel.Win32Exception){}});
+        async Task Read(StreamReader source){
+            while(await source.ReadLineAsync() is {} line)progress.Report(line);
+        }
+        await Task.WhenAll(Read(process.StandardOutput),Read(process.StandardError),process.WaitForExitAsync());
+        token.ThrowIfCancellationRequested();
+        if(process.ExitCode!=0)throw new InvalidOperationException("The pack builder stopped. Read the last lines below, correct the issue and prepare a fresh preview.");
+        if(!sign){
+            var bytes=File.ReadAllBytes(manifest);
+            reviewHash=Convert.ToHexString(SHA256.HashData(bytes));
+            Preview=JsonSerializer.Deserialize<ReleasePreview>(bytes)!;
+            if(Preview.Android!=projects.Android||Preview.Windows!=projects.Windows||Preview.Files.Length!=26)
+                throw new InvalidDataException("App targets changed. Refresh Build setup and preview again.");
+            Changes=JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(Folder,"changes.json")))!;
+        }
+    }
+    public string Deliver(string root,string notes)
+    {
+        var zip=Directory.GetFiles(Folder,"Both-*.zip").Single();
+        var name=Path.GetFileNameWithoutExtension(zip);
+        var path=Path.Combine(root,name);
+        var temp=Directory.CreateDirectory(Path.Combine(root,".preparing-"+Guid.NewGuid().ToString("N"))).FullName;
+        try{
+            var feed=Directory.CreateDirectory(Path.Combine(temp,"Feed")).FullName;
+            var output=Path.Combine(feed,Path.GetFileName(zip));
+            File.Copy(zip,output);
+            var selections=Path.Combine(Folder,"UI exports");
+            if(Directory.Exists(selections)){
+                var exported=Directory.CreateDirectory(Path.Combine(temp,"UI exports")).FullName;
+                foreach(var json in Directory.GetFiles(selections,"*.json"))
+                    File.Copy(json,Path.Combine(exported,Path.GetFileName(json)));
+            }
+            static string Digest(string path){using var stream=File.OpenRead(path);return Convert.ToHexString(SHA256.HashData(stream));}
+            var hash=Digest(zip);
+            if(hash!=Digest(output))throw new IOException("Transfer copy failed verification.");
+            File.WriteAllText(Path.Combine(temp,"Release notes.txt"),$"{name}\n\n{notes.Trim()}\n\nClient packs compared with the original app builds\n{Preview!.Notes()}\n\nSHA-256  {hash}\n");
+            File.WriteAllText(Path.Combine(temp,"Start here.txt"),$"""
+                {name}
+                Only client content is included. Leave the signed ZIP intact.
+                1. Open Staff Portal > Editor snapshot > Create pack code.
+                2. In Releases > Transfer & verify, select the Feed ZIP, paste the code and choose Upload & validate.
+                3. Check Android {Preview.Android}, Windows {Preview.Windows}, revision and downloads.
+                   An empty platform restores its bundled packs. Verify both apps are already distributed.
+                4. Confirm Publish client packs and wait for both API checks. For manual delivery use Release Manager > Game content.
+                5. Return to login on each device, accept the update and restart if prompted.
+                Keep the active feed separate. Never extract a content ZIP into it.
+                Keep UI exports on the editor PC. Re-add these files to carry them into the next release.
+                """);
+            Directory.Move(temp,path);
+            return path;
+        }catch{Directory.Delete(temp,true);throw;}
+    }
+}

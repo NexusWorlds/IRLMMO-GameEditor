@@ -1,0 +1,13 @@
+[
+  {
+    "sourceNpcId": "merrick_copperkeg",
+    "itemDefinitionId": "adamantium_fragment",
+    "quantity": 1,
+    "choiceId": "show_adamantium_fragments",
+    "label": "Show fragments to Merrick",
+    "text": "Well, I'll be damned. Adamantium! There was an old smith who could work that metal. Ordinary fires won't even soften it. Look for Dorran Emberforge at his workshop along the road near your village. I've marked his location for you. Miserable old bastard, but nobody could match his craftsmanship.",
+    "targetNpcId": "dorran_emberforge",
+    "alongRoadMeters": 180,
+    "sideOffsetMeters": 12
+  }
+]

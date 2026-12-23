@@ -1,0 +1,86 @@
+[
+  {
+    "file": "server/IRLMMO.Api/Endpoints/EditorSnapshotEndpoints.cs",
+    "before": "1d7df2aff5de3f66cdb34174f4d79656609a3a30a9fdfaa3d57f8138d7661b92",
+    "after": "d69d91df235563f73feec0c9ff2673073b949934735163e66f5f798bf4e57f31",
+    "alternate": "e969ff10ab657e22b772e93c4c60e5b53665e8d425c527816d1b78edaf90011f"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldCatalogue.cs",
+    "before": "",
+    "after": "05ac16a5e8bd65218642c00699dba9d15704fe5318bdd6273748f8a3c006c45c",
+    "alternate": "05ac16a5e8bd65218642c00699dba9d15704fe5318bdd6273748f8a3c006c45c"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldContract.cs",
+    "before": "9c9c56acabc31fdd0d3fb6985b4b63f9070bbcd303ab7d9289f2abca6912097d",
+    "after": "84d132adf7379409ceccbf70c8eacd39f5a6ed73ea316a686b6f614f668dded5",
+    "alternate": "e3bb1cdbaaad933e3444fabd65fc4a0d8dc8b06a1aad33b404f459d235b9aeec"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldCreation.cs",
+    "before": "",
+    "after": "fdfd300eda55d59744a4639bfe4ca1f34af4919c85f72f585fafd1de266a2d0a",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldMutation.cs",
+    "before": "1ba23220e264c2198de0d359360f164d846c0c97b8adb864aeddf73c860c4ec5",
+    "after": "0c9eb7bf3039ba12a8f18bbbc5d68bde3803ef58352305ba06e9401914bac3f8",
+    "alternate": "fd78ced2929fe1a79c1f2f4fd4ade157a4f69e14b30742a485c0af110d6482ed"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldQuestCreation.cs",
+    "before": "",
+    "after": "a16e30ca9d0dd11144c7cd9f67583c2a9e841a6712d88b6b9dd9e1a85e44a467",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/WorldRules.cs",
+    "before": "cbdc064bcf432db84642da16f5e75ddb27f0bec856a4cd7e1a8094139b433985",
+    "after": "dc55056981d6489a406a9192572c8af750774436321b66953da15ce887d7b016",
+    "alternate": "dc7ed8a86541df6ae8248d2561623363cfe6ca617a2d873852441e1c1e915b98"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/PublishedWorld.cs",
+    "before": "0c8afbbd220755e91840b8eaf5c85417ef6fa4beff40709447fd1b649c8c4594",
+    "after": "0d1365b8c58327b4fc293015516bea7834df0b51764b022bf1b5c69fd2e8cf03",
+    "alternate": "a6a9ebe2a3210a2821daaed36a7fc1219be1d877d04d42129c2be259f564b13e"
+  },
+  {
+    "file": "server/IRLMMO.Core/Gameplay/WorldObjectiveCatalog.cs",
+    "before": "94f604d67572e54eec19c858c32ff70f99a9b392d0566d58cc87ffc4439114f9",
+    "after": "218e6fd9208c05dbc3371c2ddf0f7ef2d399fe14764794798975684ec6fe85b0",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Gameplay/CombatSessionService.VictoryRewards.cs",
+    "before": "cc4333d0b513d44907cb1621a6e4bba5537d0fbcd233487b3c15bc301943923e",
+    "after": "86953e250f950b7a26778235181b3923caf39c63884b4052e197e2f48ff00606",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Gameplay/ObjectiveProgressService.Grants.cs",
+    "before": "6c84d4c77b01e88e1c350f36676fcae70456a5c89d553f8f9901367c0eab71ba",
+    "after": "b92310ab21a4846f7350d92337ef80b5e686da7c5a23de3783d59c82b5069312",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Gameplay/ObjectiveProgressService.ProgressEvents.cs",
+    "before": "74c0f415479078f441e26d29933e6bfcab67c5c530e08aa651e6840519ed625c",
+    "after": "8170ba4477f4b9738f740b401fb0c4117c3912a0bbd88dc098ac3d0315d72fe7",
+    "alternate": ""
+  },
+  {
+    "file": "server/IRLMMO.Tests/WorldCatalogueTests.cs",
+    "before": "",
+    "after": "99548fa890885e6d91d2ac19d6c53738d6bbf9e6ea9f7308823958874c0cbe5d",
+    "alternate": "99548fa890885e6d91d2ac19d6c53738d6bbf9e6ea9f7308823958874c0cbe5d"
+  },
+  {
+    "file": "server/IRLMMO.Tests/WorldCreationTests.cs",
+    "before": "",
+    "after": "bd80af3bc0e168d4e112bf6c15f3a7fcb904caa2ab1711f411b5361351306861",
+    "alternate": ""
+  }
+]

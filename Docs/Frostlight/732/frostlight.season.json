@@ -1,0 +1,179 @@
+{
+  "id": "frostlight",
+  "title": "Frostlight Festival",
+  "enabled": false,
+  "staffOnly": true,
+  "startsUtc": null,
+  "endsUtc": null,
+  "snow": 60,
+  "world": true,
+  "home": true,
+  "guild": true,
+  "links": [
+    {
+      "kind": "Dungeon",
+      "id": "frostlight_bellrunner"
+    },
+    {
+      "kind": "Dungeon",
+      "id": "frostlight_forest"
+    },
+    {
+      "kind": "Dungeon",
+      "id": "frostlight_market_preview"
+    },
+    {
+      "kind": "NPC",
+      "id": "adventure.frostlight_bellrunner.santa"
+    },
+    {
+      "kind": "Quest",
+      "id": "adventure.frostlight_bellrunner.heart_of_frostlight"
+    },
+    {
+      "kind": "Vendor",
+      "id": "adventure.frostlight_market_preview.merchant"
+    },
+    {
+      "kind": "World boss",
+      "id": "kragthorn"
+    },
+    {
+      "kind": "Currency",
+      "id": "frostlight"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight.idol"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight.winterberry_sprig"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight.rimeglass_shard"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight.solstice_ember"
+    },
+    {
+      "kind": "Reward item",
+      "id": "world_boss_pet_cage_pip"
+    },
+    {
+      "kind": "Reward item",
+      "id": "companion_pet_pip"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_warrior_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_paladin_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_dark_knight_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_hunter_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_bard_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_chloromancer_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_mage_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_priest_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_necromancer_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "frostlight_warlock_ring"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_gifts"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_stool"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_sapling"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_stockings"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_star"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_garland"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_icicles"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_lights"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_bell_wreath"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_ice_wreath"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_pine"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_snowman"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_tree"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_antlers"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_tapestry"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_sleigh"
+    },
+    {
+      "kind": "Reward item",
+      "id": "item.home.furniture.frostlight_tree_grand"
+    }
+  ],
+  "art": {}
+}

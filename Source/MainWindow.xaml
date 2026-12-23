@@ -1,0 +1,255 @@
+<Window x:Class="IRLMMO.GameEditor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:local="clr-namespace:IRLMMO.GameEditor"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="IRLMMO Game Editor" Icon="IRLMMO.Editor.ico" Width="1390" Height="880" MinWidth="970" MinHeight="650"
+        WindowStartupLocation="CenterScreen" Background="#101B2A" FontFamily="Segoe UI"
+        Foreground="#182939" Closing="OnClosing">
+    <Window.Resources>
+        <SolidColorBrush x:Key="RouteServer" Color="#48ED58" />
+        <SolidColorBrush x:Key="RoutePacks" Color="#86BFFF" />
+        <SolidColorBrush x:Key="RouteManual" Color="#F8C278" />
+        <Style TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Padding" Value="8,5" />
+            <Setter Property="BorderBrush" Value="#C5D0DA" />
+            <Setter Property="Foreground" Value="#182939" />
+            <Setter Property="CaretBrush" Value="#182939" />
+        </Style>
+        <Style TargetType="ComboBox">
+            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="BorderBrush" Value="#C5D0DA" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Background" Value="#EDF3F6" />
+            <Setter Property="BorderBrush" Value="#C5D0DA" />
+            <Setter Property="Foreground" Value="#182939" />
+        </Style>
+        <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="#A5E6DA" />
+            <Setter Property="BorderBrush" Value="#83B1B6" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#344D62" />
+            <Setter Property="Background" Value="#E1E9F1" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Tab" Background="{TemplateBinding Background}" CornerRadius="6,6,0,0"
+                                BorderThickness="0,0,0,2" BorderBrush="Transparent" Margin="2,1,1,0">
+                            <ContentPresenter ContentSource="Header" Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Tab" Property="Background" Value="#F2F5FA" />
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="#418C9F" />
+                                <Setter Property="Foreground" Value="#182C3D" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="#70A9BD" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Tab" Property="BorderBrush" Value="#70A9BD" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GraphButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#DCEAF7" />
+            <Setter Property="Background" Value="#23384D" />
+            <Setter Property="BorderBrush" Value="#3E5971" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" CornerRadius="5" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="#2E5065" />
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#76CFC9" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="#76CFC9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,10,0,5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#364E63" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#50697C" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style x:Key="Sidebar" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Foreground" Value="#E5EEF4" />
+        </Style>
+        <Style x:Key="SidebarItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="#E5EEF4" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" CornerRadius="5" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <DockPanel>
+                                <ItemsControl DockPanel.Dock="Right" VerticalAlignment="Center" IsHitTestVisible="False"
+                                              ItemsSource="{TemplateBinding local:MainWindow.DeliveryColors}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate><Ellipse Width="6" Height="6" Fill="{Binding}" Margin="4,0,0,0" /></DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#233D51" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="#346374" />
+                                <Setter Property="Foreground" Value="White" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="#101B2A">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Background="#18283B" BorderBrush="#36516B" BorderThickness="0,0,0,1" Padding="20,14">
+            <DockPanel>
+                <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Content="Connect to server" Click="ConnectToServerClick" />
+                    <Button Content="Open snapshot" Click="OpenSnapshotClick" />
+                    <Button Content="Open draft" Click="OpenDraftClick" />
+                    <Button Content="Save draft" Click="SaveDraftClick" />
+                    <Button Content="Save draft as…" Click="SaveDraftAsClick" /><Button Content="Item discoveries" Click="OpenItemDiscoveriesClick" />
+                    <Button Style="{StaticResource Primary}" Content="Releases" ToolTip="Prepare signed game content, check app versions or find the export instructions for a server change. Opening this page publishes nothing." Click="ExportClick" />
+                </WrapPanel>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="IRLMMO Game Editor" FontSize="24" Foreground="#EEF5FF" FontWeight="SemiBold" />
+                    <TextBlock x:Name="SnapshotLabel" Foreground="#B0C4D7" Margin="0,3,12,0" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="219" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <Border Background="#162436" Padding="13,16" BorderBrush="#31465E" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" BorderBrush="#31465E" BorderThickness="0,1,0,0" Padding="0,9,0,0" Margin="0,6,0,0"
+                            ToolTip="Dots show where edits usually go. Hover over a section for details. Check Release overview for your saved changes.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource RouteServer}" />
+                            <TextBlock FontSize="11" Foreground="#C8D8E7" Margin="4,0,12,0" Text="Server" />
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource RoutePacks}" />
+                            <TextBlock FontSize="11" Foreground="#C8D8E7" Margin="4,0,12,0" Text="Packs" />
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource RouteManual}" />
+                            <TextBlock FontSize="11" Foreground="#C8D8E7" Margin="4,0,0,0" Text="Manual" />
+                        </StackPanel>
+                    </Border>
+                    <ListBox x:Name="Navigation" Style="{StaticResource Sidebar}" ItemContainerStyle="{StaticResource SidebarItem}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="SectionChanged" AutomationProperties.Name="Editor sections">
+                        <!-- Tags are stable section IDs, independent of the presentation order. -->
+                        <ListBoxItem Content="Server Settings" Tag="9" />
+                        <ListBoxItem Content="Content Audit" Tag="12" />
+                        <ListBoxItem Content="Asset Library" Tag="11" />
+                        <ListBoxItem Content="Furniture &amp; Decorations" Tag="17" />
+                        <ListBoxItem Content="Seasonal Events" Tag="16" />
+                        <ListBoxItem Content="Release Centre" ToolTip="Build a signed content ZIP for Release Manager. Browse individual world, server and dungeon exports below the release steps." Tag="15" />
+                        <ListBoxItem Content="Classes" Tag="7" Margin="0,12,0,0" />
+                        <ListBoxItem Content="Items &amp; Equipment" Tag="1" />
+                        <ListBoxItem Content="Recipes" Tag="8" />
+                        <ListBoxItem Content="Enemies &amp; Bosses" Tag="5" />
+                        <ListBoxItem Content="NPCs" Tag="0" />
+                        <ListBoxItem Content="Quests" Tag="2" />
+                        <ListBoxItem Content="Achievements" Tag="14" />
+                        <ListBoxItem Content="Story Popups" Tag="3" />
+                        <ListBoxItem Content="Storyboard" Tag="4" />
+                        <ListBoxItem Content="UI Editor" Tag="10" Margin="0,12,0,0" />
+                        <ListBoxItem Content="Dungeon Editor" Tag="6" />
+                        <ListBoxItem Content="Tutorial Editor" Tag="13" />
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" Padding="16,14">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button x:Name="BackToNpcButton" Visibility="Collapsed" HorizontalAlignment="Left"
+                                Content="← Back to NPC" Click="BackToNpcClick" Margin="0,0,0,8" />
+                        <DockPanel>
+                            <ToggleButton x:Name="GuideToggle" Content="Page guide" DockPanel.Dock="Right" Padding="12,5" Margin="8,0,0,0"
+                                          VerticalAlignment="Center" Background="#DDF5F0" Foreground="#164B44" BorderBrush="#72BAAF" />
+                            <TextBlock x:Name="DeliveryHint" DockPanel.Dock="Right" FontSize="13" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" Margin="8,0" IsHitTestVisible="False" />
+                            <TextBlock x:Name="RecordName" TextTrimming="CharacterEllipsis" FontSize="26" FontWeight="SemiBold" Foreground="#EAF3FF" />
+                        </DockPanel>
+                        <TextBlock x:Name="RecordId" Foreground="#ABC0D4" FontFamily="Consolas" Margin="0,3,0,0" />
+                        <StackPanel x:Name="GuideText" Margin="0,6,0,0">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsChecked, ElementName=GuideToggle}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                        </StackPanel>
+                    </StackPanel>
+                    <Border Background="#F2F5FA" BorderBrush="#425D77" BorderThickness="1" CornerRadius="6">
+                        <ContentControl x:Name="EditorHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                    </Border>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" BorderBrush="#31465E" BorderThickness="0,1,0,0" Background="#18283B" Padding="16,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Margin="8,0,0,0" Padding="9,3" Content="Review changes" Click="ReviewClick" />
+                <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="SyncLabel" Foreground="#C1D3E5" TextAlignment="Right" />
+                    <TextBlock x:Name="DraftLabel" Foreground="#9FB9CE" TextAlignment="Right" />
+                </StackPanel>
+                <TextBlock x:Name="Status" VerticalAlignment="Center" Foreground="#C1D3E5" AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
+

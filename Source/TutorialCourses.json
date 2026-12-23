@@ -1,0 +1,1107 @@
+[
+  {
+    "id": "necromancer",
+    "name": "Necromancer",
+    "mentor": "Veyra Ashveil",
+    "principle": "Set your minion's target, let Wither work and keep yourself protected.",
+    "moves": [
+      {
+        "id": "necromancer_wither",
+        "name": "Wither",
+        "hint": "Apply damage that continues over time.",
+        "damage": 7,
+        "healing": 0,
+        "protects": false,
+        "cost": 14
+      },
+      {
+        "id": "necromancer_soul_spear",
+        "name": "Soul Spear",
+        "hint": "Focus direct damage on one target.",
+        "damage": 18,
+        "healing": 0,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "necromancer_grave_chill",
+        "name": "Grave Chill",
+        "hint": "Pressure a whole enemy line.",
+        "damage": 13,
+        "healing": 0,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "necromancer_bone_ward",
+        "name": "Bone Ward",
+        "hint": "Shield yourself before the next attack.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 15
+      },
+      {
+        "id": "necromancer_command_undead",
+        "name": "Command Undead",
+        "hint": "Direct your undead companion.",
+        "damage": 5,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "necromancer_grave_bolt",
+        "name": "Grave Bolt",
+        "hint": "A low-cost fallback between spells.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Grave Bolt. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Order your practice minion to focus on the dummy. In the field you can change targets through Command Undead.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Cast Wither early. Its damage continues while you do something else.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Follow with Soul Spear. Watch the extra damage from Wither while you focus on a single target.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "The dummy is winding up. Shield yourself with Bone Ward. Wither keeps working while you defend.",
+        "heavy": true
+      },
+      {
+        "slot": 2,
+        "text": "Try Grave Chill. It can reach a whole enemy line. Prefer Soul Spear when only one foe needs to fall quickly.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "chloromancer",
+    "name": "Chloromancer",
+    "mentor": "Liora Greenwake",
+    "principle": "Plant a seed early so you can keep dealing damage while you heal.",
+    "moves": [
+      {
+        "id": "chloromancer_withering_seed",
+        "name": "Withering Seed",
+        "hint": "Plant a damaging effect that keeps ticking.",
+        "damage": 7,
+        "healing": 0,
+        "protects": false,
+        "cost": 14
+      },
+      {
+        "id": "chloromancer_thorn_lance",
+        "name": "Thorn Lance",
+        "hint": "Focus damage on one target.",
+        "damage": 17,
+        "healing": 0,
+        "protects": false,
+        "cost": 18
+      },
+      {
+        "id": "chloromancer_verdant_torrent",
+        "name": "Verdant Torrent",
+        "hint": "A powerful move that draws attention.",
+        "damage": 21,
+        "healing": 0,
+        "protects": false,
+        "cost": 24
+      },
+      {
+        "id": "chloromancer_green_mend",
+        "name": "Green Mend",
+        "hint": "Restore missing health.",
+        "damage": 0,
+        "healing": 32,
+        "protects": false,
+        "cost": 18
+      },
+      {
+        "id": "chloromancer_canopy_pulse",
+        "name": "Canopy Pulse",
+        "hint": "Support allies who are taking damage together.",
+        "damage": 0,
+        "healing": 20,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "chloromancer_seed_dart",
+        "name": "Seed Dart",
+        "hint": "Keep attacking while you conserve mana.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Seed Dart. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Plant Withering Seed first. It continues to hurt the dummy while you use other abilities.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Use Thorn Lance for immediate damage. Watch the seed tick alongside it.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Verdant Torrent draws attention. Try it while you still have enough health to take the response.",
+        "heavy": true
+      },
+      {
+        "slot": 3,
+        "text": "Recover with Green Mend. Your earlier seed gave you breathing room to spend a turn on healing.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Try a borrowed Canopy Pulse. Think about group healing when several allies are hurt at once.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "mentor": "Veyra Ashveil",
+    "principle": "Coordinate with your demon and choose safe windows to channel.",
+    "moves": [
+      {
+        "id": "warlock_demons_tithe",
+        "name": "Demon's Tithe",
+        "hint": "Open a channel against your target.",
+        "damage": 13,
+        "healing": 0,
+        "protects": false,
+        "cost": 16
+      },
+      {
+        "id": "warlock_dreadflow",
+        "name": "Dreadflow",
+        "hint": "Maintain pressure over several ticks.",
+        "damage": 15,
+        "healing": 0,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "warlock_veinburn",
+        "name": "Veinburn",
+        "hint": "Commit to a damaging channel when safe.",
+        "damage": 19,
+        "healing": 0,
+        "protects": false,
+        "cost": 24
+      },
+      {
+        "id": "warlock_command_demon",
+        "name": "Command Demon",
+        "hint": "Direct your demon at the chosen target.",
+        "damage": 6,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "warlock_lifepledge",
+        "name": "Lifepledge",
+        "hint": "Trade health to shield your demon.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "warlock_dread_spark",
+        "name": "Dread Spark",
+        "hint": "Attack without committing to a long channel.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Dread Spark. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "Send the practice demon to focus on the dummy. Check your companion's target before committing to a channel.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Channel Demon's Tithe. A channel resolves over several ticks. This drill groups the ticks into one result.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Try Dreadflow while the dummy is quiet. Look ahead at its next action before starting another channel.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "The dummy is aiming at your demon. Use this borrowed Lifepledge to shield it at the cost of your own health.",
+        "heavy": true
+      },
+      {
+        "slot": 2,
+        "text": "Now you have room for Veinburn. If you need a shorter commitment, fall back on Dread Spark.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "dark_knight",
+    "name": "Dark Knight",
+    "mentor": "Garran Brightward",
+    "principle": "Build Corruption deliberately and contain it before it consumes you.",
+    "moves": [
+      {
+        "id": "dark_knight_sanguine_strike",
+        "name": "Sanguine Strike",
+        "hint": "Recover health while gaining Corruption.",
+        "damage": 13,
+        "healing": 12,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "dark_knight_gloom_strike",
+        "name": "Gloom Strike",
+        "hint": "Trade Corruption for a heavy strike.",
+        "damage": 19,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "dark_knight_dark_ward",
+        "name": "Dark Ward",
+        "hint": "Protect yourself against incoming damage.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "dark_knight_corrupting_strength",
+        "name": "Corrupting Strength",
+        "hint": "Gain power at the cost of more Corruption.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "dark_knight_contain",
+        "name": "Contain",
+        "hint": "Shed Corruption before it overwhelms you.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "dark_knight_dark_slash",
+        "name": "Dark Slash",
+        "hint": "A simple fallback attack.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Dark Slash. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "Use Corrupting Strength. Watch your Corruption rise. Power comes with a limit.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Gloom Strike hits hard and adds more Corruption. Don't let the meter reach its limit.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Put up Dark Ward before the heavy swing. A ward buys time to decide whether to heal or contain.",
+        "heavy": true
+      },
+      {
+        "slot": 0,
+        "text": "Now use Sanguine Strike. It returns health and adds Corruption. Check both meters.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Use Contain to bring the meter down. Leave room for your next sequence before you attack again.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "warrior",
+    "name": "Warrior",
+    "mentor": "Orrin Linewarden",
+    "principle": "Change between strikes, commands and guards to build Edge.",
+    "moves": [
+      {
+        "id": "warrior_measured_cut",
+        "name": "Measured Cut",
+        "hint": "Spend Perfect Edge on a strike to expose the enemy's guard.",
+        "damage": 18,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "warrior_iron_turn",
+        "name": "Iron Turn",
+        "hint": "Guard just before a hit to counter it.",
+        "damage": 4,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "warrior_call_the_line",
+        "name": "Call the Line",
+        "hint": "Change to a command to build Edge and draw attention.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "warrior_break_step",
+        "name": "Break Step",
+        "hint": "Disrupt an interruptible enemy action during its wind-up.",
+        "damage": 6,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "warrior_interpose",
+        "name": "Interpose",
+        "hint": "Use a shield to protect an ally. Your training kit includes one.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "warrior_plain_measure",
+        "name": "Plain Measure",
+        "hint": "A simple strike to start a new sequence.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Plain Measure. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 5,
+        "text": "Start with a strike. Watch your Edge above the buttons. Repeating one family won't build the rhythm you need.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Switch from Strike to Command. Call the Line draws attention and builds another point of Edge.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "See the heavy swing coming? Guard with Iron Turn. Timing that guard against an incoming hit sets up a counter.",
+        "heavy": true
+      },
+      {
+        "slot": 0,
+        "text": "Three Edge! Spend Perfect Edge on Measured Cut to expose the dummy's guard. Follow up while it's vulnerable.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "This wind-up can be interrupted. Use Break Step before it lands. Keep this ready for dangerous casts.",
+        "heavy": true
+      },
+      {
+        "slot": 4,
+        "text": "Try a borrowed Interpose. With a shield equipped, you can step in to protect an ally when the enemy turns on them.",
+        "heavy": true
+      }
+    ]
+  },
+  {
+    "id": "mage",
+    "name": "Mage",
+    "mentor": "Maelis Threadseer",
+    "principle": "Draw two threads, then knot them into a spell.",
+    "moves": [
+      {
+        "id": "mage_draw_cinder",
+        "name": "Draw Cinder",
+        "hint": "Add a fire thread. Two Cinders favour damage.",
+        "damage": 11,
+        "healing": 0,
+        "protects": false,
+        "cost": 24
+      },
+      {
+        "id": "mage_draw_rime",
+        "name": "Draw Rime",
+        "hint": "Add a frost thread. Two Rimes favour protection.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 24
+      },
+      {
+        "id": "mage_knot_the_weave",
+        "name": "Knot the Weave",
+        "hint": "Resolve the two stored threads together.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "mage_unravel",
+        "name": "Unravel",
+        "hint": "Remove the oldest thread to change the pattern.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "mage_combust_the_braid",
+        "name": "Combust the Braid",
+        "hint": "A later fire technique for a burning target.",
+        "damage": 16,
+        "healing": 0,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "mage_wandlight",
+        "name": "Wandlight",
+        "hint": "Deal damage while conserving mana.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Wandlight. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Draw Cinder. It deals damage and leaves a fire thread in your weave. Look for it above the bar.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Add Rime. Fire and frost make Pale Steam. Two Rimes instead would give you a protective Glass Mantle.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Knot the threads. Pale Steam deals damage and lowers enemy accuracy. Now the weave is clear.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Now draw two fire threads. If you ever draw the wrong one, Unravel removes the oldest.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Draw Cinder again. Watch your mana. Wandlight is useful while your spells recover.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Knot two Cinders for Scorching Braid. It's a good choice when you have time to let the burn work.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Try a borrowed Combust the Braid. Consume the burn for a burst when you need damage immediately.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "hunter",
+    "name": "Hunter",
+    "mentor": "Mara Thornpath",
+    "principle": "Look for an opening, then make your next shot count.",
+    "moves": [
+      {
+        "id": "hunter_read_the_sign",
+        "name": "Read the Sign",
+        "hint": "Mark an opening for your next shot.",
+        "damage": 4,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "hunter_take_the_gap",
+        "name": "Take the Gap",
+        "hint": "Exploit an opening for a stronger shot.",
+        "damage": 15,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "hunter_snareline",
+        "name": "Snareline",
+        "hint": "Control an enemy line to buy time.",
+        "damage": 4,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "hunter_pet_commands",
+        "name": "Pet Commands",
+        "hint": "Direct your companion's attention to the target.",
+        "damage": 6,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "hunter_trick_shot",
+        "name": "Trick Shot",
+        "hint": "Interrupt a dangerous interruptible enemy cast. In the field the shot can be dodged.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "hunter_loose_arrow",
+        "name": "Loose Arrow",
+        "hint": "A reliable shot between openings.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Loose Arrow. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "Direct your practice companion to focus on the dummy. In the field, Pet Commands opens your companion choices.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Read the Sign to spot an opening. Watch for the mark before you spend your strongest shot.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "There it is. Take the Gap hits harder while that opening lasts. Use Loose Arrow between opportunities.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "They're pressing forward. Lay Snareline across their line to keep control while you prepare another shot.",
+        "heavy": true
+      },
+      {
+        "slot": 4,
+        "text": "Use Trick Shot during Heavy Tell to interrupt the cast. Save it for dangerous interruptible abilities.",
+        "heavy": true
+      }
+    ]
+  },
+  {
+    "id": "priest",
+    "name": "Priest",
+    "mentor": "Elowen Waylight",
+    "principle": "Protect before a hit, heal after it and attack when your party is safe.",
+    "moves": [
+      {
+        "id": "priest_smite",
+        "name": "Smite",
+        "hint": "Use direct damage between healing duties.",
+        "damage": 14,
+        "healing": 0,
+        "protects": false,
+        "cost": 20
+      },
+      {
+        "id": "priest_searing_light",
+        "name": "Searing Light",
+        "hint": "A stronger, slower hit when there is time to cast.",
+        "damage": 20,
+        "healing": 0,
+        "protects": false,
+        "cost": 32
+      },
+      {
+        "id": "priest_mend",
+        "name": "Mend",
+        "hint": "Restore missing health to your selected ally.",
+        "damage": 0,
+        "healing": 35,
+        "protects": false,
+        "cost": 18
+      },
+      {
+        "id": "priest_blessing_of_resolve",
+        "name": "Blessing of Resolve",
+        "hint": "Prepare an ally for incoming pressure.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 0
+      },
+      {
+        "id": "priest_faith_ward",
+        "name": "Faith Ward",
+        "hint": "Shield an ally before a dangerous blow.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 18
+      },
+      {
+        "id": "priest_guiding_spark",
+        "name": "Guiding Spark",
+        "hint": "Save mana with your fallback.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Guiding Spark. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "Open with Blessing of Resolve. Supporting an ally early gives you time to deal damage.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Searing Light hits harder than Smite but costs more mana and takes longer. Use it now while everyone is safe.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Everyone is safe enough to Smite. Watch for a change in the dummy's attack.",
+        "heavy": true
+      },
+      {
+        "slot": 2,
+        "text": "You've taken damage. Mend yourself now. In a group, first select the ally who needs help.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Another big hit is coming. Try this borrowed Faith Ward before it lands. Save Mend for missing health.",
+        "heavy": true
+      }
+    ]
+  },
+  {
+    "id": "paladin",
+    "name": "Paladin",
+    "mentor": "Garran Brightward",
+    "principle": "Hold the enemy's attention and keep your allies standing.",
+    "moves": [
+      {
+        "id": "paladin_valiant_strike",
+        "name": "Valiant Strike",
+        "hint": "Start an offensive sequence.",
+        "damage": 14,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "paladin_guardians_verdict",
+        "name": "Guardian's Verdict",
+        "hint": "Draw attention with a shield-equipped follow-up.",
+        "damage": 15,
+        "healing": 0,
+        "protects": false,
+        "cost": 18
+      },
+      {
+        "id": "paladin_aegis_ward",
+        "name": "Aegis Ward",
+        "hint": "With a shield equipped, absorb an incoming blow.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 28
+      },
+      {
+        "id": "paladin_renewing_light",
+        "name": "Renewing Light",
+        "hint": "Recover health over time. This drill combines the ticks.",
+        "damage": 0,
+        "healing": 28,
+        "protects": false,
+        "cost": 24
+      },
+      {
+        "id": "paladin_blessing_of_courage",
+        "name": "Blessing of Courage",
+        "hint": "Reduce incoming damage for an ally.",
+        "damage": 0,
+        "healing": 0,
+        "protects": true,
+        "cost": 24
+      },
+      {
+        "id": "paladin_steady_strike",
+        "name": "Steady Strike",
+        "hint": "Keep attacking between abilities.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Steady Strike. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 4,
+        "text": "Start with Blessing of Courage. Use the quiet moment before pressure builds to help your party.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Use Valiant Strike to set up your follow-up. Watch for the opening on your class bar.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Follow with Guardian's Verdict to seize attention. It and Aegis Ward need a shield. I've lent you one for training.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Shield yourself with Aegis Ward before the heavy swing. A well-timed ward buys time to heal.",
+        "heavy": true
+      },
+      {
+        "slot": 3,
+        "text": "Use Renewing Light to recover. In a party, check who is hurt before choosing your target.",
+        "heavy": false
+      }
+    ]
+  },
+  {
+    "id": "bard",
+    "name": "Bard",
+    "mentor": "Seren Chordwell",
+    "principle": "Play notes in order to complete a phrase, then change modes between phrases.",
+    "moves": [
+      {
+        "id": "bard_root_note",
+        "name": "Root Note",
+        "hint": "Play the root of a phrase.",
+        "damage": 9,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "bard_third_note",
+        "name": "Third Note",
+        "hint": "Add a third to the phrase.",
+        "damage": 9,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "bard_fifth_note",
+        "name": "Fifth Note",
+        "hint": "Add a fifth to the phrase.",
+        "damage": 9,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "bard_shift_the_harmony",
+        "name": "Shift the Harmony",
+        "hint": "Swap modes. An unfinished phrase is cleared.",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "bard_phrasebook",
+        "name": "Phrasebook",
+        "hint": "Root = 1, Third = 3, Fifth = 5.\\n113 Rising Cadence \u0007 135 Swaying Measure\\n335 Resonant Refrain \u0007 351 Turning Verse\\n551 Driving Chorus \u0007 513 Grand Finale",
+        "damage": 0,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "bard_loose_strum",
+        "name": "Loose Strum",
+        "hint": "A simple attack between phrases.",
+        "damage": 10,
+        "healing": 0,
+        "protects": false,
+        "cost": 0
+      },
+      {
+        "id": "training_tonic",
+        "name": "Healing potion",
+        "hint": "Recover practice health. No bag items are used.",
+        "damage": 0,
+        "healing": 30,
+        "protects": false,
+        "cost": 0
+      }
+    ],
+    "steps": [
+      {
+        "slot": 5,
+        "text": "Tap Loose Strum. This is your fallback when other abilities are recovering. Watch both health bars as the dummy answers.",
+        "heavy": false
+      },
+      {
+        "slot": 6,
+        "text": "That cost you some health. Try the practice tonic. In a real fight, this slot uses a consumable from your bag.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Play Root Note. The first note stays visible on the phrase bar. The order you choose matters.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Play Third Note next. Changing modes now would discard this unfinished phrase.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Finish Swaying Measure with Fifth Note. In Dissonant mode this phrase damages the enemy and disrupts accuracy.",
+        "heavy": false
+      },
+      {
+        "slot": 3,
+        "text": "Shift the Harmony between phrases. Now try Concordant mode. This drill resets the phrase cooldown for you.",
+        "heavy": false
+      },
+      {
+        "slot": 0,
+        "text": "Start the same phrase in the new mode. Compare the result when you finish it.",
+        "heavy": false
+      },
+      {
+        "slot": 1,
+        "text": "Play Third Note. Keep looking for incoming attacks while you build your phrase.",
+        "heavy": false
+      },
+      {
+        "slot": 2,
+        "text": "Finish with Fifth Note. In Concordant mode the same Swaying Measure reduces damage to your party.",
+        "heavy": false
+      }
+    ]
+  }
+]

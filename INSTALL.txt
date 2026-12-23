@@ -1,0 +1,15 @@
+IRLMMO Game Editor 0.14.1
+
+Close the editor, extract this ZIP, and copy the files in its App folder into
+your existing Game Editor App folder. Launch IRLMMO.GameEditor.exe.
+
+Use Open draft to load the separately supplied IRLMMO-Test-Dungeon-Recovered
+draft. It is a recovered copy of the live-acc1878a9b557408 draft with Phil's
+original Kill Bob quest restored. Review Changes reports the quest and its
+actors as dungeon-only records. Use the dungeon ZIP export to package them.
+
+The editor resolves Bramble's four gathered reagent links with the corrected
+item IDs. Install the separate Bramble reagent fix on the GameServer, then use
+Pull current content to update the draft's server baseline.
+
+For a source build, use a fresh copy of the included Source folder.

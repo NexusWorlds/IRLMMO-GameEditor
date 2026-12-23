@@ -1,0 +1,29 @@
+IRLMMO Editor 0.48.0  |  Pass 1 server update R2
+
+Based on IRLMMO-Server main 97f33eaa564d2ea4a8560435f2d9f8650f81998b.
+Preserves the Wanted Board location and shared indoor walking speed.
+
+On the GameServer PC, extract this ZIP into a new, empty folder outside the server checkout.
+Close other patch tools. Double-click Install-and-test.cmd.
+It targets D:\IRLMMO\IRLMMO.GameServer and requires the .NET 10 SDK.
+The installer checks source first, backs up changed files, builds the API
+and runs the server test suite. If either fails it rolls back this run.
+It never starts Docker, changes the live database or publishes a client.
+Wait for the explicit pass message before scheduling a separate API rebuild.
+A preflight mismatch means the source differs. Keep the file and report its name.
+
+Optional read-only check in PowerShell
+.\Install-EditorPass1.ps1 -CheckOnly
+
+The patch preserves existing published dungeon ZIPs and achievement definitions.
+For new authoring, copy a validated Achievements.json to
+server\IRLMMO.Core\Progression\Achievements.json and quest-unlocked dungeon ZIPs
+to server\IRLMMO.Api\PublishedDungeons. Rebuild and test after content edits.
+Use client builds Android 689 and Windows 0.0.97 for the new controls.
+Never copy the achievement catalogue or raw dungeon ZIPs to public content.
+This revision replaces only the earlier Editor Pass 1 installer.
+
+Before broad release, use test accounts to verify the same unlock is required
+for everyone, a minimum group can start, a declined invitation does not travel,
+an accepted one shares progress and a human displaces AI. Verify one system
+mail per rewarded achievement and scope, including repeated refreshes.

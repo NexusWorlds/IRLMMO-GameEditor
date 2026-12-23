@@ -1,0 +1,101 @@
+{
+  "format": "irlmmo.layout",
+  "version": 5,
+  "screen": "CharacterEditor",
+  "nodes": [
+    {
+      "id": "template",
+      "name": "Confirmation",
+      "kind": "Panel",
+      "wp": 100,
+      "fill": "#211D18",
+      "line": 1,
+      "stroke": "#C39652",
+      "radius": 15,
+      "w": -30,
+      "maxW": 380,
+      "h": 190,
+      "ax": 50,
+      "ay": 50,
+      "children": [
+        {
+          "id": "title",
+          "name": "Heading",
+          "text": "Confirm action?",
+          "kind": "Text",
+          "wp": 100,
+          "ink": "#FFE099",
+          "y": 12,
+          "h": 29,
+          "font": 18,
+          "align": "Left",
+          "x": 12,
+          "w": -24
+        },
+        {
+          "id": "message",
+          "name": "Message",
+          "text": "This change cannot be undone.",
+          "kind": "Text",
+          "wp": 100,
+          "ink": "#FFF4DE",
+          "y": 50,
+          "h": 54,
+          "font": 14,
+          "align": "Left",
+          "x": 12,
+          "w": -24,
+          "bold": false
+        },
+        {
+          "id": "choices",
+          "name": "Action buttons",
+          "kind": "Panel",
+          "wp": 100,
+          "x": 12,
+          "w": -24,
+          "y": -14,
+          "ay": 100,
+          "h": 46,
+          "children": [
+            {
+              "id": "cancel",
+              "name": "Cancel",
+              "text": "Cancel",
+              "kind": "Text",
+              "wp": 50,
+              "ink": "#FFF4DE",
+              "y": 0,
+              "h": 46,
+              "font": 14,
+              "fill": "#453624",
+              "stroke": "#AF8240",
+              "line": 1,
+              "radius": 10,
+              "w": -4,
+              "ax": 0
+            },
+            {
+              "id": "accept",
+              "name": "Confirm",
+              "text": "Confirm",
+              "kind": "Text",
+              "wp": 50,
+              "ink": "#271A09",
+              "y": 0,
+              "h": 46,
+              "font": 14,
+              "fill": "#E6B45B",
+              "stroke": "#FFE4A2",
+              "line": 1,
+              "radius": 10,
+              "w": -4,
+              "ax": 100
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "images": {}
+}

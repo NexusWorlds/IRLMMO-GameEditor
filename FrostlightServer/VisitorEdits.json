@@ -1,0 +1,42 @@
+{
+  "TestDungeonEndpoints.cs": [
+    [
+      "            run.Viewer=character.Id;",
+      "            run.Viewer=character.Id;\n            if(publicRun && request.Action!=\"leave\")\n                await AdventureTravel.RefreshLook(http.RequestServices,run,character.Id,now,request.Action==\"enter\",ct);"
+    ]
+  ],
+  "AdventureTravel.cs": [
+    [
+      "using IRLMMO.Infrastructure.Data;",
+      "using System.Text.Json;\nusing IRLMMO.Infrastructure.Gameplay;\nusing Microsoft.Extensions.DependencyInjection;\nusing IRLMMO.Infrastructure.Data;"
+    ],
+    [
+      "    internal static object[]? Members(",
+      "    // Resolve only the sender, independent of how many other players can see them.\n    // Never persist a profile or broadcast inventory, vitals, or private sheet data.\n    internal static async Task RefreshLook(IServiceProvider services, TestDungeonRun run, Guid id,\n        DateTimeOffset now, bool entering, CancellationToken ct)\n    {\n        run.LookClock=now;\n        if(entering)run.SentLooks.Clear();\n        if(run.Look!=null && now<run.NextLookAt)return;\n        var profile=await services.GetRequiredService<CharacterPresenceProfileResolver>().ResolveAsync(id,ct);\n        var values=JsonSerializer.SerializeToElement(new {\n            effectiveAppearance=profile.EffectiveAppearance,\n            activeCosmeticCompanion=profile.ActiveCompanion is { } pet ? new {\n                pet.CharacterCompanionId,pet.CompanionDefinitionId,pet.DisplayName,pet.VisualAssetKey,\n                pet.CompanionRole,pet.IsCombatCapable,pet.BondLevel,pet.TrainingLevel\n            } : null,\n            activeClassCompanion=profile.ActiveClassPet is { } combat ? new {\n                combat.ClassPetId,combat.DisplayName,combat.VisualAssetKey,combat.ClassPetRole,\n                combat.IsCombatCapable,combat.Level,sourceClassId=profile.CurrentClassId\n            } : null\n        },JsonSerializerOptions.Web);\n        var json=values.GetRawText();\n        if(run.Look?.Json!=json)\n            run.Look=new VisitorLook(values,json,System.Text.Encoding.UTF8.GetByteCount(json));\n        run.NextLookAt=now.AddSeconds(10);\n    }\n\n    internal sealed record VisitorLook(JsonElement Values,string Json,int Bytes);\n\n    internal static object[]? Members("
+    ],
+    [
+      "        var result=new List<object>();",
+      "        var visible=new HashSet<Guid>();\n        var result=new List<object>();"
+    ],
+    [
+      "        if(instance.Dungeon.Layout.Map.Zone==null)return result.ToArray();",
+      "        if(instance.Dungeon.Layout.Map.Zone==null)return Finish();"
+    ],
+    [
+      "var bytes=System.Text.Encoding.UTF8.GetByteCount(item.Character.Appearance??\"\");",
+      "var bytes=item.Run.Look?.Bytes ?? System.Text.Encoding.UTF8.GetByteCount(item.Character.Appearance??\"\");"
+    ],
+    [
+      "        return result.ToArray();\n\n        static object Actor(Guid id,DungeonFinderCharacter who,TestDungeonRun state)=>new\n        {\n            characterId=id,name=who.Name,appearance=who.Appearance,\n            positionXCm=(int)Math.Round(state.XCm),positionYCm=(int)Math.Round(state.YCm),\n            facingDegrees=state.FacingDegrees\n        };",
+      "        return Finish();\n\n        object[] Finish()\n        {\n            foreach(var id in run.SentLooks.Keys.Where(id=>!visible.Contains(id)).ToArray())run.SentLooks.Remove(id);\n            return result.ToArray();\n        }\n\n        object Actor(Guid id,DungeonFinderCharacter who,TestDungeonRun state)\n        {\n            visible.Add(id);\n            int positionXCm=(int)Math.Round(state.XCm),positionYCm=(int)Math.Round(state.YCm);\n            var facingDegrees=state.FacingDegrees;\n            var name=who.Name;\n            if(state.Look is not { } look)\n                return new {characterId=id,name,appearance=who.Appearance,positionXCm,positionYCm,facingDegrees};\n            // A position-only sample preserves the last equipment and pets. Periodic full\n            // samples repair a missed response, including explicit nulls after pet removal.\n            if(run.SentLooks.TryGetValue(id,out var sent) && ReferenceEquals(sent.Look,look) && sent.Until>run.LookClock)\n                return new {characterId=id,name,positionXCm,positionYCm,facingDegrees};\n            run.SentLooks[id]=(look,run.LookClock.AddSeconds(8));\n            return new {\n                characterId=id,name,positionXCm,positionYCm,facingDegrees,\n                effectiveAppearance=look.Values.GetProperty(\"effectiveAppearance\"),\n                activeCosmeticCompanion=look.Values.GetProperty(\"activeCosmeticCompanion\"),\n                activeClassCompanion=look.Values.GetProperty(\"activeClassCompanion\")\n            };\n        }"
+    ],
+    [
+      "        for(int i=0;i<people.Length;i++)next.Arrived[people[i]].Land(positions[i]);",
+      "        for(int i=0;i<people.Length;i++)\n        {\n            var previous=source.Arrived[people[i]];\n            var destination=next.Arrived[people[i]];\n            destination.Look=previous.Look;\n            destination.NextLookAt=previous.NextLookAt;\n            destination.SentLooks.Clear();\n            destination.Land(positions[i]);\n        }"
+    ],
+    [
+      "    internal DateTimeOffset NextVisitorsAt {get;set;}",
+      "    internal DateTimeOffset NextVisitorsAt {get;set;}\n    internal AdventureTravel.VisitorLook? Look {get;set;}\n    internal DateTimeOffset LookClock {get;set;}\n    internal DateTimeOffset NextLookAt {get;set;}\n    internal Dictionary<Guid,(AdventureTravel.VisitorLook Look,DateTimeOffset Until)> SentLooks {get;}=new();"
+    ]
+  ]
+}

@@ -1,0 +1,242 @@
+[
+  {
+    "key": "achievement.combat.first_victory.v1",
+    "title": "First Victory",
+    "description": "Defeat your first enemy in eligible combat.",
+    "category": "Combat",
+    "scope": "character",
+    "icon": "achievement.combat.victory.v1",
+    "order": 10,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.combat.enemies_defeated.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.combat.twenty_five_victories.v1",
+    "title": "Wilds Veteran",
+    "description": "Defeat 25 enemies in eligible combat.",
+    "category": "Combat",
+    "scope": "character",
+    "icon": "achievement.combat.veteran.v1",
+    "order": 20,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.combat.enemies_defeated.v1",
+        "target": 25
+      }
+    ]
+  },
+  {
+    "key": "achievement.combat.into_the_veil.v1",
+    "title": "Into the Veil",
+    "description": "Enter Ghost state for the first time.",
+    "category": "Combat",
+    "scope": "character",
+    "icon": "achievement.combat.veil.v1",
+    "order": 25,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.combat.deaths.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.quest.first_completion.v1",
+    "title": "A Story Begins",
+    "description": "Complete and claim your first quest.",
+    "category": "Quests",
+    "scope": "character",
+    "icon": "achievement.quest.first.v1",
+    "order": 30,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.quest.completed.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.quest.ten_completed.v1",
+    "title": "Helping Hand",
+    "description": "Complete and claim 10 quests.",
+    "category": "Quests",
+    "scope": "character",
+    "icon": "achievement.quest.ten.v1",
+    "order": 40,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.quest.completed.v1",
+        "target": 10
+      }
+    ]
+  },
+  {
+    "key": "achievement.gathering.twenty_five_items.v1",
+    "title": "Resourceful",
+    "description": "Gather 25 resource items.",
+    "category": "Gathering",
+    "scope": "character",
+    "icon": "achievement.gathering.resourceful.v1",
+    "order": 50,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.gathering.resources_collected.v1",
+        "target": 25
+      }
+    ]
+  },
+  {
+    "key": "achievement.crafting.ten_items.v1",
+    "title": "Practiced Maker",
+    "description": "Craft 10 output items.",
+    "category": "Crafting",
+    "scope": "character",
+    "icon": "achievement.crafting.maker.v1",
+    "order": 60,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.crafting.items_crafted.v1",
+        "target": 10
+      }
+    ]
+  },
+  {
+    "key": "achievement.trade.first_completed.v1",
+    "title": "Fair Exchange",
+    "description": "Complete your first player trade.",
+    "category": "Social",
+    "scope": "character",
+    "icon": "achievement.trade.first.v1",
+    "order": 70,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.trade.completed.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.mail.five_claims.v1",
+    "title": "Special Delivery",
+    "description": "Complete five Mail claims.",
+    "category": "Mail",
+    "scope": "character",
+    "icon": "achievement.mail.delivery.v1",
+    "order": 80,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.mail.claims_completed.v1",
+        "target": 5
+      }
+    ]
+  },
+  {
+    "key": "achievement.auction.first_purchase.v1",
+    "title": "Market Visitor",
+    "description": "Complete your first Auction House purchase.",
+    "category": "Auction House",
+    "scope": "character",
+    "icon": "achievement.auction.purchase.v1",
+    "order": 90,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.auction.purchases.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.companion.five_owned.v1",
+    "title": "Companion Circle",
+    "description": "Own five durable companions.",
+    "category": "Companions",
+    "scope": "character",
+    "icon": "achievement.companion.circle.v1",
+    "order": 100,
+    "hidden": true,
+    "requirements": [
+      {
+        "statistic": "stat.companion.owned.v1",
+        "target": 5
+      }
+    ]
+  },
+  {
+    "key": "achievement.housing.home_placed.v1",
+    "title": "Home Sweet Home",
+    "description": "Place your account Home in the world.",
+    "category": "Housing",
+    "scope": "account",
+    "icon": "achievement.housing.home.v1",
+    "order": 110,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.housing.homes_placed.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.village.founded.v1",
+    "title": "Village Founder",
+    "description": "Commit the founding site for your Player Village.",
+    "category": "Village",
+    "scope": "account",
+    "icon": "achievement.village.founder.v1",
+    "order": 120,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.village.founded.v1",
+        "target": 1
+      }
+    ]
+  },
+  {
+    "key": "achievement.guild.one_thousand_contributed.v1",
+    "title": "For the Guild",
+    "description": "Contribute 1,000 Guild XP through eligible rewards.",
+    "category": "Guild",
+    "scope": "account",
+    "icon": "achievement.guild.contributor.v1",
+    "order": 130,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.guild.experience_contributed.v1",
+        "target": 1000
+      }
+    ]
+  },
+  {
+    "key": "achievement.economy.ten_thousand_gold.v1",
+    "title": "Golden Milestone",
+    "description": "Earn 10,000 lifetime Gold credits.",
+    "category": "Economy",
+    "scope": "account",
+    "icon": "achievement.economy.gold.v1",
+    "order": 140,
+    "hidden": false,
+    "requirements": [
+      {
+        "statistic": "stat.economy.gold_earned.v1",
+        "target": 10000
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+IRLMMO | Dungeon harvest radar | Android 694 and Windows 0.0.102
+
+GameServer PC only. Install after the Dungeon Quests server patch. The earlier
+Editor Pass 1 R2, 2 and 3 patches must already be present. No map export or
+database migration is required for radar. Existing custom art is supported.
+
+Extract the ZIP to a new folder under D:\IRLMMO\_Patches outside the checkout.
+Run Install-and-test.cmd with the .NET 10 SDK available. It checks all sources
+first, saves backups, applies the changes under D:\IRLMMO\IRLMMO.GameServer,
+builds the Release API and runs the server tests. If anything fails, do not
+deploy. Report the first error or unexpected file. A build or test failure
+restores the source files changed by that run.
+
+Wait for "Harvest Radar API build and tests passed." Deploy separately between
+dungeon runs, then use both updated clients. No automatic restart or publishing.
+New clients show no harvest dots until the server supplies radar information.
+
+Check one player with Mining and another with Herbalism. On both map sizes
+each should see only the appropriate icons in discovered areas. Test again
+with both skills and two nodes set to a harvest limit of 2 and a delay of
+5 seconds. Gather a personal node and check only the gatherer loses the icon.
+Gather a shared node and check both lose it. Check the icons return after
+the delay with no countdown, then stay hidden after the final harvest.
+The map artwork and Location interaction continue to use existing settings.

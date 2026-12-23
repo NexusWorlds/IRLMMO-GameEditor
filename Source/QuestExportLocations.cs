@@ -1,0 +1,73 @@
+namespace IRLMMO.GameEditor;
+
+internal static class QuestExportLocations
+{
+    internal sealed record Location(string File, string Symbol);
+
+    // Source locations for the server's compiled quest factories and class training lessons.
+    private static readonly IReadOnlyDictionary<string, Location> Locations = new Dictionary<string, Location>(StringComparer.Ordinal)
+    {
+        ["a_seat_at_the_tavern"] = new("WorldObjectiveCatalog.Tavern.cs", "WorldObjectiveCatalog.CreateTavernSeat"),
+        ["alchemy_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateAlchemyBeginnings"),
+        ["alchemy_tier_five"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateAlchemyTierFive"),
+        ["alchemy_tier_four"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateAlchemyTierFour"),
+        ["alchemy_tier_three"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateAlchemyTierThree"),
+        ["alchemy_tier_two"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateAlchemyTierTwo"),
+        ["bard_measure_in_three"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateBardMeasure"),
+        ["bramble.ritual.cinderback"] = new("WorldObjectiveCatalog.Rituals.cs", "WorldObjectiveCatalog.RitualQuest"),
+        ["bramble.ritual.angel"] = new("WorldObjectiveCatalog.Rituals.cs", "WorldObjectiveCatalog.RitualQuest"),
+        ["bramble.ritual.hollow_marshal"] = new("WorldObjectiveCatalog.Rituals.cs", "WorldObjectiveCatalog.RitualQuest"),
+        ["blacksmithing_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateBlacksmithingBeginnings"),
+        ["blacksmithing_tier_five"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateBlacksmithingTierFive"),
+        ["blacksmithing_tier_four"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateBlacksmithingTierFour"),
+        ["blacksmithing_tier_three"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateBlacksmithingTierThree"),
+        ["blacksmithing_tier_two"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateBlacksmithingTierTwo"),
+        ["chloromancer_leaf_that_remembers"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateChloromancerLeaf"),
+        ["chloromancer_the_living_thorn"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateChloromancerLivingThorn"),
+        ["chloromancer_vestments_of_the_living_grove"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateChloromancerVestments"),
+        ["dark_knight_an_oath_unmade"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightAnOathUnmade"),
+        ["dark_knight_blacken_the_iron"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightBlackenTheIron"),
+        ["dark_knight_corruption_made_flesh"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightCorruptionMadeFlesh"),
+        ["dark_knight_debt_in_blood"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightDebtInBlood"),
+        ["dark_knight_first_corruption"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightFirstCorruption"),
+        ["dark_knight_last_oath"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateDarkKnightLastOath"),
+        ["first_victory"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateFirstVictory"),
+        ["herbal_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateHerbalBeginnings"),
+        ["home_seed_founding"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateHomeSeedFounding"),
+        ["hunter_bond"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateHunterBond"),
+        ["hunter_calling"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateHunterCalling"),
+        ["leatherworking_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateLeatherworkingBeginnings"),
+        ["leatherworking_tier_five"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateLeatherworkingTierFive"),
+        ["leatherworking_tier_four"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateLeatherworkingTierFour"),
+        ["leatherworking_tier_three"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateLeatherworkingTierThree"),
+        ["leatherworking_tier_two"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateLeatherworkingTierTwo"),
+        ["mage_measure"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateMageMeasure"),
+        ["mining_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateMiningBeginnings"),
+        ["necromancer_debt_to_the_veil"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateNecromancerRemains"),
+        ["necromancer_four_bindings"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateNecromancerRitual"),
+        ["paladin_trial_of_the_aegis"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreatePaladinTrial"),
+        ["priest_calling_of_mercy"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreatePriestCalling"),
+        ["skinning_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateSkinningBeginnings"),
+        ["tailoring_beginnings"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateTailoringBeginnings"),
+        ["tailoring_tier_five"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateTailoringTierFive"),
+        ["tailoring_tier_four"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateTailoringTierFour"),
+        ["tailoring_tier_three"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateTailoringTierThree"),
+        ["tailoring_tier_two"] = new("WorldObjectiveCatalog.ProfessionObjectives.cs", "WorldObjectiveCatalog.CreateTailoringTierTwo"),
+        ["training_bard"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'bard' / TrainingCourse.Quest"),
+        ["training_chloromancer"] = new("CombatTrainingLessons.Advanced.cs", "CombatTrainingLessons lesson 'chloromancer' / TrainingCourse.Quest"),
+        ["training_dark_knight"] = new("CombatTrainingLessons.Advanced.cs", "CombatTrainingLessons lesson 'dark_knight' / TrainingCourse.Quest"),
+        ["training_hunter"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'hunter' / TrainingCourse.Quest"),
+        ["training_mage"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'mage' / TrainingCourse.Quest"),
+        ["training_necromancer"] = new("CombatTrainingLessons.Advanced.cs", "CombatTrainingLessons lesson 'necromancer' / TrainingCourse.Quest"),
+        ["training_paladin"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'paladin' / TrainingCourse.Quest"),
+        ["training_priest"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'priest' / TrainingCourse.Quest"),
+        ["training_warlock"] = new("CombatTrainingLessons.Advanced.cs", "CombatTrainingLessons lesson 'warlock' / TrainingCourse.Quest"),
+        ["training_warrior"] = new("CombatTrainingLessons.cs", "CombatTrainingLessons lesson 'warrior' / TrainingCourse.Quest"),
+        ["warlock_essence_of_the_veil"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateWarlockEssence"),
+        ["warlock_what_answers_the_call"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateWarlockFinal"),
+        ["warlock_where_the_veil_wears_thin"] = new("WorldObjectiveCatalog.AdvancedClassObjectives.cs", "WorldObjectiveCatalog.CreateWarlockWeakPoints"),
+        ["warrior_trial_of_the_line"] = new("WorldObjectiveCatalog.StarterObjectives.cs", "WorldObjectiveCatalog.CreateWarriorTrial"),
+    };
+
+    internal static Location? Find(string key) => Locations.GetValueOrDefault(key);
+}

@@ -1,0 +1,47 @@
+@page
+@model DungeonTestingModel
+@{ ViewData["Title"] = "Dungeon testing"; }
+
+<div class="page-heading"><h1>Dungeon testing</h1></div>
+@if (Model.Error is {} error)
+{
+    <div class="notice error" role="alert">@error</div>
+}
+@if (TempData["DungeonNotice"] is string notice)
+{
+    <div class="notice" role="status">@notice</div>
+}
+@if (Model.Options is {} settings)
+{
+    <section class="panel">
+        @if (settings.Manage)
+        {
+            <h2>Dungeon upload code</h2>
+            <p>Generate your code before opening the editor. Paste it into Dungeon Editor → Send to Test. You can reuse it for one hour. A new code or an API restart invalidates it immediately.</p>
+            @if (Model.Key is {} code)
+            {
+                <div role="status" class="notice success">Your code is ready. Copy it before leaving this page.</div>
+                <label for="upload-code">Private upload code</label>
+                <input id="upload-code" type="text" readonly autocomplete="off" value="@code"
+                       style="width:100%;font-family:monospace" aria-describedby="copy-code" />
+                <p id="copy-code">Select the field, press Ctrl+A, then Ctrl+C. Keep this code private.</p>
+            }
+            <form method="post" asp-page-handler="Key">
+                <button class="primary-button" type="submit" title="Create a private one-hour upload code and invalidate your previous code. You may be asked to verify MFA.">
+                    @(Model.Key == null ? "Create upload code" : "Replace upload code")
+                </button>
+            </form>
+            <p>Uploading a different package under the same ID ends its runs and returns the dungeon to Test. Check the revision in game before publishing.</p>
+        }
+        else
+        {
+            <h2>Playtester access</h2>
+            <p>You can enter private dungeons. Creating an upload code or publishing requires Manage dungeon releases. An Owner can grant that permission under Roles.</p>
+        }
+    </section>
+    <section class="panel">
+        <h2>Entering a private dungeon</h2>
+        <p>Choose a Test or Pre-Release entry at the Tavern Wanted Board. Every human party member needs testing access. Use a test character because rewards are real.</p>
+        <p>The floating panel shows the stage and revision. Drag its heading to reposition it. Managers can change the stage or confirm publication from this panel.</p>
+    </section>
+}

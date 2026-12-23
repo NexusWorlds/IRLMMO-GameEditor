@@ -1,0 +1,32 @@
+[
+  {
+    "file": "server/IRLMMO.Api/Endpoints/TestDungeonEndpoints.cs",
+    "before": "a30559709cf7022bdf2c97d1b8e87ee75f86e07d3ebe38048bbe3d05d59379b6",
+    "after": "db959b978d5332f5650e5e04d2a27501e2dc34822abb07035a064d2ad319834c"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonDelivery.cs",
+    "before": "e8d517283d89fe0dbbe7983b28ac414e8b4158a9083af0ef13b73af8a2c66fce",
+    "after": "2a2e8171636a103560ea38ea6742b296b3ff1db038f40257327a1d139e1be9bd"
+  },
+  {
+    "file": "server/IRLMMO.Infrastructure/Gameplay/ResourceRewardService.cs",
+    "before": "a89c35af32c6e2f0d0c8b7f57d23dab25a1ca04b7720c4fc3914789c770678f8",
+    "after": "f4ce480efed1c4b683a23ed65458c45c6fb3f180fb8412a91d6aa96ca89ca632"
+  },
+  {
+    "file": "server/IRLMMO.Core/Progression/DungeonPrize.cs",
+    "before": "cc4dd040ca526931136383c496bbe3cd41c312bb54a8539dfd39b981c66100f5",
+    "after": "49599da4e3e8955c98193cc9d84b3be2788b041e2ba10d9906c3dee433d1f975"
+  },
+  {
+    "file": "server/IRLMMO.Api/Endpoints/DungeonGathering.cs",
+    "before": null,
+    "after": "66bf9e37cc74f476f1df6d0d67cd9fd27078672db1da59f9bc4b103e24dc94b8"
+  },
+  {
+    "file": "server/IRLMMO.Tests/DungeonGatheringTests.cs",
+    "before": null,
+    "after": "cc1b11ab3d505011cd442de23b0f8bbb2cf94e34af87f97a2e5bf269b13fcf4f"
+  }
+]

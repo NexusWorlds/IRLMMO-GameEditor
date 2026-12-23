@@ -1,0 +1,184 @@
+
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+
+namespace IRLMMO.Api.Endpoints;
+
+internal sealed partial class TestDungeonLayout
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    public static TestDungeonLayout Instance { get; } = Load();
+
+    private TestDungeonLayout(Package package, Dictionary<string, JsonElement> content, QuestDefinition quest, string sha256, Outside[] outside)
+    {
+        Map = package.Dungeon;
+        if (package.FormatVersion == 10 &&
+            (Map.Width > 256 || Map.Height > 256 || Map.Tiles.Length > 24576 || Map.Objects.Length > 512))
+            throw new InvalidDataException("Linked map exceeds the format 10 size limits.");
+        if (Map.Zone != null || Map.Objects.Any(o => o.Passage?.ToMap != null))
+        {
+            if (package.FormatVersion != 10 || !Map.ExplorationEnabled ||
+                Map.Zone is { } z && (z.HardCap is < 5 or > 50 || z.SoftCap < 1 || z.SoftCap > z.HardCap))
+                throw new InvalidDataException("Invalid linked map version or population settings.");
+        }
+        if(Map.PartyPolicy?.Error() is {} problem) throw new InvalidDataException(problem);
+        Content = content;
+        Quest = quest;
+        if (quest.Id.Length > 0 && (!content.TryGetValue(quest.OfferNpcId, out var npc) || quest.OfferNpcId != quest.TurnInNpcId ||
+            !npc.GetProperty("quests").EnumerateArray().Any(row => row.GetProperty("targetId").GetString() == quest.Id) ||
+            !Map.Objects.Any(obj => obj.Kind == 1 && obj.ContentId == quest.OfferNpcId)))
+            throw new InvalidDataException("The authored dungeon quest has unresolved local references.");
+        Sha256 = sha256;
+        Floors = Map.Tiles.GroupBy(tile => tile.Cell).ToDictionary(group => group.Key,
+            group => group.ToDictionary(tile => tile.Layer));
+        Difficulty = (package.EnemyDifficultyProfiles ?? [new DifficultyProfile(0, 1, 1, 1, 1, 1)]).ToDictionary(row => row.Id);
+        Explore = package.FormatVersion>=7;
+        if(package.FormatVersion<8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null))throw new InvalidDataException("Rewards need format 8.");
+        if(package.FormatVersion>=8 && Map.Objects.Any(o=>o.Kind>=9||o.Objective||o.Prize!=null)) ValidatePrizes();
+        AmbientNpcs=Map.Objects.Where(o=>o.WalkPath!=null||o.SayLines!=null).ToArray();
+        if(AmbientNpcs.Length>32)throw new InvalidDataException("At most 32 patrolling or speaking NPCs per map.");
+        var closed=new HashSet<string>();
+        foreach(var o in AmbientNpcs){
+            if(o.Kind!=1||o.SayLines is { } lines&&(lines.Length is <1 or >64||lines.Any(s=>string.IsNullOrWhiteSpace(s)||s.Length>160||s.Any(char.IsControl))))
+                throw new InvalidDataException("Invalid NPC speech.");
+            if(o.WalkPath is not {} route)continue;
+            if(o.BlocksMovement||route.Length is <2 or >512||route[0]!=o.Cell)
+                throw new InvalidDataException("Invalid NPC route.");
+            for(int i=0;i<route.Length;i++){
+                var a=route[i];var next=route[(i+1)%route.Length];
+                if(!CanWalk(a,closed)||Math.Abs((long)a.X-next.X)+Math.Abs((long)a.Y-next.Y)!=1 ||
+                    Map.Objects.Any(other=>other.Kind==4&&other.Covers(a)))
+                    throw new InvalidDataException("Blocked or disconnected NPC route.");
+            }
+        }
+        LoadGoals(outside);
+        if(Explore)ValidateExploration();
+        if (package.FormatVersion is < 2 or > 10 || Map.RewardGold != 0 || Map.RewardExperience != 0 ||
+            Map.Rewards.Length != 0 || Map.Rules.Any(rule => rule.Trigger is not (0 or 1 or 2 or 3 or 5) || rule.Action is <0 or >2) ||
+            (Map.Encounters?.Any(encounter => encounter.Start != 0) == true) ||
+            !Explore && Map.Objects.Any(obj => obj.InteractionVisual.ValueKind != JsonValueKind.Undefined))
+            throw new InvalidDataException("The staff test package uses unsupported content.");
+    }
+
+    internal Placement[] AmbientNpcs {get;}
+    public Layout Map { get; }
+    public QuestDefinition Quest { get; }
+    private double TileCm => Map.MetersPerTile * 100;
+    public double CenterX(Cell cell) => (cell.X + 0.5) * TileCm;
+    public double CenterY(Cell cell) => -(cell.Y + 0.5) * TileCm;
+    public Cell CellAt(double x, double y) => new((int)Math.Floor(x / TileCm), (int)Math.Floor(-y / TileCm));
+
+    public bool QualifiesForQuest(string placementId) => LocalSteps.Any(s=>s.Kind=="killEnemy"&&s.Matches.Contains(placementId));
+    public Dictionary<string, JsonElement> Content { get; }
+    public string Sha256 { get; }
+    private Dictionary<Cell, Dictionary<int, Tile>> Floors { get; }
+    public Dictionary<int, DifficultyProfile> Difficulty { get; }
+
+    public bool CanWalk(Cell cell, IReadOnlySet<string> open)
+    {
+        if (cell.X < 0 || cell.X >= Map.Width || cell.Y < 0 || cell.Y >= Map.Height ||
+            !Floors.TryGetValue(cell, out var layers) || !layers.TryGetValue(0, out var floor))
+            return false;
+        var overlay = layers.GetValueOrDefault(3);
+        var walkable = !floor.Blocks || (floor.CollisionOverride != true && overlay?.WalkableSurface == true);
+        return walkable && overlay?.Blocks != true && layers.GetValueOrDefault(1)?.Blocks != true &&
+            layers.GetValueOrDefault(2)?.Blocks != true &&
+            !Map.Objects.Any(obj => obj.BlocksMovement && !open.Contains(obj.Id) && obj.Covers(cell));
+    }
+
+    public bool WithinReach(Cell from, Placement placement, double metres, IReadOnlySet<string> open) =>
+        WithinReach(CenterX(from), CenterY(from), placement, metres, open);
+
+    public bool WithinReach(double x, double y, Placement placement, double metres, IReadOnlySet<string> open) =>
+        placement.Footprint().Any(to =>
+            Math.Sqrt(Math.Pow(CenterX(to) - x, 2) + Math.Pow(CenterY(to) - y, 2)) <= metres * 100 &&
+            (!placement.RequiresLineOfSight || HasLineOfSight(CellAt(x, y), to, open)));
+
+    private bool HasLineOfSight(Cell from, Cell to, IReadOnlySet<string> open)
+    {
+        // Sample every crossed grid boundary. A ray through a corner needs both side cells clear.
+        var dx = to.X - from.X;
+        var dy = to.Y - from.Y;
+        var steps = Math.Max(Math.Abs(dx), Math.Abs(dy)) * 4;
+        var previous = from;
+        for (var i = 1; i <= steps; i++)
+        {
+            var cell = new Cell((int)Math.Floor(from.X + 0.5 + dx * (double)i / steps),
+                (int)Math.Floor(from.Y + 0.5 + dy * (double)i / steps));
+            if (cell == previous) continue;
+            if (cell.X != previous.X && cell.Y != previous.Y &&
+                (!CanWalk(new(cell.X, previous.Y), open) || !CanWalk(new(previous.X, cell.Y), open)))
+                return false;
+            if (cell!=to && !CanWalk(cell, open)) return false;
+            previous = cell;
+        }
+        return true;
+    }
+
+    private static TestDungeonLayout Load()
+    {
+        var assembly = typeof(TestDungeonLayout).Assembly;
+        static byte[] Read(System.Reflection.Assembly assembly, string name)
+        {
+            using var source = assembly.GetManifestResourceStream("IRLMMO.Api.TestDungeonContent." + name)
+                ?? throw new InvalidDataException($"Missing staff test dungeon resource {name}.");
+            using var bytes = new MemoryStream();
+            source.CopyTo(bytes);
+            return bytes.ToArray();
+        }
+
+        return ReadPackage(Read(assembly, "dungeon.json"), Read(assembly, "linked-content.json"),
+            JsonSerializer.Deserialize<QuestDefinition>(Read(assembly, "quest-content.json"), Json));
+    }
+
+    public static TestDungeonLayout ReadPackage(byte[] layout, byte[] linked, QuestDefinition? quest = null)
+    {
+        var package = JsonSerializer.Deserialize<Package>(layout, Json) ?? throw new InvalidDataException("Missing dungeon layout.");
+        using var content = JsonDocument.Parse(linked);
+        var definitions = content.RootElement.GetProperty("definitions").EnumerateArray().ToDictionary(
+            row => row.GetProperty("id").GetString()!, row => row.GetProperty("record").Clone());
+        if (quest is null)
+        {
+            var placedNpcIds = package.Dungeon.Objects.Where(obj => obj.Kind == 1).Select(obj => obj.ContentId).ToHashSet();
+            var localQuests = definitions.Values.Where(record => record.TryGetProperty("offerNpcId", out var npc)
+                && placedNpcIds.Contains(npc.GetString())).Select(record => record.Deserialize<QuestDefinition>(Json)!)
+                .ToArray();
+            if (localQuests.Length > 1) throw new InvalidDataException("This dungeon runtime supports one local quest per map.");
+            quest = localQuests.SingleOrDefault() ?? new("", "", "", "", "", []);
+        }
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(
+            Encoding.UTF8.GetString(layout).ReplaceLineEndings("\r\n"))));
+        var outside=content.RootElement.TryGetProperty("worldDungeonQuests",out var tasks)?tasks.Deserialize<Outside[]>(Json)??[]:[];
+        return new TestDungeonLayout(package, definitions, quest, hash, outside);
+    }
+
+    private sealed record Package(int FormatVersion, Layout Dungeon, DifficultyProfile[]? EnemyDifficultyProfiles);
+    public sealed record Layout(int Width, int Height, double MetersPerTile, Cell Entrance, Cell Exit, Tile[] Tiles,
+        Placement[] Objects, Rule[] Rules, Encounter[]? Encounters, int RewardGold, int RewardExperience, JsonElement[] Rewards,
+        string Id = "", string Name = "", string Description = "", string UnlockQuestId = "",
+        int MinimumRecommendedLevel = 1, int MaximumRecommendedLevel = 1, int TargetMinutes = 0, IRLMMO.Authoring.PartyPolicy? PartyPolicy = null, bool ExplorationEnabled=false,int FogRadius=0,Room[]? Rooms=null, AdventureZone? Zone=null);
+    public readonly record struct Cell(int X, int Y);
+    public sealed record Tile(Cell Cell, int Layer, bool? CollisionOverride, bool ImpassableTerrain, bool WalkableSurface)
+    {
+        public bool Blocks => CollisionOverride ?? (ImpassableTerrain || Layer is 1 or 2);
+    }
+    public sealed record Placement(string Id, string Name, int Kind, Cell Cell, string? ContentId, bool BlocksMovement,
+        bool StartsOpen, bool Interactable, bool RequiresLineOfSight, int StartsAs, string? EncounterId,
+        int Level, double AggroMeters, int Difficulty, FootprintTile[]? SpriteTiles, JsonElement InteractionVisual,
+        decimal HealthMultiplier = 1, decimal AttackMultiplier = 1, decimal ArmorMultiplier = 1,
+        decimal SpellPowerMultiplier = 1, decimal MagicResistanceMultiplier = 1, Passage? Passage=null, string? AssetId=null,int SpriteIndex=0, string Group="",double VerticalOffsetTiles=0, double Scale=1,JsonElement Animation=default, IRLMMO.Authoring.DungeonPrize? Prize=null, bool Objective=false, Cell[]? WalkPath=null, string[]? SayLines=null)
+    {
+        public bool IsHostileEnemy => Kind == 0 && StartsAs == 2;
+        public IEnumerable<Cell> Footprint() => SpriteTiles is { Length: > 0 }
+            ? SpriteTiles.Select(tile => new Cell(Cell.X + tile.Offset.X, Cell.Y + tile.Offset.Y)) : [Cell];
+        public bool Covers(Cell cell) => Footprint().Contains(cell);
+    }
+    public sealed record FootprintTile(Cell Offset,int Index=0);
+    public sealed record Rule(int Trigger, string SourceId, string TargetId, string? RequiredSwitchId, int Action, string Group="");
+    public sealed record Encounter(string Id, int Start);
+    public sealed record QuestDefinition(string Id, string Name, string Description, string OfferNpcId,
+        string TurnInNpcId, IRLMMO.Authoring.DungeonGoal[] Objectives);
+    public sealed record DifficultyProfile(int Id, decimal Health, decimal AttackPower, decimal SpellPower,
+        decimal Armor, decimal MagicResistance, string? Name = null);
+}

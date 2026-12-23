@@ -1,0 +1,151 @@
+@page
+@using IRLMMO.Core.Security
+@model IRLMMO.Admin.Pages.Roles.IndexModel
+@{
+    ViewData["Title"] = "Roles";
+}
+
+<div class="page-heading">
+    <h1>Roles</h1>
+    <a asp-page="./Index" class="primary-button">New role</a>
+</div>
+
+@if (Model.ErrorMessage is { } message)
+{
+    <div class="notice error" role="alert">@message</div>
+}
+
+@if (Model.Catalog is { } catalog)
+{
+    <div class="two-column role-layout">
+        <section class="panel">
+            <h2>Role directory</h2>
+            <p class="tool-help">Choose a role to review its permissions. Use <a asp-page="/Staff/Index">Staff assignments</a> to give a role to an account.</p>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Role</th><th>Rank</th><th>Permissions</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var entry in catalog.Roles)
+                        {
+                            <tr>
+                                <td><a asp-page="./Index" asp-route-roleKey="@entry.Role.Key" asp-fragment="role-editor"
+                                       aria-current="@(Model.RoleKey == entry.Role.Key ? "page" : null)">@entry.Role.DisplayName</a></td>
+                                <td>@entry.Role.Rank</td>
+                                <td>@(StaffPortalPermissions.Options.Count(option => entry.Role.Permissions.HasFlag(option.Permission)) + (entry.DungeonTesting ? 1 : 0) + (entry.ManageDungeonReleases ? 1 : 0) + (entry.PublishWorld ? 1 : 0) + (entry.ConcurrentPortal ? 1 : 0))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        @if (Model.Selected is not null || string.IsNullOrEmpty(Model.RoleKey))
+        {
+            var fixedIdentity = Model.Selected?.Role.BuiltIn == true;
+            <section class="panel" id="role-editor">
+                <h2>@(Model.Selected?.Role.DisplayName ?? "New role")</h2>
+                <div class="section-links" aria-label="Permission groups" role="group">
+                    <a href="#dungeon-access">Dungeon testing</a>
+                    <a href="#portal-sessions">Sign-in sessions</a>
+                    @foreach (var label in StaffPortalPermissions.Options.Select(o => o.Group).Distinct())
+                    {
+                        <a href="#group-@label.Replace(" ", "-")">@label</a>
+                    }
+                </div>
+                <form method="post" class="stacked-form compact">
+                    <input asp-for="Input.RoleKey" type="hidden" />
+                    <input asp-for="Input.Revision" type="hidden" />
+                    <label asp-for="Input.DisplayName"></label>
+                    <input asp-for="Input.DisplayName" required minlength="2" maxlength="48" readonly="@(fixedIdentity || !Model.CanEdit)" />
+                    <label asp-for="Input.Rank"></label>
+                    <input asp-for="Input.Rank" type="number" required min="@(fixedIdentity ? 0 : 1)"
+                           max="@(fixedIdentity ? Model.Input.Rank : catalog.MaximumCustomRank)" readonly="@(fixedIdentity || !Model.CanEdit)" />
+                    @if (!fixedIdentity && Model.CanEdit)
+                    {
+                        <p>Higher ranks appear first. You can assign a custom rank up to @catalog.MaximumCustomRank.</p>
+                    }
+                    @foreach (var group in StaffPortalPermissions.Options.GroupBy(option => option.Group))
+                    {
+                        <fieldset id="group-@group.Key.Replace(" ", "-")">
+                            <legend>@group.Key</legend>
+                            @foreach (var option in group)
+                            {
+                                <label class="check-row">
+                                    <input type="checkbox" name="Input.Permissions" value="@option.Permission"
+                                           checked="@Model.Input.Permissions.Contains(option.Permission)"
+                                           disabled="@(!Model.CanEdit || !catalog.DelegablePermissions.HasFlag(option.Permission))" />
+                                    @option.Label
+                                </label>
+                            }
+                        </fieldset>
+                    }
+                    @{
+                        var key = Model.Selected?.Role.Key;
+                        var editable = catalog.CanSetDungeonAccess && Model.CanEdit
+                            && key != AccountRoleNames.Owner && key != AccountRoleNames.Player;
+                    }
+                    <fieldset id="dungeon-access">
+                        <legend>Dungeon testing</legend>
+                        @if (editable)
+                        {
+                            <input type="hidden" name="Input.EditDungeonAccess" value="true" />
+                        }
+                        <label class="check-row" title="Allows this role to select private dungeons at the Wanted Board and use the staff shortcut.">
+                            <input type="checkbox" name="Input.TestDungeons" value="true"
+                                   checked="@(Model.Selected?.DungeonTesting == true)" disabled="@(!editable)" />
+                            Dungeon testing
+                        </label>
+                        <label class="check-row" title="Includes testing, generating upload codes, replacing maps and publishing to players.">
+                            <input type="checkbox" name="Input.ManageDungeonReleases" value="true"
+                                   checked="@(Model.Selected?.ManageDungeonReleases == true)" disabled="@(!editable)" />
+                            Manage dungeon releases
+                        </label>
+                        <p>Testing opens Test and Pre-Release dungeons. Rewards are real. Management includes testing, uploads and publishing. Clear both to remove access from this role.</p>
+                        @if (!editable)
+                        {
+                            <p>Only an Owner can grant dungeon access to staff roles. Owners always have both permissions.</p>
+                        }
+                    </fieldset>
+                    @if (key == AccountRoleNames.Administrator || key == AccountRoleNames.Owner)
+                    {
+                        <fieldset id="world-publishing">
+                            <legend>Game Editor</legend>
+                            @if (editable)
+                            {
+                                <input type="hidden" name="Input.EditWorld" value="true" />
+                            }
+                            <label class="check-row" title="Grant direct world publishing, access to the release history and rollback of the latest release. A fresh MFA check is required to issue a code.">
+                                <input type="checkbox" name="Input.PublishWorld" value="true"
+                                       checked="@(Model.Selected?.PublishWorld == true)" disabled="@(!editable)" />
+                                Publish world content
+                            </label>
+                            <p>Owners always have access. Only an Owner can grant this permission to Administrators.
+                            Use Editor snapshot to create a temporary code. Dungeon testing and read-only keys are separate.</p>
+                        </fieldset>
+                    }
+                    <fieldset id="portal-sessions">
+                        <legend>Sign-in sessions</legend>
+                        @if (editable)
+                        {
+                            <input type="hidden" name="Input.EditConcurrentPortal" value="true" />
+                        }
+                        <label class="check-row" title="Keep one game and one portal session active. Signing in to a second game or browser replaces the previous session of that type.">
+                            <input type="checkbox" name="Input.ConcurrentPortal" value="true"
+                                   checked="@(Model.Selected?.ConcurrentPortal == true)" disabled="@(!editable)" />
+                            Concurrent portal access
+                        </label>
+                        <p>Use the portal while playing on Android or Windows. MFA and all existing permissions still apply.
+                            Only Owners can change this setting. Owners always have it. Administrators start with it enabled.
+                            Clearing the last grant ends a concurrent portal session and leaves the game connected.</p>
+                    </fieldset>
+                    @if (Model.CanEdit)
+                    {
+                        <button type="submit" class="primary-button">Save role</button>
+                    }
+                </form>
+            </section>
+        }
+    </div>
+}

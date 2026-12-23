@@ -1,0 +1,26 @@
+IRLMMO Dungeon Gathering | Editor 0.53.0 | Android 696 | Windows 0.0.104
+
+Install on the GameServer PC after Dungeon Quests and Harvest Radar. No schema
+migration. Install the server patch before publishing a new dungeon export.
+Extract to a new folder under D:\IRLMMO\_Patches outside the repository.
+Run Install-and-test.cmd with .NET 10 installed. The installer checks source
+versions, saves backups, builds the Release API and runs the full test suite.
+It restores changed sources on build or test failure. If it fails, do not
+deploy. Keep the current sources and report the first error.
+
+Wait for "Dungeon Gathering API build and tests passed." Deploy separately
+between runs, then update both clients. Nothing restarts automatically.
+Existing ore and herb placements use world rewards immediately, including
+custom art. Old node drops are ignored. Chests keep their custom tables.
+Change any old node using a different profession to Mining or Herbalism and
+republish before players enter that dungeon, especially for required nodes.
+Old clients cannot bypass the minigame. Redis and database configuration
+are the same as for overworld gathering.
+
+Check a private published dungeon in Finder with a Mining node and a Herbalism
+node. Set a harvest limit of 2 and a delay of 5 seconds. Test the tool and
+skill checks, cancel, complete all three strokes, and check the score,
+materials, profession XP, quest credit, inventory, radar and depletion.
+Test a shared node with two players and a personal one. The shared node
+should pay only the first valid finish per charge. A duplicate submitted
+action should return its original receipt. No outdoor cooldown is written.
