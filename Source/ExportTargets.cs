@@ -77,15 +77,15 @@ internal static partial class ExportInstructions
                 var offer = RowAt(change, keys, Math.Min(2, keys.Length));
                 var id = Text(Property(offer, "id"));
                 return Data(change, "NpcsModelConfiguration.cs", "NpcMerchantOfferEntity", "npc_merchant_offers",
-                    id is null ? $"npc_definition_id={change.Id}, currency_type=gold, item_definition_id is set" : $"offer_key={id}, npc_definition_id={change.Id}",
+                    id is null ? $"npc_definition_id={change.Id}, item_definition_id is set" : $"offer_key={id}, npc_definition_id={change.Id}",
                     keys.ElementAtOrDefault(2) switch
                     {
                         "itemId" => "item_definition_id", "price" => "unit_price", "quantity" => "granted_quantity",
-                        "maximumPurchase" => "maximum_purchase_quantity", "enabled" => "is_enabled",
+                        "currencyType" => "currency_type", "maximumPurchase" => "maximum_purchase_quantity", "enabled" => "is_enabled",
                         "sortOrder" => "sort_order", "availableFrom" => "available_from", "availableUntil" => "available_until", _ => null
                     },
                     apply: "Apply the listed offer edits by offer key, preserving unlisted offers.",
-                    verify: "Check the affected item, gold price, and quantity in the NPC's shop.");
+                    verify: "Check the affected item, currency, price and quantity in the NPC's shop.");
             }
 
             var column = first switch

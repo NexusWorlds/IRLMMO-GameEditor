@@ -147,7 +147,7 @@ public partial class MainWindow : Window
             +"\n\nMANUAL   /   Give the exported ZIP to ChatGPT\n"+Lines(manual);
         if (dungeonOnly > 0)
             summary += Environment.NewLine + Environment.NewLine +
-                $"{dungeonOnly} new dungeon-only record(s) travel with the dungeon ZIP.";
+                $"{dungeonOnly} map-only record change(s) travel with the map ZIP.";
         if (errors.Count > 0)
             summary += Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, errors);
 

@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Offers" xml:space="preserve"><value><![CDATA[[
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "gifts",
+    "itemId": "item.home.furniture.frostlight_gifts",
+    "price": 55,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "stool",
+    "itemId": "item.home.furniture.frostlight_stool",
+    "price": 55,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "sapling",
+    "itemId": "item.home.furniture.frostlight_sapling",
+    "price": 55,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "stockings",
+    "itemId": "item.home.furniture.frostlight_stockings",
+    "price": 55,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "star",
+    "itemId": "item.home.furniture.frostlight_star",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "garland",
+    "itemId": "item.home.furniture.frostlight_garland",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "icicles",
+    "itemId": "item.home.furniture.frostlight_icicles",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "lights",
+    "itemId": "item.home.furniture.frostlight_lights",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "bell_wreath",
+    "itemId": "item.home.furniture.frostlight_bell_wreath",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "ice_wreath",
+    "itemId": "item.home.furniture.frostlight_ice_wreath",
+    "price": 90,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "pine",
+    "itemId": "item.home.furniture.frostlight_pine",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "snowman",
+    "itemId": "item.home.furniture.frostlight_snowman",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "tree",
+    "itemId": "item.home.furniture.frostlight_tree",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "antlers",
+    "itemId": "item.home.furniture.frostlight_antlers",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "tapestry",
+    "itemId": "item.home.furniture.frostlight_tapestry",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "sleigh",
+    "itemId": "item.home.furniture.frostlight_sleigh",
+    "price": 180,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.merchant",
+    "id": "tree_grand",
+    "itemId": "item.home.furniture.frostlight_tree_grand",
+    "price": 180,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "cap",
+    "itemId": "festival_santa_cap",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "coat",
+    "itemId": "festival_santa_coat",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "pants",
+    "itemId": "festival_santa_pants",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "mitts",
+    "itemId": "festival_santa_mitts",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "boots",
+    "itemId": "festival_santa_boots",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "cane",
+    "itemId": "festival_santa_cane",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.tailor",
+    "id": "wreath",
+    "itemId": "festival_santa_wreath",
+    "price": 110,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.keeper",
+    "id": "lollipop",
+    "itemId": "festival_gift_lollipop",
+    "price": 220,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  },
+  {
+    "vendor": "adventure.frostlight_market_preview.keeper",
+    "id": "crystal",
+    "itemId": "festival_gift_crystal",
+    "price": 220,
+    "currencyType": "frostlight",
+    "quantity": 1,
+    "maximumPurchase": 1,
+    "enabled": true
+  }
+]]]></value></data>
+</root>

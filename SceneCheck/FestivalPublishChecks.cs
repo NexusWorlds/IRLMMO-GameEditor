@@ -24,14 +24,18 @@ internal partial class SceneCheck
             Calls.Add(id);
             if(eventFile==null){
                 using var expected=ZipFile.OpenRead(Path.Combine(root,"Docs","Frostlight",version,id+".zip"));
-                Check(expected.Entries.Count+1==zip.Entries.Count,id+" original files and one editor source");
+                // Legacy archives lack authoring.json. FestivalEdges and the workshop
+                // compare fresh exports, which already include the authoring source.
+                var legacy=expected.GetEntry("authoring.json")==null;
+                Check(expected.Entries.Count+(legacy?1:0)==zip.Entries.Count &&
+                    zip.Entries.Count(e=>e.FullName=="authoring.json")==1,id+" original files and one editor source");
                 using var source=zip.GetEntry("authoring.json")!.Open();
                 var authored=JsonSerializer.Deserialize<DungeonDefinition>(source,JsonSerializerOptions.Web);
                 Check(authored?.Id==id&&authored.Tiles.Count>0,id+" missing authoring data");
                 foreach(var entry in expected.Entries){
                     using var original=entry.Open();
                     using var upload=zip.GetEntry(entry.FullName)!.Open();
-                    if(entry.FullName=="dungeon.json"&&authored!.Kind==MapKind.AdventureZone){
+                    if(legacy&&entry.FullName=="dungeon.json"&&authored!.Kind==MapKind.AdventureZone){
                         // Only the new active-class policy and initial enemy display level differ from the legacy release.
                         var reference=System.Text.Json.Nodes.JsonNode.Parse(original)!;
                         reference["enemyLevelPolicy"]="activeClass";

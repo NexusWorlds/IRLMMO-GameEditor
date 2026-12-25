@@ -100,7 +100,12 @@ internal sealed class DungeonStitch
         if (First.Start!=default) left.Move(Map,First.Start);
         var right=DungeonAreaContent.Capture(b,DungeonPrefabs.Bounds(b),out error) ?? throw new InvalidOperationException(error);
         int rules=Map.Rules.Count;
-        right.Paste(Map,Second.Start,Id);
+        right.Paste(Map,Second.Start,Id,ids=>{
+            if(b.Stories is not {Length:>0})return;
+            Map.Stories=[..Map.Stories??[],..b.Stories.Select(p=>p with{Id=Id(),
+                X=p.X+Second.Start.X,Y=p.Y+Second.Start.Y,Target=ids.GetValueOrDefault(p.Target,p.Target)})];
+        });
+        Map.ValidateStories();
         if (Map.Rules.Count!=rules+b.Rules.Count || Map.Objects.Count!=a.Objects.Count+b.Objects.Count)
             throw new InvalidOperationException("Fix incomplete object and rule links on the second map first.");
         if(a.WorldEvents!=null||b.WorldEvents!=null){

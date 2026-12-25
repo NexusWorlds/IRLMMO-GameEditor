@@ -144,10 +144,10 @@ public partial class MainWindow
         close.Click+=(_,_)=>dialog.Close();dialog.ShowDialog();
     }
 
-    string? AskCode(Uri portal,bool world,string summary,bool confirm){
+    string? AskCode(Uri portal,bool world,string summary,bool confirm, MapUploadChoice[]? choices=null){
         string saved=world?(worldPortal==portal.AbsoluteUri&&DateTimeOffset.UtcNow<codeExpires?worldCode:""):
             dungeonPortal==portal.AbsoluteUri?dungeonKey:"";
-        if(!confirm && ServerSnapshotClient.IsConnectionKey(saved))return saved;
+        if(!confirm && choices==null && ServerSnapshotClient.IsConnectionKey(saved))return saved;
         var panel=new StackPanel{Margin=new(18)};
         var dialog=new Window{Title=world?"Publish world changes":"Publish map changes",Owner=this,Width=530,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,SizeToContent=SizeToContent.Height,Content=panel};
@@ -156,8 +156,23 @@ public partial class MainWindow
         var key=new PasswordBox{MaxLength=64,Password=saved,Margin=new(0,6,0,8)};
         panel.Children.Add(Labeled(world?"Publishing code from Editor snapshot":"Upload code from Dungeon testing",key));
         var run=Button(world?"Publish to live world":"Send to server",()=>dialog.DialogResult=true);
-        run.IsEnabled=ServerSnapshotClient.IsConnectionKey(key.Password.Trim());
-        key.PasswordChanged+=(_,_)=>run.IsEnabled=ServerSnapshotClient.IsConnectionKey(key.Password.Trim());
+        void RefreshSend()=>run.IsEnabled=ServerSnapshotClient.IsConnectionKey(key.Password.Trim()) &&
+            (choices==null || choices.Any(option=>option.Send));
+        if(choices!=null){
+            var list=new StackPanel();
+            foreach(var choice in choices){
+                var box=new CheckBox{Content=choice.Label, IsEnabled=choice.Error==null, IsChecked=choice.Send,
+                    Margin=new Thickness(0,6,0,4)};
+                box.Checked+=(_,_)=>{choice.Send=true;RefreshSend();};
+                box.Unchecked+=(_,_)=>{choice.Send=false;RefreshSend();};
+                list.Children.Add(box);
+                if(choice.Error!=null)list.Children.Add(Hint(choice.Error));
+            }
+            panel.Children.Insert(2,new ScrollViewer{Content=list,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,
+                MaxHeight=Math.Min(270,SystemParameters.WorkArea.Height*0.32)});
+        }
+        RefreshSend();
+        key.PasswordChanged+=(_,_)=>RefreshSend();
         var row=new WrapPanel();row.Children.Add(run);row.Children.Add(new Button{Content="Skip",IsCancel=true});panel.Children.Add(row);
         return dialog.ShowDialog()==true?key.Password.Trim():null;
     }

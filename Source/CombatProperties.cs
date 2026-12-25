@@ -238,7 +238,17 @@ public partial class MainWindow
                 palette.Children.Add(Number("Symbol size (dp)",p.Font,"Size of the plus and minus symbols.",v=>p.Font=v,1,200));
             }
             if(p.Kind is "Text" or "Meter")palette.Children.Add(Colour(p.Kind=="Text"?"Text":"Bar",p.Ink,v=>p.Ink=v));
+            if(p.Shade!=null)palette.Children.Add(Colour("Backdrop",p.Shade,v=>p.Shade=v));
             Show(palette);
+            if(p.Id=="guideStory")Show(Number("Auto advance (seconds)",p.AutoAdvanceSeconds??5,"Seconds per story page. Zero disables auto advance. Rewards and Leave stay manual.",v=>p.AutoAdvanceSeconds=(int)Math.Round(v),0,60));
+            if(p.Id=="dungeonObjective")Show(Label("100 units = 1 map tile. Centre on the target tile. Animation follows the map."));
+            if(p.Labels is {} labels){
+                Show(Label("Live captions",true));
+                foreach(var (key,value) in labels){
+                    Show(Label(char.ToUpperInvariant(key[0])+key[1..]));
+                    Show(Field(value,"Preserve the words in braces for live values.",v=>Edit(()=>labels[key]=v)));
+                }
+            }
             Show(Row(Number("Border (dp)",p.Line,"Border thickness. Zero hides the border.",v=>p.Line=v,0,100),
                 Number("Radius (dp)",p.Radius,"Round the corners.",v=>p.Radius=v,0,4096)));
             Show(Label("Layer opacity"));

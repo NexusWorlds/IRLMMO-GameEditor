@@ -1,0 +1,60 @@
+# Frostlight quests | GameServer 789 revision 3
+
+This is a complete update from 787, either 788 revision, the first 789 or 789 R2. If the R2 installation rolled back after the catalogue test, apply this archive directly. It retains the 788 economy and replaces the merchant quest dialogue with standard NPC quests. Use Android Alpha 0.1.247 (780) and Windows 0.0.189 with this server. Earlier clients cannot select additional quests on a map. The installer verifies 31 paths and rejects unexpected files before writing.
+
+Bramble's named invitation and its quest key now resolve to the same published record. World and dungeon updates preserve it. Publishing edited festival text updates both lookups together. The original catalogue tests still run. No player data, rewards or quest IDs change in this revision.
+
+## Install on the GameServer PC
+
+1. Check the current server build, the working tree, the Compose project, and a current database backup. Use a matching 787, 788 or 789 checkout. Do not install from the older GitHub backup alone.
+2. Extract this ZIP to a new folder outside the checkout. Open PowerShell there. Run the first line for a read-only preview. Run the second only after a clean preview. Both use D:\IRLMMO\IRLMMO.GameServer by default. Use -ServerRoot for another checkout.
+
+```powershell
+.\Install-Frostlight.ps1
+.\Install-Frostlight.ps1 -Apply -RebuildApi
+```
+
+3. The installer backs up changed files beside the checkout, builds API and Admin, runs focused .NET 10 tests, then rebuilds the API and Admin containers. Check /health/ready and confirm /server-build returns build 789, frostlightEconomy 2, questDialogue 2 and questRevision 3. First API startup creates additive receipt, claim and title tables, statistic definitions, seven gear items with class eligibility and two bound pet parcels. Existing balances, items and progress are retained.
+4. Install the updated clients. Check the Market and Village using a fresh visit. The server registers the existing festival quest settings as world objectives. No event, world, Village, Forest or Factory republish is needed for the quest fix.
+
+## Economy revision 2
+
+All 26 items cost Frostlight tokens only. One of each costs 2,880. Bramble now awards 50 upon reporting to Santa. An already claimed invitation stays claimed. Purchases and past rewards stay as recorded. Existing activity payouts, caps and reset rules are unchanged. A full Factory run still pays 42 each time on the current draft. See Economy.md for the full price list.
+
+Already accepted Bramble invitations remain in the journal. Paid 788 receipts prevent paying the same character again for this edition or reset period. No balances are reset. Activity progress for Merry begins when a quest is accepted. Past activity still counts toward achievements.
+
+## Editing a quest
+
+Use Game Editor 0.104.0. Restart the editor if it was open. Keep the existing workspace. No replacement draft or client update is needed on top of the original 789 clients.
+
+1. Open Quests. Select A Call to Frostlight, The Heart of Frostlight or one of Merry's daily or weekly quests. Details contains the journal and reward settings. Dialogue contains the NPC lines. Advanced Quest Editor also has a Dialogue tab.
+2. Alternatively, open an NPC's Dialogue Editor and choose Quest dialogue. Expand a quest and edit the same lines there. Both Bramble and Santa link to the invitation. Santa also has the idol quest. Merry has the six market quests and her market greeting.
+3. Save the record or accept the dialogue save prompt. Review all pending Frostlight changes, especially the audience, map plan and calendar. Sync settings in Seasonal Events or use the existing export workflow. Dialogue edits need no new map, client build or server rebuild. The idol quest's underlying map name and journal still travel with the Village map. The invitation defaults to 50 tokens. Prices for daily or weekly quests change together within that group.
+4. Reopen the NPC in a fresh session and verify the edited offer, acceptance, reminder, ready and completion lines. The game keeps the standard Accept Quest and Turn In Quest controls. The server verifies the player, NPC, objective and reward. Recheck a previously paid quest. No second payment should occur.
+
+Existing published archives without dialogue load the default catalogue. A new publication includes all quest lines and links. Once the dialogue has been published, the server rejects older archives that would drop it. Keep a backup of the published event archive before a rollback.
+
+## Editor and first test
+
+- Editor 0.104.0 and the backed-up local Workspace draft include the new vendors, 11 awards, six quests and event links. Check the server catalogue against that draft first. Local saved states were Published for the Market and Test a6a4eeb0 for the Factory. The saved pending Frostlight plan includes the Factory. Verify the schedule and staff/public switch before syncing. The pending draft currently says public.
+- If the two new merchants were never published, test and promote the Market only for their placement. The original Merry already works. Check that the map points to the existing Merry and Santa.
+- Built-in defaults work without republishing the entire world. Review the full achievement catalogue before publishing any overrides, since the editor publishes the whole list. Seasonal Events > Festival quests controls route membership and grouping. Use the existing Quest and NPC Editors for the quest records and dialogue. Sync seasonal settings only after reviewing the pending map plan, dates, audience and Tree edition. Confirm the Factory is approved and linked before a public launch. Keep the current edition when making same-year edits.
+- Bramble offers **A Call to Frostlight** once per character per edition while the event is public, open and has an entry map. The quest is built in on the server. The local draft links it to Frostlight. There is no need to change Bramble's existing village dialogue or republish Santa. During staff-only staging this public invitation stays hidden.
+- On an eligible character check the gold exclamation mark above Bramble. Select A Call to Frostlight in Available Quests, accept it and verify the normal journal. Use Social > Festival. Santa should have a ready marker. Check that talking alone pays nothing, that the idol daily and Factory service are still available and that A Call to Frostlight appears in Active Quests. Choose Turn In Quest and check exactly 50 tokens. Reconnect and verify no second credit. Return to Bramble before turning in and verify he directs you to Santa.
+- All purchases use Frostlight tokens. Test zero tokens with plenty of gold, exact cost, one short, two quick clicks, stale price quotes, a reconnect and a full bag. Check balances, ledger, inventory and mail. Verify no gold movement and at most one paid item per transaction. Each vendor must reject another vendor's order. Token purchases should never unlock a Sell tab.
+- Check Merry's gold exclamation mark, Available Quests and separate Visit shop action. Accept one daily and one weekly. Verify that other choices in the same group close, that the journal tracks progress and that partial progress survives a reconnect. A ready turn-in takes precedence over new offers, followed by the grey active marker. Return to Merry and select Turn In Quest. Check the daily 5 and weekly 15 tokens. Test retries, Vancouver midnight, Monday, season closure and an already paid 788 period.
+- Holly Stitch sells seven real equipment pieces. Confirm each slot on both clients including all pants parts and both hands together. These replace equipped gear. They are level 1, bound, with no vendor gold value. The candy cane is a one-handed physical weapon with 1–2 damage. Costume icons reuse existing equipment and wreath icons. The equipped visuals use the existing Santa, cane and wreath skins.
+- Pipkin sells Lollipop and Crystal parcels. Confirm the server's live catalogue has neither pet on a second vendor or boss. The guard checks the village pet list, enabled NPC merchant rows, four raid profiles including overrides and bonus items, and effective enemy loot. Check aliases for pet items, cages and parcels. A conflict hides that pet and rejects the purchase. Open each bound parcel, equip the pet, reconnect and verify a second purchase is blocked. No change to Buttons, Pip or raid pools.
+- Open character Achievements before and after actions. Confirm first and repeat progress, three different awards, year badge, one notification, acknowledgement, reconnect and a new edition. Existing Buttons ownership qualifies without another clear. With server 789 installed, send `!title` in Global chat, then `!title Festival Guest`, then a normal message. Confirm only the sender sees the command reply and the title precedes future public messages. Use `!title off` to clear. Check it still works after closure. Titles are chat titles. Names and overhead labels are unchanged.
+
+## Credit and retention
+
+The server reads authorized human actions only. Visits count once per local day. Successful personal node reservations, donations, guild deliveries, eligible Snowball matches and wins, credited Kragthorn and Yeti kills and paid Factory clears are recorded in their gameplay transaction where applicable. Practice and exhibition games do not count. The overall award counts three distinct activity achievements across editions. The annual badge uses the Tree edition, including January of a December festival. Change the edition for next year. Staff and public audiences share permanent and annual credit for authorized activity during an open schedule. Authorized Test and Pre-Release Factory clears follow the same rule as Published. Existing paid test clears outside the schedule keep their original loot but do not create seasonal activity credit.
+
+Startup recovers dated Factory clears, Kragthorn ledger wins, and Tree donations in the saved edition window. Snowman builder records prove participation without a dated weekly delivery. Buttons uses the companion record even out of season. An unopened parcel does not establish pet ownership. No estimated wins from match payouts, no retroactive village visits, gathers or individual Yeti credit inferred from guild success. Historical completions are silent on first synchronization. Wallet balances and earned gear, pets, badges and titles persist.
+
+## Local verification and recovery
+
+The Android debug build passed 15 focused tests. The editor build and isolated Market and settings exports passed. An isolated .NET 9 harness reproduced the revision 2 reference mismatch at WorldObjectiveCatalogTests line 18. Revision 3 passed shared instance and key lookup checks on startup, settings publication, world and dungeon reloads, rejected changes and reset. The harness ran 59 checks with simulated storage and quest-service dependencies, including marker priority, a Santa visit without payment, edited offers and receipts loaded from the actual editor export, explicit hand-in, weekly availability after daily acceptance, partial progress and repeat rejection. Actual server compilation, PostgreSQL transactions, concurrent claims and live cross-device verification are pending. The installer builds and tests before deploying.
+
+On build or test failure the installer restores changed source unless it changed independently. No containers are rebuilt on that path. On deployment failure inspect Docker logs and readiness. For manual recovery stop new transactions, review the backup Changes.json, restore only listed pre-existing files from that backup, and remove only newly created files whose digest still matches After. Rebuild the previous API and Admin from deploy. Leave additive database records in place. Preserve player progress and investigate any transactions made after deployment before database recovery. Earlier server versions cannot open the new parcels. Keep 789 available for those players. If already published, revert the Market revision and event settings separately in the editor.

@@ -74,7 +74,7 @@ public partial class MainWindow
             !PersistBeforeSwitch())return;
         storage.Backup("Before discard");
         var restored=State.Maps.Values.Select(m=>m.Restore()).ToList();
-        State.Edits.Clear();State.Queues=null;
+        State.Edits.Clear();State.Queues=null;State.NpcFinders.Clear();
         dungeonProject.Dungeons.Clear();
         dungeonProject.Dungeons.AddRange(restored);
         InstallDocument(baseline,ContentFiles.Copy(baseline),storage.WorkspacePath,graphLayouts,storyboard,dungeonProject,SnapshotAwards(baseline));

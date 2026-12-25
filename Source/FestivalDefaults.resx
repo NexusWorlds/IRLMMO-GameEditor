@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Catalogue" xml:space="preserve"><value><![CDATA[{
+  "routes": [
+    {
+      "id": "sprigs",
+      "name": "Forest Forager",
+      "cadence": "Daily",
+      "activity": "gather",
+      "count": 3,
+      "tokens": 5
+    },
+    {
+      "id": "boughs",
+      "name": "Trim the Tree",
+      "cadence": "Daily",
+      "activity": "tree",
+      "count": 1,
+      "tokens": 5
+    },
+    {
+      "id": "rally",
+      "name": "Snow Day",
+      "cadence": "Daily",
+      "activity": "match",
+      "count": 1,
+      "tokens": 5
+    },
+    {
+      "id": "workshop",
+      "name": "Overtime",
+      "cadence": "Weekly",
+      "activity": "factory",
+      "count": 2,
+      "tokens": 15
+    },
+    {
+      "id": "crew",
+      "name": "Snow Crew",
+      "cadence": "Weekly",
+      "activity": "build",
+      "count": 1,
+      "tokens": 15
+    },
+    {
+      "id": "trail",
+      "name": "Winter Trails",
+      "cadence": "Weekly",
+      "activity": "gather",
+      "count": 10,
+      "tokens": 15
+    }
+  ],
+  "invitationTokens": 50,
+  "marketGreeting": "Welcome to Frostlight Market! All my decorations cost Frostlight tokens.",
+  "pages": {
+    "bramble.frostlight.invitation": {
+      "title": "A Call to Frostlight",
+      "journal": "Santa needs your help! Open the Social menu, choose Festival, then report to Santa in Frostlight Village. He'll give you {tokens} Frostlight tokens, the festival currency. Earn more by helping at the festival. Take them to Frostlight Market. Talk to Merry for decorations, Holly Stitch for costumes or Pipkin for pets. Pick an item and confirm the token price. Unspent tokens carry over to next year.",
+      "objective": "Report to Santa in Frostlight Village",
+      "stepOne": "Open Social and choose Festival.",
+      "stepTwo": "Select {title} under Santa's Active Quests and turn it in.",
+      "offer": "{journal}",
+      "accepted": "Thank you! Open Social, choose Festival and speak to Santa in Frostlight Village. He'll give you {tokens} Frostlight tokens for answering the call.",
+      "progress": "{journal}",
+      "reminder": "Santa is waiting in Frostlight Village. Open Social, choose Festival and turn in {title} with Santa.",
+      "ready": "Bramble sent you? Welcome! We could use your help. Turn in this quest for {tokens} Frostlight tokens. Spend them at Frostlight Market on decorations, costumes or pets.",
+      "completed": "Thank you for coming! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your welcome tokens.",
+      "accept": "Accept {title}",
+      "decline": "Not now",
+      "leave": "I'll continue",
+      "returnReply": "I'll go to Santa",
+      "goodbye": "The trail will still be here when you return."
+    },
+    "adventure.frostlight_bellrunner.heart_of_frostlight": {
+      "title": "The Heart of Frostlight",
+      "journal": "Take the north trail into Frostlight Forest. Open the west grove gift for a Winterberry Sprig and the east quarry gift for a Rimeglass Shard. Gather nearby or defeat each guard to open the way. Defeat the Snowmantle Bear and open the gift beneath the northern fir for a Solstice Ember. Bring me one of each and I'll make you one Frostlight Idol. Daily.",
+      "offer": "{journal}",
+      "accepted": "Thank you! Bring me the three ingredients from Frostlight Forest.",
+      "progress": "How is the search going? You have {current} of {count} ingredients.\n{journal}",
+      "ready": "You found all three! Shall I make you a Frostlight Idol?",
+      "completed": "Here you are! Use the Frostlight Idol to summon Kragthorn.",
+      "replay": "I've made your idol for today. Come back tomorrow."
+    },
+    "festival.sprigs": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "Could you gather some fresh sprigs for the market?\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    },
+    "festival.boughs": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "Will you help us light the Great Frostlight Tree?\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    },
+    "festival.rally": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "Can you join the snowball fight? We could use another player.\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    },
+    "festival.workshop": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "Santa's workshop needs an extra pair of hands this week.\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    },
+    "festival.crew": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "Will you help your guild build its snowman?\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    },
+    "festival.trail": {
+      "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+      "objective": "{activity}",
+      "offer": "I need supplies from the forest for the week ahead.\n{journal}",
+      "accepted": "Thank you for helping! {journal}",
+      "progress": "So far you've managed {current} of {count}.\n{journal}",
+      "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+      "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+      "replay": "You've already collected your reward."
+    }
+  },
+  "template": {
+    "journal": "{objective} ({count}). Return to Merry in Frostlight Market for {tokens} Frostlight tokens. Choose one of Merry's quests per {period}. Progress starts when you accept.",
+    "objective": "{activity}",
+    "offer": "{journal}",
+    "accepted": "Thank you for helping! {journal}",
+    "progress": "So far you've managed {current} of {count}.\n{journal}",
+    "ready": "You did it! Come collect your {tokens} Frostlight tokens.",
+    "completed": "Thank you! Here are your {tokens} Frostlight tokens.",
+    "replay": "You've already collected your reward."
+  }
+}]]></value></data>
+</root>

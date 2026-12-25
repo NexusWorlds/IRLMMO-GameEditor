@@ -6,11 +6,14 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RollForward>LatestMajor</RollForward>
-    <Version>0.95.1</Version>
+    <Version>0.105.1</Version>
     <ApplicationIcon>IRLMMO.Editor.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <Content Include="MapPacks/*.map-pack.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../art/Workshop/*.png" Link="art/Workshop/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../../IRLMMO.Android/app/src/main/assets/fantasy/project/*" LogicalName="tree.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="StoryRoutes/*.json" LogicalName="StoryRoutes.%(Filename)%(Extension)" />
     <Content Include="Projects.editor.json" CopyToOutputDirectory="PreserveNewest" />
     <Resource Include="IRLMMO.Editor.ico" />
     <EmbeddedResource Include="MerrickDefaults.json" LogicalName="MerrickDefaults.json" />

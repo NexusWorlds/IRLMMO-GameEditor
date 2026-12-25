@@ -1,0 +1,175 @@
+{
+  "id": "guide_buttons",
+  "name": "Buttons",
+  "kind": 1,
+  "cell": {
+    "x": 54,
+    "y": 158
+  },
+  "group": "Frozen Toy Factory",
+  "patrol": {
+    "points": [
+      {
+        "x": 54,
+        "y": 155
+      },
+      {
+        "x": 46,
+        "y": 154
+      },
+      {
+        "x": 51,
+        "y": 150
+      },
+      {
+        "x": 53,
+        "y": 140
+      },
+      {
+        "x": 53,
+        "y": 122
+      },
+      {
+        "x": 47,
+        "y": 110
+      },
+      {
+        "x": 59,
+        "y": 109
+      },
+      {
+        "x": 53,
+        "y": 98
+      },
+      {
+        "x": 53,
+        "y": 82
+      },
+      {
+        "x": 57,
+        "y": 70
+      },
+      {
+        "x": 39,
+        "y": 71
+      },
+      {
+        "x": 20,
+        "y": 60
+      },
+      {
+        "x": 23,
+        "y": 51
+      },
+      {
+        "x": 23,
+        "y": 35
+      },
+      {
+        "x": 36,
+        "y": 25
+      },
+      {
+        "x": 23,
+        "y": 21
+      },
+      {
+        "x": 10,
+        "y": 11
+      },
+      {
+        "x": 23,
+        "y": 7
+      },
+      {
+        "x": 24,
+        "y": 4
+      },
+      {
+        "x": 24,
+        "y": 0
+      }
+    ],
+    "stepMs": 500,
+    "waits": {
+      "0": {
+        "seconds": 6
+      },
+      "2": {
+        "seconds": 4,
+        "encounter": "scouts"
+      },
+      "4": {
+        "gate": "part_1",
+        "seconds": 2,
+        "line": "One lever on each side. I used to pull them both with a length of thread. I seem to be running short."
+      },
+      "5": {
+        "seconds": 4
+      },
+      "6": {
+        "switch": "part_44",
+        "encounter": "winders",
+        "seconds": 3,
+        "line": "Hear that tick? The winders used to put a heartbeat in every toy. Now they wind until the springs snap."
+      },
+      "7": {
+        "switch": "part_45",
+        "encounter": "inspection",
+        "seconds": 3
+      },
+      "8": {
+        "gate": "part_27",
+        "encounter": "boss_1",
+        "seconds": 3,
+        "line": "Captain Ratchet taught me to salute. Even with a paw full of stuffing. I hope he remembers me."
+      },
+      "9": {
+        "seconds": 4
+      },
+      "10": {
+        "switch": "part_77",
+        "encounter": "sorters",
+        "seconds": 3,
+        "line": "That chute leads back here! Every present we sent down the mountain came straight back to us."
+      },
+      "11": {
+        "encounter": "nightshift",
+        "seconds": 4
+      },
+      "12": {
+        "switch": "part_68",
+        "seconds": 3,
+        "line": "I can hear the little train in there. If the Remaker gets it, even the dent will come out perfect."
+      },
+      "13": {
+        "gate": "part_60",
+        "encounter": "boss_2",
+        "seconds": 3
+      },
+      "14": {
+        "seconds": 5
+      },
+      "15": {
+        "switch": "part_101",
+        "encounter": "threads",
+        "seconds": 3,
+        "line": "That thread runs all the way back to my paw. I thought if I held on tight enough, nobody would have to go."
+      },
+      "17": {
+        "switch": "part_100",
+        "encounter": "echoes",
+        "seconds": 3
+      },
+      "18": {
+        "gate": "part_88",
+        "encounter": "boss_3",
+        "seconds": 3
+      },
+      "19": {
+        "seconds": 4,
+        "line": "Listen! A whistle down in the valley. Pip’s train has a new driver. I think I’m ready for a journey, too."
+      }
+    }
+  }
+}

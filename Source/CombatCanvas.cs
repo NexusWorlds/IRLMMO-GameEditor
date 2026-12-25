@@ -233,7 +233,7 @@ internal sealed partial class CombatCanvas : FrameworkElement
                 }
             }
             if(p.Binding.StartsWith("account.field."))b=AccountField(dc,p,b);
-            bool multiline=InventoryWrap(p) || p.Id is "arena_help" or "arena_line" || p.Binding is "security.Help" or "security.Required" or "security.Instructions" or "security.QrFallback" or "security.Hint";
+            bool multiline=InventoryWrap(p) || p.Binding is "ui.passage" or "ui.noStories" || p.Id is "reward_speech" or "guide_speech" || p.Id is "arena_help" or "arena_line" || p.Binding is "security.Help" or "security.Required" or "security.Instructions" or "security.QrFallback" or "security.Hint";
             bool fit=!multiline && FitText(v);
             var formatted=new FormattedText(caption,CultureInfo.CurrentCulture,FlowDirection.LeftToRight,
                 new Typeface(new FontFamily("Segoe UI"),FontStyles.Normal,p.Bold?FontWeights.Bold:FontWeights.Normal,FontStretches.Normal),

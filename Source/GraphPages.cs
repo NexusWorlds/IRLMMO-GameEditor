@@ -253,15 +253,22 @@ public partial class MainWindow
         var inspector = new StackPanel();
         var steps = new Dictionary<string, QuestStep>(StringComparer.Ordinal);
         graph.SelectionChanged += ShowSelection;
-        graph.LinkRequested += Connect;
-        graph.DeleteRequested += Remove;
+        if(quest.Festival==null){
+            graph.LinkRequested += Connect;
+            graph.DeleteRequested += Remove;
+        }
         inspector.AddHandler(Binding.SourceUpdatedEvent, new EventHandler<DataTransferEventArgs>((_, _) => Refresh()));
 
-        var page = GraphPage(graph, inspector,
+        var page = quest.Festival!=null ? GraphPage(graph,inspector,GraphSurface.Control("Check flow",CheckFlow)) : GraphPage(graph, inspector,
             GraphSurface.Control("+ Condition", () => AddStep(QuestStepKind.Condition)),
             GraphSurface.Control("+ Objective", () => AddStep(QuestStepKind.Objective)),
             GraphSurface.Control("+ Reward", () => AddStep(QuestStepKind.Reward)),
-            GraphSurface.Control("Check flow", CheckFlow));
+            GraphSurface.Control("Festival quests",()=>{
+                  recentSeason="frostlight";
+                  if(NavigateTo(16)&&EditorHost.Content is SeasonWorkspace page)
+                      page.Dispatcher.InvokeAsync(()=>page.OpenFestivalQuests(),System.Windows.Threading.DispatcherPriority.ContextIdle);
+              }),
+              GraphSurface.Control("Check flow", CheckFlow));
         Refresh();
         graph.Select(QuestFlow.Offer);
         return page;
@@ -283,7 +290,7 @@ public partial class MainWindow
                     QuestStepKind.Condition => RuleCard(step, "CONDITION", "#BEA5F5", column),
                     QuestStepKind.Objective => RuleCard(step, "OBJECTIVE", "#78BCF3", column),
                     QuestStepKind.TurnIn => new CanvasCard(step.Id, "TURN-IN", NpcName(quest, quest.TurnInNpcId),
-                        $"{quest.Experience:N0} XP  ·  {quest.Gold:N0} gold", ReplyMint, Column: column),
+                        quest.Festival!=null?(quest.Id==IRLMMO.Authoring.FestivalBook.Heart?"Frostlight Idol":$"{quest.Festival.Tokens} Frostlight tokens"):$"{quest.Experience:N0} XP  ·  {quest.Gold:N0} gold", ReplyMint, Column: column),
                     _ => RuleCard(step, "REWARD", QuestGold, column)
                 };
                 cards.Add(card);
@@ -360,6 +367,13 @@ public partial class MainWindow
                 return;
 
             inspector.DataContext = quest;
+            if(quest.Festival!=null){
+                var fields=(ScrollViewer)(step.Kind==QuestStepKind.TurnIn?SeasonalWords(quest):SeasonalDetails(quest));
+                var body=(FrameworkElement)fields.Content;
+                fields.Content=null;
+                inspector.Children.Add(body);
+                return;
+            }
             switch (step.Kind)
             {
                 case QuestStepKind.Offer:

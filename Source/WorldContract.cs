@@ -54,7 +54,7 @@ public static class WorldFields
         return kind switch
         {
             "npc" => field is "name" or "role" or "description" or "greeting" or "enabled" ||
-                p is ["shop", _, "price" or "quantity" or "maximumPurchase" or "enabled" or "sortOrder" or "itemId"] ||
+                p is ["shop", _, "currencyType" or "price" or "quantity" or "maximumPurchase" or "enabled" or "sortOrder" or "itemId"] ||
                 p is ["appearance", _] && (Styles.ContainsKey(p[1]) || p[1] is "skinColor" or "hairColor" or "beardColor" or "browColor" or "actorEffect"),
             "story_dialogue" => field=="name" || p is ["dialogue", _, "text"] ||
                 p is ["dialogue", _, "choices", _, "label"],

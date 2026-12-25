@@ -44,6 +44,14 @@ internal partial class SeasonWorkspace
             next.GuildProject=new(){Edition=year.ToString()};
             // Retain authored art and an attached arena on annual rollover. Never edit the map draft.
             if(previous!=null)next.Art=new(previous.Art);
+            if(LocalEvents?.GetValueOrDefault(id) is {} local) previous=local;
+            if(previous!=null){
+                var preserved=Copy(previous);
+                next.FestivalQuests=preserved.FestivalQuests;
+                next.QuestBook=preserved.QuestBook;
+                next.MarketOffers=preserved.MarketOffers;
+            }
+            SeasonalQuests.Prepare(next,snapshot(),true);
             next.Arena=ArenaProject?.Invoke()?.Workspace?.PublishedQueues!=null?null:previous?.Arena??DefaultArena();
         }
         next.Validate();
@@ -73,7 +81,7 @@ internal partial class SeasonWorkspace
         PushSettings.Visibility=linked?Visibility.Visible:Visibility.Collapsed;
         PublishNow.Visibility=linked?Visibility.Collapsed:Visibility.Visible;
         EventId.IsReadOnly=doc.ServerRevision!=null;
-        foreach(var tab in new[]{CommunityTab,GuildTab,InvitationTab,ActivityTab})
+        foreach(var tab in new[]{CommunityTab,GuildTab,InvitationTab,ActivityTab,QuestTab})
             tab.Visibility=frost?Visibility.Visible:Visibility.Collapsed;
         SeasonTitle.Text=$"{EventName.Text}    /    {(EnabledFlag.IsChecked==true?(Staff.IsChecked==true?"Staff only":"Public"):"Disabled")}    /    "+
             (linked?"Editing published settings":newSeason?"New draft":"Local draft");

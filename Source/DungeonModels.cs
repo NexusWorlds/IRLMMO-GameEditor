@@ -24,6 +24,13 @@ public sealed class DungeonProject
 public sealed partial class DungeonDefinition
 {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonObject? Escort {get;set;}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Authoring.MapStory[]? Stories {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int CombatLevel {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public int FrostlightTokens {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? FirstClearItem {get;set;}
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IRLMMO.Activities.ZoneEventSite[]? WorldEvents {get;set;}
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
     public IRLMMO.Activities.ProjectSite? ProjectSite { get; set; }
@@ -116,11 +123,18 @@ public sealed class DungeonReward
     public int Quantity { get; set; } = 1;
 }
 
+public sealed record EncounterPrize(int Tokens,string? ItemId,int ChancePercent,int? BaseXp=null);
+
 public sealed class DungeonEncounter
 {
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public EncounterPrize? Victory { get; set; }
     public string Id { get; init; } = "";
     public string Name { get; set; } = "";
     public DungeonEncounterStart Start { get; set; }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public string? AfterEncounter {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public string? AfterSwitch {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public string? Pattern {get;set;}
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingDefault)] public bool Required {get;set;}
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? RespawnSeconds { get; set; }
     [JsonIgnore] public int RespawnDelay { get => RespawnSeconds ?? 300; set => RespawnSeconds = value == 300 ? null : value; }
@@ -226,8 +240,12 @@ public sealed record RescueDisplay(string Kind, string Id, Appearance? Look = nu
     };
 }
 
+public sealed record DungeonFinderService(string DungeonId,string Title,string Introduction,int MinimumLevel = 1);
+
 public sealed class DungeonObject
 {
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DungeonFinderService? FinderService { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? ArenaRole { get; set; }
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -317,7 +335,7 @@ public sealed class DungeonObject
     {
         Id = id, Name = Name, Kind = Kind, ContentId = ContentId, Cell = cell, ArenaRole = ArenaRole,
         Patrol = Patrol?.Shift(cell.X-Cell.X,cell.Y-Cell.Y),
-        DialogueNpcId = DialogueNpcId, Display = Display is null ? null :
+        FinderService = FinderService, DialogueNpcId = DialogueNpcId, Display = Display is null ? null :
             System.Text.Json.JsonSerializer.Deserialize<RescueDisplay>(System.Text.Json.JsonSerializer.Serialize(Display)), AssetId = AssetId, SpriteIndex = SpriteIndex,
         SpriteTiles = SpriteTiles?.Select(tile => tile with { Animation = CopyAnimation(tile.Animation) }).ToArray(),
         Objective=Objective, Prize=Prize?.Copy(), Animation = CopyAnimation(Animation), InteractionVisual = InteractionVisual?.Copy(), Passage=Passage is null ? null : Passage with {},

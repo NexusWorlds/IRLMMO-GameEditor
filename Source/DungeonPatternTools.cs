@@ -95,7 +95,7 @@ public partial class MainWindow
         {
             if (map is null || Art is not { } art || Family is not { Placeable: true, Pattern: { } pattern } family)
                 return;
-            PlaceComposedProp(cell, art, family.Name, PatternPieces(pattern), family.BlocksMovement);
+            PlaceComposedProp(cell, art, family.Name, PatternPieces(pattern,SelectedAnimation), family.BlocksMovement);
         }
 
         private static DungeonSpriteTile[] PatternPieces(int[][] pattern, Func<int, DungeonAnimation?>? animation = null)

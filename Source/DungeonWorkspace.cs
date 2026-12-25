@@ -28,7 +28,7 @@ public partial class MainWindow
     private sealed partial class DungeonWorkspace
     {
         private enum Tool { Select, Paint, Erase, Entrance, Exit, Place, MoveObject, RuleDestination, Pattern, SmartWall, Perimeter,
-            PlacePattern, PlaceAnimated, SelectArea, MoveArea, PasteArea, Terrain, Room, Corridor, Flood, Decorate, Replace, ArenaProp, ProjectSite, WorldEvent, Waypoint }
+            PlacePattern, PlaceAnimated, SelectArea, MoveArea, PasteArea, Terrain, Room, Corridor, Flood, Decorate, Replace, ArenaProp, ProjectSite, WorldEvent, StoryArea, Waypoint, WaypointTile }
 
         private readonly MainWindow owner;
         private DungeonProject Project => owner.dungeonProject;
@@ -120,7 +120,7 @@ public partial class MainWindow
             top.Children.Add(preview);
             top.Children.Add(fight);
             playtestTools = Buttons(owner.Button("Jump to…", ChoosePlaytestDestination),
-                owner.Button("Restart checkpoint", RestartPlaytestCheckpoint), owner.Button("Rule log", ShowPlaytestLog));
+                owner.Button("Restart checkpoint", RestartPlaytestCheckpoint), owner.Button("Rule log", ShowPlaytestLog), owner.Button("Journal",PreviewJournal));
             playtestTools.Margin = new Thickness(0);
             playtestTools.Visibility = Visibility.Collapsed;
             top.Children.Add(playtestTools);
@@ -474,11 +474,13 @@ public partial class MainWindow
             if (next != Tool.Pattern)
                 selectedStamp = null;
             ClearConstruction();
+            if(next!=Tool.WaypointTile)waitPick=null;
             tool = next;
             RefreshBuildPage();
             UpdateTerrainMode();
             status.Text = map is null ? "Create a dungeon or choose an example under Tools → Workshops." : next switch
             {
+                Tool.WaypointTile => "Click an open floor tile to set the player trigger. Esc cancels.",
                 Tool.Waypoint => "Click floor tiles to add stops. Choose Done in Waypoints to finish.",
                 Tool.Paint => $"Paint {LayerName(Layer).ToLowerInvariant()} · click or drag",
                 Tool.Pattern => $"Stamp {(selectedStamp is not null ? "selected tiles" : Family?.Name)} on {LayerName(Layer).ToLowerInvariant()} · click to place the top-left tile.",
@@ -629,11 +631,16 @@ public partial class MainWindow
 
         private void OnCell(DungeonCell cell, bool first)
         {
+            if(tool==Tool.WaypointTile&&canvas.Playtest==null){
+                if(first&&waitPick!=null)waitPick(cell);
+                return;
+            }
             if (tool == Tool.Waypoint && canvas.Playtest == null) {
-                if (first && map!=null && selectedObject is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} walker)
+                if (first && map!=null && (selectedObject??map.Escort) is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} walker)
                     AddPatrolPoint(map,walker,cell);
                 return;
             }
+            if(tool==Tool.StoryArea&&map!=null&&canvas.Playtest==null){if(first)PlaceStory(map,cell);return;}
             if(tool==Tool.WorldEvent&&map!=null&&canvas.Playtest==null){if(first)PlaceEventSite(map,cell);return;}
             if (tool == Tool.ProjectSite && map!=null && canvas.Playtest==null) { if(first)PlaceProject(map,cell);return; }
             if (tool == Tool.ArenaProp && map?.Arena != null && canvas.Playtest == null) { if(first) PlaceArenaProp(map,cell); return; }
@@ -828,6 +835,8 @@ public partial class MainWindow
                     selectedObject = placed;
                     if (placement == DungeonObjectKind.Prop)
                         RememberArtwork(Art);
+                    if (map.Zone!=null && placed.Kind==DungeonObjectKind.Npc && placed.ContentId is string guide)
+                        placed.FinderService=owner.State.FinderFor(Project,guide);
                     map.Objects.Add(placed);
                     pickedEnemies.Clear();
                     templateToPlace = null;
@@ -963,6 +972,7 @@ public partial class MainWindow
                 return;
             if(test.Message.StartsWith("Arrived at "))canvas.CenterOn(test.Player);
             status.Text = $"{test.Message}   ·   Checkpoint: {test.CheckpointName}   ·   WASD or arrows to move";
+            if(test.DiscoverStories() is {} story) status.Text="Journal  ·  "+story.Cue;
             fight.Visibility = test.PendingFight is null ? Visibility.Collapsed : Visibility.Visible;
             fight.Content = test.PendingEnemies.Count > 1 ? $"Resolve fight ({test.PendingEnemies.Count} enemies)" : "Resolve fight";
             canvas.InvalidateVisual();
@@ -1018,7 +1028,7 @@ public partial class MainWindow
             });
             button.IsDefault = !defaultToCancel;
             content.Children.Add(Buttons(button, new Button { Content = "Cancel", IsCancel = true, IsDefault = defaultToCancel }));
-            dialog.Content = content;
+            dialog.Content = new ScrollViewer { Content=content, MaxHeight=Math.Max(300,SystemParameters.WorkArea.Height-96), VerticalScrollBarVisibility=ScrollBarVisibility.Auto };
             return dialog.ShowDialog() == true;
         }
     }

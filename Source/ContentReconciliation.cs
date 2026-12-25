@@ -139,6 +139,12 @@ public static partial class ContentFiles
     private static ContentValue ReadProperty(JsonObject record, string key) =>
         new(record.TryGetPropertyValue(key, out var value), value);
 
+    // Synchronisation folds linked map records into the baseline. An existing bundled
+    // NPC with no world projection travels with its map on edits as well as on creation.
+    internal static bool BundledNpc(ContentRecord? original) =>
+        original is Npc { Placements: null or { Count: 0 } } &&
+        original.AdditionalFields?.ContainsKey("server") != true;
+
     internal static (IReadOnlyList<RecordChange> World, int DungeonOnly) WorldChanges(ContentSnapshot baseline, ContentSnapshot working,
         IEnumerable<DungeonDefinition> dungeons)
     {
@@ -152,8 +158,9 @@ public static partial class ContentFiles
             obj.Remove("speechIntervalSeconds");
             return JsonSerializer.SerializeToElement(obj);
         }
-        var world = changes.Where(change => change.Operation != "add" ||
-            !localRecords.Contains((change.Category, change.Id)))
+        var bundled = baseline.Npcs.Where(BundledNpc).Select(n => n.Id).ToHashSet();
+        var world = changes.Where(change => !localRecords.Contains((change.Category, change.Id)) ||
+            (change.Operation != "add" && !(change.Category == "npc" && bundled.Contains(change.Id))))
             .Select(c=>c.Category=="npc"?c with {Before=WithoutSpeech(c.Before),After=WithoutSpeech(c.After)}:c)
             .Where(c=>c.Category!="npc"||c.Before==null||c.After==null||
                 !JsonNode.DeepEquals(JsonNode.Parse(c.Before.Value.GetRawText()),JsonNode.Parse(c.After.Value.GetRawText()))).ToArray();

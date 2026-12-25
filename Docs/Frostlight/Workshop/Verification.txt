@@ -1,0 +1,40 @@
+Workshop • Game Editor 0.96.0.0 • 64 px • 474 indexed cells
+Atlas SHA256 1af9710710004d4fa6fe0fe24f5ef7b7ad61171681de81cdc76576d65b820a6d
+PASS unobstructed vertical rails across 16 phases and cargo clearance above horizontal rollers
+PASS 256 ice neighborhoods • 47 normalized transitions
+PASS 1024 pixel-matched ice edges and erase down to original floor
+PASS 48-tile wall with 48 faces over a 48 × 12 oak floor
+Toy Assembly Hall • Entrance at 20, 29
+923 reachable · 44 conditional
+0 isolated · 0 suspect doors
+PASS 11-tile clear main aisles and entrances after opening the gate
+PASS both lever orders | 1836 tiles | 31 objects | 19 animated cargo cells
+PASS native editor export and atlas readback
+Abandoned Production Floor • Entrance at 42, 36
+1338 reachable · 44 conditional
+0 isolated · 0 suspect doors
+PASS 11-tile clear main aisles and entrances after opening the gate
+PASS both lever orders | 2592 tiles | 26 objects | 23 animated cargo cells
+PASS native editor export and atlas readback
+Frozen Heart • Entrance at 22, 34
+1292 reachable · 44 conditional
+0 isolated · 0 suspect doors
+PASS 11-tile clear main aisles and entrances after opening the gate
+PASS both lever orders | 2621 tiles | 22 objects | 7 animated cargo cells
+PASS native editor export and atlas readback
+Frostpeak Approach • Entrance at 17, 28
+754 reachable · 44 conditional
+0 isolated · 0 suspect doors
+PASS 11-tile clear main aisles and entrances after opening the gate
+PASS both lever orders | 1536 tiles | 24 objects | 0 animated cargo cells
+PASS native editor export and atlas readback
+PASS full-opacity travel across every seam and loop, with both ends masked by machines on all seven loaded lines
+PASS offline event export with restricted maps, shared entry, closed season and staff-only access
+PASS clean offline workspace readback • 4 maps and 14 built-in prefabs
+PASS Game Editor 0.96.0 Release, all four samples opened and entered and exited Playtest.
+PASS 14 shipped prefabs, switch links, first stamp in an empty project and all four mock uploads with an offline staff-only season.
+PASS 11- and 16-tile corridors, bends and stitched passages, 90 connections, 50 room setups and 163 terrain profiles.
+PASS four Windows 0.0.179 authored map package loads from these exports, 127 animated sprite cells in the interiors.
+PASS Android DungeonInteractionTest and DungeonSurveyTest, 17 tests via local Kotlin compiler and JUnit using existing debug classes after the Gradle wrapper could not acquire its cache lock.
+PASS conveyor GIF playback verification, 96 distinct frames at 50 ms each.
+Scope: No device capture, client side-by-side test, live publication, multiplayer or GameServer installation.

@@ -296,6 +296,8 @@ public static partial class ContentFiles
             foreach (var offer in npc.Shop)
             {
                 var path = label + " offer " + offer.Id;
+                if(!IRLMMO.Authoring.ShopRules.Supported(npc.Id,offer.Tender))problems.Add(path+" uses an unsupported currency.");
+                if(offer.Enabled && IRLMMO.Authoring.ShopRules.ReservedPet(offer.ItemId))problems.Add(path+" is exclusive to Pipkin.");
                 if (!offerIds.Add(offer.Id))
                     problems.Add(path + " must have a unique offer ID.");
                 RequireLink(offer.ItemId, itemIds, path + " item");

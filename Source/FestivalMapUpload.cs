@@ -79,6 +79,10 @@ internal static class FestivalMapUpload
             try { write(file); return File.ReadAllBytes(file); }
             finally { File.Delete(file); }
         }
+        if(season.Id=="frostlight"){
+            if(season.QuestBook==null)SeasonalQuests.Prepare(season,working);
+            SeasonalQuests.CheckContacts(working,season);
+        }
         var archive = Export(file => season.Export(file,season.ServerRevision??""));
         var maps = new List<(string Id,string Name,byte[] Bytes)>();
         if (images != null)

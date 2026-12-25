@@ -1,0 +1,24 @@
+Workshop • Game Editor 0.95.1.0 • 64 px • 213 indexed cells
+Atlas SHA256 28dafa52e64bf70d076956e859d3d9b52291a355880695d3312903923663a6f1
+PASS unobstructed vertical rails across 16 phases and cargo clearance above horizontal rollers
+PASS 256 ice neighborhoods • 47 normalized transitions
+PASS 1024 pixel-matched ice edges and erase down to original floor
+PASS 48-tile wall with 48 faces over a 48 × 12 oak floor
+Toy Assembly Hall • Entrance at 11, 16
+216 reachable · 12 conditional
+0 isolated · 0 suspect doors
+PASS both lever orders | 703 tiles | 21 objects | 15 animated cargo cells
+PASS native editor export and atlas readback
+Bentwood Works • Entrance at 22, 18
+192 reachable · 12 conditional
+0 isolated · 0 suspect doors
+PASS both lever orders | 710 tiles | 19 objects | 15 animated cargo cells
+PASS native editor export and atlas readback
+Rimeglass Annex • Entrance at 12, 16
+255 reachable · 12 conditional
+0 isolated · 0 suspect doors
+PASS both lever orders | 872 tiles | 20 objects | 7 animated cargo cells
+PASS native editor export and atlas readback
+PASS full-opacity travel across every seam and loop, with both ends masked by machines on all seven loaded lines
+PASS clean offline workspace readback • 3 rooms and 6 prefabs
+PASS R4 isolated Game Editor 0.95.1 map picker, Workshop palette, Playtest and Stop playtest in each map. GIF verified at 96 distinct frames, 50 ms each.

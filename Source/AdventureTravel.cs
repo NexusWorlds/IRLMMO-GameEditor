@@ -223,7 +223,7 @@ public partial class MainWindow
                 Text("2. Choose + New link. Click the tile where players should leave this map. Pick the other map on the right and click its return tile."),
                 Text("3. Check both arrival areas. Create two-way link places both markers. A player or party leader uses one marker to travel to the other."),
                 Text("4. To move or repair a link, select it above. Click a replacement tile on either map. Apply the change once. Remove link deletes the pair."),
-                Text("5. Save the draft and validate each map. In Playtest, walk to a marker, click it, then use the return marker. Publish each changed map separately.")
+                Text("5. Save the draft and validate each map. Walk onto either marker to travel or click it from nearby. Publish each changed map separately.")
             }}};
             var details=Columns(settings,help);
             settings.Expanded+=(_,_)=>{help.IsExpanded=false;details.Columns=1;help.Visibility=Visibility.Collapsed;};

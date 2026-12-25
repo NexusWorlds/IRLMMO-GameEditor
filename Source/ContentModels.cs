@@ -217,6 +217,11 @@ public sealed class DialogueChoice : ContentObject
 
 public sealed class ShopOffer : ContentObject
 {
+    // Existing gold offers may omit this field in old snapshots.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public string? CurrencyType { get;set; }
+    [JsonIgnore]
+    public string Tender { get=>CurrencyType??IRLMMO.Authoring.ShopRules.Gold; set=>CurrencyType=value; }
     public string Id { get; init; } = "";
     public string ItemId { get; set; } = "";
     public long Price { get; set; } = 1;
@@ -254,6 +259,10 @@ public sealed class ItemAction : ContentObject
 
 public sealed class Quest : ContentRecord
 {
+    // Included in the record editor's normal save/revert copy only. Seasonal
+    // records publish in settings, never as a duplicate world or map quest.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public SeasonalEdit? Festival {get;set;}
     private string? cadence;
     public string Cadence { get => cadence ?? "Once"; set => cadence = value; }
     [JsonIgnore]

@@ -125,6 +125,8 @@ internal sealed partial class CombatCanvas
 
     internal string Caption(Instance v)
     {
+        if(v.Part.Id=="guide_next"&&Roots.FirstOrDefault(n=>n.Id=="guideStory") is {} guide&&(guide.AutoAdvanceSeconds??5)>0)
+            return (guide.Labels?.GetValueOrDefault("countdown")??"{action} ({seconds}s)").Replace("{action}",v.Part.Text).Replace("{seconds}",(guide.AutoAdvanceSeconds??5).ToString());
         if(Bag!=null)return v.Part.Text.Replace("{value}",Bag.Value(v.Part.Binding,v.Index)??"");
         if(Preview.Training && TrainingCaption(v) is {} sample)return sample;
         var (party,index)=Actor(v);

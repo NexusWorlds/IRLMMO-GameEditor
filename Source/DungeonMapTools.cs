@@ -76,10 +76,10 @@ public partial class MainWindow
             prefabInfo=owner.Hint("Select a rectangle including whole objects and both halves of each wall.");
             prefabList.SelectionChanged+=(_,_)=>RefreshPrefabPreview();
             prefabPreview.SizeChanged+=(_,_)=>prefabPreview.Fit();
-            prefabPreview.Artwork=(id,i)=>images.Tile(Project.Assets.FirstOrDefault(a=>a.Id==id),i);
+            prefabPreview.Artwork=(id,i)=>images.Tile(Project.Assets.FirstOrDefault(a=>a.Id==id)??artLibrary.Sheet(id)?.Asset,i);
             prefabPreview.ActorImage=o=>canvas.ActorImage?.Invoke(o);
             Section("Reusable prefabs",Action("Select rectangle",SelectMapArea),owner.Labeled("New prefab name",prefabName),
-                Action("Save selection",SavePrefab),owner.Labeled("Saved in this draft",prefabList),prefabPreview,prefabInfo,
+                Action("Save selection",SavePrefab),owner.Labeled("Draft and built-in prefabs",prefabList),prefabPreview,prefabInfo,
                 Pair(Action("Stamp",StampPrefab),Action("Delete",RemovePrefab)));
             Section("Linked maps",owner.Hint("Choose two maps and click one clear tile on each. Create the link once for travel in both directions."),
                 Action("Open Linked maps",EditTravel));
@@ -200,8 +200,9 @@ public partial class MainWindow
         private void RefreshPrefabs(DungeonDefinition? selected=null)
         {
             var prior=selected ?? prefabList.SelectedItem as DungeonDefinition;
-            prefabList.ItemsSource=Project.Prefabs.ToArray();
-            prefabList.SelectedItem=prior!=null && Project.Prefabs.Contains(prior) ? prior : Project.Prefabs.FirstOrDefault();
+            var choices=Project.Prefabs.Concat(artLibrary.Presets.Where(p=>System.IO.File.Exists(images.PathFor(p.Value))).Select(p=>p.Key)).ToArray();
+            prefabList.ItemsSource=choices;
+            prefabList.SelectedItem=prior!=null && choices.Contains(prior) ? prior : choices.FirstOrDefault();
             RefreshPrefabPreview();
         }
 
@@ -246,6 +247,7 @@ public partial class MainWindow
         private void RemovePrefab()
         {
             if (prefabList.SelectedItem is not DungeonDefinition item || canvas.Playtest!=null) return;
+            if(artLibrary.Presets.ContainsKey(item)){status.Text="Built-in prefab. Stamp and save a selection to make your own copy.";return;}
             var panel=new StackPanel();
             panel.Children.Add(owner.Hint($"Delete {item.Name} from this draft’s library? Already placed copies stay on their maps."));
             if (!Prompt("Delete prefab",panel,()=>true,"Delete",true)) return;

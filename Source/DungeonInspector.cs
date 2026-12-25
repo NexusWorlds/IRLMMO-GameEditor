@@ -15,8 +15,8 @@ public partial class MainWindow
         {
             RefreshToolAvailability();
             canvas.Selection = selected;
-            canvas.SelectedObject = selectedObject;
-            var leader=map!=null&&selectedObject!=null?PatrolPlan.Leader(map,selectedObject):null;
+            canvas.SelectedObject = selectedObject??(inspectorTab==9?map?.Escort:null);
+            var leader=map!=null&&canvas.SelectedObject is {} shown?PatrolPlan.Leader(map,shown):null;
             canvas.PatrolPreview=map!=null && leader?.Patrol is {} plan ? plan.Path(map,leader,out _) : [];
             if (canvas.InteractivePreview?.Prop != selectedObject)
                 canvas.InteractivePreview = null;
@@ -49,7 +49,7 @@ public partial class MainWindow
             Add("Objectives",()=>Page(ObjectiveSettings(current)));
             if(current.Arena==null)Add(current.Kind==MapKind.Event?"Event":"Project",()=>Page(ProjectPanel(current)));
             else Add("Arena",()=>Page(ArenaSettings(current)!));
-            if(selectedObject is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} npc)
+            if((selectedObject??current.Escort) is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} npc)
                 Add("Waypoints",()=>Page(WaypointEditor(current,npc)));
             for(int i=0;i<tabs.Items.Count;i++)if(!current.HasTab(i)&&!(showProjectTools&&i==8))((TabItem)tabs.Items[i]).Visibility=Visibility.Collapsed;
             if(inspectorTab>=tabs.Items.Count||(!current.HasTab(inspectorTab)&&!(showProjectTools&&inspectorTab==8)))inspectorTab=0;
@@ -60,9 +60,14 @@ public partial class MainWindow
                 if (args.Source == tabs && tabs.SelectedIndex >= 0)
                 {
                     inspectorTab = tabs.SelectedIndex;
+                    if(selectedObject==null&&current.Escort is {} guide){
+                        canvas.SelectedObject=inspectorTab==9?guide:null;
+                        canvas.PatrolPreview=inspectorTab==9&&guide.Patrol is {} path?path.Path(current,guide,out var routeError):[];
+                        canvas.InvalidateVisual();
+                    }
                     LoadTab();
                     if(tool==Tool.ProjectSite && inspectorTab!=8)Mode(Tool.Select);
-                    if(tool==Tool.Waypoint && (tabs.SelectedItem as TabItem)?.Header?.ToString()!="Waypoints")Mode(Tool.Select);
+                    if((tool==Tool.Waypoint||tool==Tool.WaypointTile) && (tabs.SelectedItem as TabItem)?.Header?.ToString()!="Waypoints")Mode(Tool.Select);
                     RefreshToolAvailability();
                     UpdateEncounterHighlights();
                     ShowRoomOutline();
@@ -158,9 +163,13 @@ public partial class MainWindow
             Fields(panel, ("Recommended minimum level", nameof(dungeon.MinimumRecommendedLevel), false),
                 ("Recommended maximum level", nameof(dungeon.MaximumRecommendedLevel), false),
                 ("Recommended party size", nameof(dungeon.RecommendedPartySize), false),
+                ("Combat sync level (0 off, 1–50)", nameof(dungeon.CombatLevel), false),
                 ("Target play time in minutes", nameof(dungeon.TargetMinutes), false),
+                ("Frostlight tokens per clear", nameof(dungeon.FrostlightTokens), false),
                 ("Fixed gold reward", nameof(dungeon.RewardGold), false),
                 ("Fixed XP reward", nameof(dungeon.RewardExperience), false));
+            panel.Children.Add(owner.RecordLookup("First clear per character",nameof(dungeon.FirstClearItem),owner.working.Items,true));
+            panel.Children.Add(owner.Hint("Combat sync adjusts stats for this dungeon. Players keep learned skills. First-clear items require a public run. Tokens pay once each run on active Frostlight maps."));
             panel.Children.Add(owner.Hint($"Entrance {dungeon.Entrance?.ToString() ?? "unset"}   ·   Exit {dungeon.Exit?.ToString() ?? "unset"}"));
             var rewardList = new ListBox { MaxHeight = 120 };
             foreach (var reward in dungeon.Rewards)
@@ -226,6 +235,8 @@ public partial class MainWindow
             }
 
             var properties = Editable(selectedProp);
+            if (selectedProp.FinderService is { } service)
+                properties.Children.Add(owner.Hint($"Dungeon Finder: {service.Title}  /  Level {service.MinimumLevel}+. Edit in the linked NPC's Services tab."));
             if(selectedProp.Kind is DungeonObjectKind.Npc or DungeonObjectKind.Enemy)
                 properties.Children.Add(owner.Button("Waypoints...",()=>{if(inspector.Content is TabControl tabs)tabs.SelectedIndex=tabs.Items.Count-1;}));
             Fields(properties, ("Placement name", nameof(selectedProp.Name), false));

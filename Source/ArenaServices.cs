@@ -34,11 +34,70 @@ public partial class MainWindow
             if(id=="")services.Remove(npc.Id);else services[npc.Id]=id;
             SaveQueues(book with{Services=services});
         };
+        panel.Children.Add(DungeonFinderPanel(npc));
+        panel.Children.Add(new Separator{Margin=new Thickness(0,14,0,8)});
         panel.Children.Add(Labeled("Arena queue",queue));
         panel.Children.Add(Hint("Available at interactable placements of this NPC in authored maps. Seasonal queues appear only on maps in that event while it is open. Other services stay available."));
         panel.Children.Add(Button("Manage arena queues…",()=>{ManageQueues();Refresh();}));
         panel.Children.Add(Hint("Publish new NPCs and upload their host maps first. Upload the host again when an arena needs additional tilesets. Publish the queue catalogue to activate service changes."));
         return Page(panel);
+    }
+
+    FrameworkElement DungeonFinderPanel(Npc npc)
+    {
+        var panel=new StackPanel();
+        var hosts=WorkspaceState.Hosts(dungeonProject,npc.Id).ToArray();
+        var mixed=hosts.Select(x=>x.FinderService).Distinct().Count()>1;
+        var saved=State.FinderFor(dungeonProject,npc.Id);
+        var maps=dungeonProject.Dungeons.Where(m=>m.Kind==MapKind.Dungeon).OrderBy(m=>m.Name).ToArray();
+        var picker=new ComboBox{Name="NpcDungeon",ItemsSource=new[]{"No dungeon service"}.Concat(maps.Select(m=>m.Name)).ToArray()};
+        var title=new TextBox{Name="DungeonServiceTitle",MaxLength=60,Text=saved?.Title??""};
+        var intro=new TextBox{Name="DungeonServiceIntroduction",AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Height=96,MaxLength=600,Text=saved?.Introduction??""};
+        var level=new TextBox{Name="DungeonServiceLevel",MaxLength=2,Text=(saved?.MinimumLevel??1).ToString()};
+        int current=Array.FindIndex(maps,m=>m.Id==saved?.DungeonId);
+        picker.SelectedIndex=mixed ? -1 : saved==null ? 0 : current<0 ? -1 : current+1;
+        string previous=current<0?"":maps[current].Name;
+        var note=Hint(mixed?"Existing placements have different services. Choose a destination to replace them all.":
+            picker.SelectedIndex<0?"The assigned dungeon is missing. Choose a replacement or remove the service.":"");
+        void Toggle(){
+            bool enabled=picker.SelectedIndex>0;
+            title.IsEnabled=intro.IsEnabled=level.IsEnabled=enabled;
+            if(enabled){
+                string name=maps[picker.SelectedIndex-1].Name;
+                if(string.IsNullOrWhiteSpace(title.Text)||title.Text==previous)title.Text=name[..Math.Min(60,name.Length)];
+                previous=name;
+            }
+        }
+        Toggle();
+        picker.SelectionChanged+=(_,_)=>Toggle();
+        panel.Children.Add(Labeled("Dungeon Finder",picker));
+        panel.Children.Add(Hint("Offers one dungeon through the regular group finder. The opening greeting is on Profile."));
+        panel.Children.Add(Labeled("Service title",title));
+        panel.Children.Add(Labeled("Introduction before Find a group",intro));
+        panel.Children.Add(Labeled("Minimum level (1 to 50)",level));
+        panel.Children.Add(Button("Apply dungeon service",()=>{
+            if(picker.SelectedIndex<0){note.Text="Choose a dungeon or No dungeon service.";return;}
+            DungeonFinderService? next=null;
+            if(picker.SelectedIndex>0){
+                if(!int.TryParse(level.Text,out var min)||min is <1 or >50||string.IsNullOrWhiteSpace(title.Text)||
+                   string.IsNullOrWhiteSpace(intro.Text)||intro.Text.Length>600||title.Text.Length>60){
+                    note.Text="Enter a title, introduction and level from 1 to 50.";return;
+                }
+                next=new(maps[picker.SelectedIndex-1].Id,title.Text.Trim(),intro.Text.Trim(),min);
+            }
+            State.SetFinder(dungeonProject,npc.Id,next);
+            draftDirty=true;
+            PersistDraftQuietly();
+            RefreshFooter();
+            Status.Text=note.Text=hosts.Length==0?"Saved for future interactive placements.":
+                "Saved to the draft. Use Save & Export for the affected maps.";
+        }));
+        panel.Children.Add(note);
+        var names=dungeonProject.Dungeons.Where(m=>m.Objects.Any(hosts.Contains)).Select(m=>m.Name).ToArray();
+        panel.Children.Add(Hint(names.Length==0?"This service will appear when the NPC is placed on an Event or Adventure Zone map.":
+            "Applies to all interactive placements on "+string.Join(", ",names)+". The dungeon's normal availability and party rules apply."));
+        return panel;
     }
 
     void ManageQueues(string? arenaId=null){

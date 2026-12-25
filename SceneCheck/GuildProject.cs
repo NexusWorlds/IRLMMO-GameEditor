@@ -91,7 +91,16 @@ internal partial class SceneCheck {
             screen.StartPreset(i,now);
             var preset=screen.CurrentSeason;
             Check(preset.Enabled&&preset.StaffOnly&&preset.Status(now)=="Active for staff","staff defaults");
-            if(i==0)Check(preset is {Arena.Layout:not null,Project.Edition:"2026",GuildProject.Edition:"2026",Links.Count:41},"Frostlight defaults");
+            if(i==0){
+                var expected=SeasonWorkspace.Festival().Links.ToHashSet();
+                Check(expected.Count==41,"Base Frostlight links");
+                foreach(var key in new[]{"bramble.frostlight.invitation","festival.sprigs","festival.boughs","festival.rally","festival.workshop","festival.crew","festival.trail"}){
+                    Check(preset.QuestBook?.Pages.ContainsKey(key)==true,"Missing editor quest "+key);
+                    expected.Add(new SeasonLink("Quest",key));
+                }
+                Check(preset is {Arena.Layout:not null,Project.Edition:"2026",GuildProject.Edition:"2026"}&&
+                    preset.Links.Count==expected.Count&&expected.SetEquals(preset.Links),"Frostlight defaults and quest links");
+            }
             else Check(preset is {Arena:null,Project:null,GuildProject:null,Links.Count:0},"isolated theme");
             var zip=Path.Combine(output,preset.Id+".zip");
             preset.Export(zip,"");

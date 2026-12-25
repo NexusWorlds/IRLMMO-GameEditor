@@ -1,3 +1,4 @@
+using IRLMMO.Authoring;
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -44,7 +45,7 @@ public partial class MainWindow
         NpcSettings(profile,npc);
 
         return Tabs(("Profile", Page(profile)), ("Appearance", AppearanceEditor(npc)),
-            ("Placement", PlacementEditor(npc)), ("Shop", ShopEditor(npc)), ("Quests", NpcQuestEditor(npc)), ("Local speech", LocalSpeechEditor(npc)), ("Arena", ArenaServicePanel(npc)));
+            ("Placement", PlacementEditor(npc)), ("Shop", ShopEditor(npc)), ("Quests", NpcQuestEditor(npc)), ("Local speech", LocalSpeechEditor(npc)), ("Services", ArenaServicePanel(npc)));
     }
 
     private FrameworkElement AppearanceEditor(Npc npc)
@@ -268,9 +269,15 @@ public partial class MainWindow
 
     private FrameworkElement ShopEditor(Npc npc)
     {
+        var seasonal=ShopRules.Seasonal(npc.Id);
+        var currencies=new Dictionary<string,string>{{ShopRules.Gold,"Gold"}};
+        if(!ShopRules.GoldOnly(npc.Id))currencies.Add(ShopRules.Tokens,"Frostlight Tokens");
+        var tender=PickColumn("Currency",nameof(ShopOffer.Tender),currencies.ToArray(),"Key","Value",3);
+        tender.MinWidth=150;
+        tender.IsReadOnly=ShopRules.GoldOnly(npc.Id);
         var offers = Table(npc.Shop,
             PickColumn("Item", nameof(ShopOffer.ItemId), working.Items, nameof(Item.Id), nameof(Item.Name), 4),
-            TextColumn("Price (gold)", nameof(ShopOffer.Price), 2),
+            tender, TextColumn("Price", nameof(ShopOffer.Price), 2),
             TextColumn("Quantity", nameof(ShopOffer.Quantity), 1),
             TextColumn("Max purchase", nameof(ShopOffer.MaximumPurchase), 2),
             new DataGridCheckBoxColumn { Header = "Listed", Binding = Edit(nameof(ShopOffer.Enabled)), Width = 63 });
@@ -283,26 +290,30 @@ public partial class MainWindow
         };
 
         var panel = new StackPanel();
+        if(seasonal)panel.Children.Add(Hint("Frostlight Market   /   Save this NPC and sync seasonal settings. Price is per pack. Max purchase limits packs per order. Uncheck Listed to hide an offer."));
+        else if(ShopRules.GoldOnly(npc.Id))panel.Children.Add(Hint("This village service uses its dedicated Gold checkout."));
+        else panel.Children.Add(Hint("Save this NPC and publish world changes. Frostlight Token offers are available during the public festival."));
         panel.Children.Add(offers);
         panel.Children.Add(Buttons(Button("+ Offer", () =>
         {
             if (ChooseRecord("Choose item to sell", working.Items) is not Item item)
                 return;
             var existing = npc.Shop.FirstOrDefault(offer => offer.ItemId == item.Id);
-            offers.SelectedItem = existing ?? Add(npc.Shop, new ShopOffer { Id = NewId("offer"), ItemId = item.Id });
+            offers.SelectedItem = existing ?? Add(npc.Shop, new ShopOffer { Id = NewId("offer"), ItemId = item.Id, CurrencyType=seasonal?ShopRules.Tokens:ShopRules.Gold });
         }), Button("Open item", () =>
         {
             if (CommitEdits() && offers.SelectedItem is ShopOffer offer && working.Items.Any(i => i.Id == offer.ItemId))
                 JumpTo(ItemSection, offer.ItemId, npc.Id, "Shop");
         }), Button("New item & offer", () =>
         {
+            if(npc.Id==ShopRules.Pipkin){Status.Text="Use + Offer to choose an exclusive holiday pet parcel.";return;}
             if (CommitEdits())
                 BeginLinkedRecord(npc, CatalogueKind.Item, "Shop");
         }), Button("Remove offer", () =>
         {
             if (offers.SelectedItem is ShopOffer offer)
             {
-                if(WorldReview.CanCreate(baseline) && baseline.Npcs.Any(n=>n.Id==npc.Id && n.Shop.Any(o=>o.Id==offer.Id)))
+                if(!seasonal && WorldReview.CanCreate(baseline) && baseline.Npcs.Any(n=>n.Id==npc.Id && n.Shop.Any(o=>o.Id==offer.Id)))
                 {
                     offer.Enabled=false;
                     offers.Items.Refresh();
@@ -320,6 +331,10 @@ public partial class MainWindow
             nameof(Quest.Id), nameof(Quest.Name), 4));
         var panel = new StackPanel();
         if(WorldReview.CanCreate(baseline))panel.Children.Add(Hint("Use New linked quest to set both NPC contacts. For an existing quest, open it and change Offer NPC or Turn-in NPC. The live links come from those fields."));
+        foreach(var card in FestivalCards().Where(q=>q.OfferNpcId==npc.Id||q.TurnInNpcId==npc.Id)){
+            var caption=card.Name+"   /   "+(card.OfferNpcId==npc.Id?card.Cadence:"Turn-in");
+            panel.Children.Add(Button(caption,()=>JumpTo(QuestSection,card.Id,npc.Id,"Quests")));
+        }
         panel.Children.Add(links);
         panel.Children.Add(Buttons(Button("+ Link quest", () =>
         {

@@ -13,6 +13,9 @@ public partial class MainWindow
         edits = draftChapters;
 
         var sections = new List<(string Title, FrameworkElement Content)>();
+        npcSeasonEdits=FestivalCards().Where(q=>q.OfferNpcId==npc.Id||q.TurnInNpcId==npc.Id).ToArray();
+        if(npcSeasonEdits.Length>0 || npc.Id==IRLMMO.Authoring.FestivalBook.Merry && SeasonalQuests.Current(State)!=null)
+            sections.Add(("Quest dialogue",NpcQuestWords(npc)));
         var selectedChapter = selectedNode is not null
             ? draftChapters.FirstOrDefault(chapter => chapter.Dialogue.Any(line => line.Id == selectedNode))
             : null;

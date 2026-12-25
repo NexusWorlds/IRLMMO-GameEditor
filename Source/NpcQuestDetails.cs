@@ -69,6 +69,7 @@ public partial class MainWindow
 
     private TabControl QuestEditor(Quest quest)
     {
+        if(quest.Festival!=null)return Tabs(("Details",SeasonalDetails(quest)),("Dialogue",SeasonalWords(quest)));
         var details = new StackPanel { DataContext = quest };
         details.Children.Add(Field("Name", nameof(Quest.Name)));
         details.Children.Add(Field("Description", nameof(Quest.Description), multiline: true));

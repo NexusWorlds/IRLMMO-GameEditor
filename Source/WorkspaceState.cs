@@ -12,6 +12,22 @@ internal sealed class WorkspaceState
     public ZoneEventOption[]? EventOptions {get;set;}
     public QueueBook? Queues {get;set;}
     public QueueBook? PublishedQueues {get;set;}
+    // Defaults also cover NPCs configured before their first map placement.
+    public Dictionary<string,DungeonFinderService> NpcFinders {get;set;}=[];
+    internal static IEnumerable<DungeonObject> Hosts(DungeonProject project,string id) =>
+        project.Dungeons.Where(m=>m.Zone!=null && m.Arena==null).SelectMany(m=>m.Objects)
+            .Where(o=>o.Kind==DungeonObjectKind.Npc && o.ContentId==id && o.Interactable);
+
+    internal DungeonFinderService? FinderFor(DungeonProject project,string id){
+        var hosts=Hosts(project,id).ToArray();
+        return hosts.Length==0 ? NpcFinders.GetValueOrDefault(id) : hosts.Select(n=>n.FinderService).FirstOrDefault(x=>x!=null);
+    }
+
+    internal void SetFinder(DungeonProject project,string id,DungeonFinderService? service){
+        if(service==null)NpcFinders.Remove(id);else NpcFinders[id]=service;
+        foreach(var npc in Hosts(project,id))npc.FinderService=service;
+    }
+
     public Dictionary<string,string> SentRecords {get;set;}=[];
     public string QueueRevision {get;set;}="";
     internal bool QueuesPending=>Queues!=null&&Hash(Queues)!=Hash(PublishedQueues);
@@ -102,7 +118,7 @@ internal sealed class WorkspaceState
         if(download==null&&old.QueueRevision!="")throw new InvalidDataException("Server did not return the saved arena queues. Workspace kept.");
         var (server,world,_)=DungeonDownload.Merge(new(),snapshot,maps.Select(m=>m.Source).ToArray(),directory,true,true);
         var state=new WorkspaceState{EventOptions=options,Portal=portal,CatalogueSync=DateTimeOffset.UtcNow,Seasons=events,
-            Edits=new(old.Edits),RecentEvent=old.RecentEvent};
+            Edits=new(old.Edits),NpcFinders=new(old.NpcFinders),RecentEvent=old.RecentEvent};
         var stages=maps.ToDictionary(m=>m.Info.Id,m=>(m.Info.Stage,m.Info.Revision));
         if(download!=null){
             var bundle=QueueBundle.Read(download.Archive);

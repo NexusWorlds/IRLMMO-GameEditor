@@ -81,6 +81,13 @@ public partial class MainWindow
         top.Children.Add(Labeled("Find by name, category or key",search));
         top.Children.Add(Buttons(Button("+ New",()=>Add(false)),Button("Duplicate",()=>Add(true)),Button("Import",Import)));
         top.Children.Add(Buttons(Button("Validate",()=>status.Text=AwardIssue()??"Catalogue valid"),Button("Export JSON",ExportAwards)));
+        top.Children.Add(Buttons(Button("Add missing Frostlight awards",()=>{
+            var missing=FestivalRules.Awards().Where(a=>!awards.Any(x=>x.Key==a.Key)).ToList();
+            awards.AddRange(missing);
+            if(missing.Count>0)draftDirty=true;
+            search.Text="Frostlight";Reload(missing.FirstOrDefault());
+            status.Text=$"Added {missing.Count}. Existing records preserved.";
+        })));
         count.ToolTip=HasAuthoredAwards(baseline)
             ? "The server supplied the achievement catalogue. Your draft edits stay local until published."
             : "The snapshot supplied no custom catalogue. The editor uses the original achievements and keeps your saved edits. Publishing achievements sends the entire list.";
@@ -149,6 +156,8 @@ public partial class MainWindow
             form.Children.Add(Field("Description","Description",true));
             form.Children.Add(IconAssetField("Icon","Icon",()=>row.Title,()=>""));
             Choice("Track progress for","Scope","character","account");
+            AddField("Chat title (optional)","Honor");
+            form.Children.Add(Hint("Server 788 includes Frostlight defaults. Add them here to customize or disable them. Annual participation creates a permanent badge for each Tree edition. Spirit counts different Frostlight activity awards."));
             AddField("Display order","Order");Flag("Enabled","Enabled");Flag("Hide until earned","Hidden");
             Choice("Requirements","Match","AND","OR");
             form.Children.Add(Hint("AND averages capped progress. OR uses the best result. A single goal shows its raw counter. Prerequisites must all be earned first."));

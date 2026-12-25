@@ -201,6 +201,13 @@ internal sealed class DungeonCanvas : FrameworkElement
         }
 
         Playtest?.Fog.Draw(drawing, origin, size, ActualWidth, ActualHeight);
+        if(Playtest==null)foreach(var page in map.Stories??[]){
+            if(page.Trigger!="area")continue;
+            var first=Bounds(new(page.X,page.Y));
+            var frame=new Rect(first.X,first.Y,size*page.Width,size*page.Height);
+            drawing.DrawRectangle(new SolidColorBrush(Color.FromArgb(34,254,189,82)),new Pen(Brushes.Goldenrod,2),frame);
+            Mark(drawing,new(page.X+page.Width/2,page.Y+page.Height/2),"Page "+page.Order,Brushes.DarkGoldenrod);
+        }
         if(Playtest==null)foreach(var poi in map.WorldEvents??[]){
             var first=Bounds(new(poi.X,poi.Y));
             var frame=new Rect(first.X,first.Y,size*poi.Width,size*poi.Height);
@@ -384,11 +391,12 @@ internal sealed class DungeonCanvas : FrameworkElement
                 drawing.DrawRectangle(AreaPreview, Selected, AreaBounds(selection));
             else if (Selection is { } at)
                 drawing.DrawRectangle(null, Selected, Bounds(at));
-            if(Playtest==null && SelectedObject is {Kind:DungeonObjectKind.Npc,Patrol:{} patrolPlan} walker){
+            if(Playtest==null && SelectedObject is {Kind:DungeonObjectKind.Npc or DungeonObjectKind.Enemy} member &&
+                PatrolPlan.Leader(map,member) is {Patrol:{} patrolPlan} walker){
                 var points=PatrolPreview;
                 var color=points.Length>0?Brushes.SpringGreen:Brushes.OrangeRed;
                 var routePen=new Pen(color,2.5);
-                for(int i=0;i<points.Length;i++){
+                for(int i=0;i<points.Length-(map.Escort==walker?1:0);i++){
                     var startPin=Center(Bounds(points[i]));var endPin=Center(Bounds(points[(i+1)%points.Length]));
                     drawing.DrawLine(new Pen(Brushes.Black,4),startPin,endPin);
                     drawing.DrawLine(routePen,startPin,endPin);
@@ -396,7 +404,13 @@ internal sealed class DungeonCanvas : FrameworkElement
                 int number=1;
                 foreach(var pinCell in patrolPlan.Points.Prepend(walker.Cell)){
                     var atPin=Center(Bounds(pinCell));
-                    drawing.DrawEllipse(Brushes.MidnightBlue,routePen,atPin,10,10);
+                    var wait=patrolPlan.Waits?.GetValueOrDefault(number-1);
+                    if(wait?.Tile is {} spot){
+                        var highlight=new Pen(Brushes.Gold,2){DashStyle=DashStyles.Dash};
+                        drawing.DrawLine(highlight,atPin,Center(Bounds(spot)));
+                        drawing.DrawRectangle(null,new Pen(Brushes.Gold,3),Bounds(spot));
+                    }
+                    drawing.DrawEllipse(Brushes.MidnightBlue,wait==null?routePen:new Pen(Brushes.Gold,3),atPin,10,10);
                     var digit=new FormattedText((number++).ToString(),CultureInfo.InvariantCulture,FlowDirection.LeftToRight,
                         new Typeface("Segoe UI Bold"),11,Brushes.White,VisualTreeHelper.GetDpi(this).PixelsPerDip);
                     drawing.DrawText(digit,new Point(atPin.X-digit.Width/2,atPin.Y-digit.Height/2));

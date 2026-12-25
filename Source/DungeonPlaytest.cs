@@ -12,7 +12,7 @@ internal sealed partial class DungeonPlaytest
     internal readonly DungeonFog Fog=new();
     private readonly HashSet<string> discovered=[];
     internal bool Visible(DungeonCell c)=>dungeon.FogRadius<=0||seen.Contains(c);
-    internal bool Visible(DungeonObject o)=>Visible(o.Cell)&&(o.Passage is not {} p ||
+    internal bool Visible(DungeonObject o)=>Visible(o.Cell)&&Unlocked(o)&&(o.Passage is not {} p ||
         ((p.DiscoverTiles==0||discovered.Contains(o.Id))&&(!p.HideUntilReady||Meets(p))));
     private bool Meets(Passage p)=>(AssumeInventory||(string.IsNullOrEmpty(p.Key)&&string.IsNullOrEmpty(p.Quest)))&&
         (string.IsNullOrEmpty(p.Switch)||Objects.TryGetValue(p.Switch,out var s)&&s.Activated)&&
@@ -215,6 +215,9 @@ internal sealed partial class DungeonPlaytest
                 Activate(state, DungeonTrigger.WalkOn);
         }
         Reveal();
+        if(dungeon.Objects.FirstOrDefault(o=>o.Kind==DungeonObjectKind.Teleport && o.Passage?.ToMap!=null &&
+            o.Interactable && o.Covers(o.Cell,Player) && !o.Covers(o.Cell,previous) && Visible(o) && Meets(o.Passage)) is {} link &&
+            Travel(link))return;
         if(dungeon.Objects.FirstOrDefault(o=>o.Cell==Player&&o.Kind==DungeonObjectKind.Teleport&&o.Passage?.Automatic==true) is {} portal)Travel(portal);
         var marker = Objects.Values.FirstOrDefault(state => state.Prop.Kind == DungeonObjectKind.Checkpoint && state.Cell == Player);
         if (marker is not null && checkpoint?.Cell != Player)
@@ -322,7 +325,12 @@ internal sealed partial class DungeonPlaytest
             Defeat(Objects[enemy.Id]);
     }
 
-    private static bool ReadyToFight(ObjectState state) => state.Prop.Kind == DungeonObjectKind.Enemy &&
+    private bool Won(string id)=>Objects.Values.Any(s=>s.Prop.EncounterId==id)&&Objects.Values.Where(s=>s.Prop.EncounterId==id).All(s=>s.Cleared);
+    private bool Unlocked(DungeonObject o)=>EncounterOf(o) is not {} e ||
+        ((e.AfterSwitch==null||Objects.TryGetValue(e.AfterSwitch,out var lever)&&lever.Activated)&&
+         (e.AfterEncounter==null||Won(e.AfterEncounter)));
+    private DungeonEncounter? Outstanding()=>encounters.Values.FirstOrDefault(e=>e.Required&&!Won(e.Id));
+    private bool ReadyToFight(ObjectState state) => Unlocked(state.Prop) && state.Prop.Kind == DungeonObjectKind.Enemy &&
         !state.Defeated && state.Disposition == DungeonDisposition.Hostile;
 
     private DungeonEncounter? EncounterOf(DungeonObject enemy) => enemy.EncounterId is { } id
@@ -437,7 +445,7 @@ internal sealed partial class DungeonPlaytest
         foreach(var state in Objects.Values.Where(s=>s.Prop.IsReward||s.Prop.Objective))
             if(state.Prop.Kind==DungeonObjectKind.Checkpoint?!seen.Contains(state.Cell):!CanReach(state,seen)||!state.Activated)
                 warnings.Add($"Unreachable marker · {state.Prop.Name} at {state.Cell}. Check paths and conditions.");
-        var exitReachable = dungeon.Exit is { } exit && seen.Contains(exit);
+        var exitReachable = dungeon.Exit is { } exit && seen.Contains(exit) && Outstanding()==null;
         if (!exitReachable)
             warnings.Add("The exit could not be reached from the entrance with the simulated rules.");
         foreach (var (rule, index) in dungeon.Rules.Select((rule, index) => (rule, index + 1)))
@@ -565,6 +573,7 @@ internal sealed partial class DungeonPlaytest
         if (Player == dungeon.Exit)
         {
             if(dungeon.Objects.FirstOrDefault(o=>o.Objective&&!objectives.Contains(o.Id)) is {} needed){Message="Finish first · "+needed.Name;return;}
+            if(Outstanding() is {} fight){Message="Defeat "+fight.Name+" first";return;}
             Exited = true;
             Message = "Exit reached";
             return;

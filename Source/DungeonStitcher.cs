@@ -34,7 +34,7 @@ public partial class MainWindow
             header.Children.Add(owner.Label($"A  ·  {first.Name}   →   B"));
             var other=new ComboBox {ItemsSource=others,DisplayMemberPath="Name",SelectedIndex=0};
             var side=new ComboBox {ItemsSource=Enum.GetValues<StitchSide>(),SelectedIndex=0};
-            var width=Numbers(1,9,1);
+            var width=Numbers(1,DungeonRoute.MaxWidth,1);
             var gap=Numbers(0,24,2);
             var line=new CheckBox {Content="Line the connector with walls",IsChecked=false,IsEnabled=BuildWall!=null};
             var controls=new System.Windows.Controls.Primitives.UniformGrid {Columns=4};

@@ -20,6 +20,11 @@ internal sealed class LayoutPart
     public string Repeat { get; set; } = "";
     [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Flow {get;set;}
     public string When { get; set; } = "Always";
+    // Preserve the guide configuration when a designer moves or restyles the scene.
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public System.Text.Json.Nodes.JsonArray? Guides { get; set; }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public string? Shade { get; set; }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public int? AutoAdvanceSeconds { get; set; }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)] public Dictionary<string,string>? Labels {get;set;}
     public double ScrollHeight { get; set; }
     public string Align { get; set; } = "Center";
     public string Fit { get; set; } = "Fit";
@@ -141,7 +146,7 @@ internal sealed class CombatLayout
                     p.MinW < 1 || p.MinH < 1 || p.MaxW > 4096 || p.MaxH > 4096 || p.MaxW < p.MinW || p.MaxH < p.MinH ||
                     p.Opacity is < 0 or > 1 || new[]{p.X,p.Y,p.W,p.H,p.Wp,p.Hp,p.Ax,p.Ay}.Any(n=>Math.Abs(n)>10000))
                     throw new InvalidDataException("Invalid or duplicate element in layout.");
-                foreach (var color in new[]{p.Fill,p.Stroke,p.Ink})
+                foreach (var color in new[]{p.Fill,p.Stroke,p.Ink,p.Shade??"#00000000"})
                     if (color == null || !System.Text.RegularExpressions.Regex.IsMatch(color,@"^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"))
                         throw new InvalidDataException("Invalid colour on " + p.Name);
                 Validate(p.Children,inTemplate || p.Repeat != "");
@@ -149,6 +154,21 @@ internal sealed class CombatLayout
         }
         Validate(doc.Nodes,false);
         return doc;
+    }
+
+    internal void RestoreDungeonScenes(CombatLayout sample){
+        foreach(var part in sample.Nodes.Where(n=>n.When.StartsWith("Dungeon "))){
+            var existing=Nodes.FirstOrDefault(n=>n.When==part.When);
+            if(existing==null)Nodes.Add(part);
+            else{
+                existing.Labels??=part.Labels;
+                existing.AutoAdvanceSeconds??=part.AutoAdvanceSeconds;
+                if(existing.Labels!=null&&part.Labels!=null&&existing.Labels!=part.Labels)
+                    foreach(var pair in part.Labels)existing.Labels.TryAdd(pair.Key,pair.Value);
+                existing.Guides??=part.Guides;
+                existing.Shade??=part.Shade;
+            }
+        }
     }
 
     internal void Upgrade(CombatLayout sample)

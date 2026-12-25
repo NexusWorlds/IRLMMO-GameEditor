@@ -2,6 +2,7 @@ namespace IRLMMO.GameEditor;
 
 internal static class DungeonRoute
 {
+    internal const int MaxWidth=16;
     // A* over brush centres. Test the whole cross section at bends as well as on straights.
     // Prefer an existing doorway to cutting another hole in the same wall.
     internal static HashSet<DungeonCell>? Find(DungeonDefinition map,DungeonCell start,DungeonCell end,int width)

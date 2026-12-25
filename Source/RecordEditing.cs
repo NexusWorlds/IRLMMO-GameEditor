@@ -24,6 +24,7 @@ public partial class MainWindow
     private void ResetRecordWorkspaces()
     {
         workspaces.Clear();
+        questCatalogue=null;
         serverSettingsWorkspace = null;
         lastRecords.Clear();
         recordEdit = null;
@@ -36,7 +37,7 @@ public partial class MainWindow
     private IList Records(CatalogueKind kind) => kind switch
     {
         CatalogueKind.Npc => working.Npcs,
-        CatalogueKind.Quest => working.Quests,
+        CatalogueKind.Quest => QuestCatalogue(),
         CatalogueKind.StoryDialogue => working.StoryDialogues,
         CatalogueKind.Enemy => working.Enemies,
         CatalogueKind.PlayerClass => working.Classes,
@@ -59,6 +60,7 @@ public partial class MainWindow
             SetNavigation(activeSection);
             return false;
         }
+        if(section==QuestSection && activeSection!=QuestSection)InvalidateQuestCatalogue();
         var isCatalogue = Enum.IsDefined((CatalogueKind)section);
         var chosen = isCatalogue && id is not null ? FindRecord((CatalogueKind)section, id) : null;
         var focusChanged = section != activeSection || (chosen is not null && chosen.Id != recordEdit?.Id);
@@ -134,7 +136,7 @@ public partial class MainWindow
         if (recordEdit is null)
         {
             var target = chosen ?? LastRecord(kind);
-            recordEdit = target is null ? null : ContentFiles.CopyRecord(target);
+            recordEdit = target is null ? null : MarketEditor.ForEditing(target,State);
             if (target is not null)
                 lastRecords[kind] = target.Id;
         }
@@ -217,7 +219,9 @@ public partial class MainWindow
 
         if (kind == CatalogueKind.Item)
         {
-            var offer = Add(npc.Shop, new ShopOffer { Id = NewId("offer"), ItemId = record.Id });
+            var target=IRLMMO.Authoring.ShopRules.Seasonal(sourceId)?(Npc)MarketEditor.ForEditing(npc,State):npc;
+            var offer = Add(target.Shop, new ShopOffer { Id = NewId("offer"), ItemId = record.Id, CurrencyType=IRLMMO.Authoring.ShopRules.Seasonal(sourceId)?"frostlight":"gold" });
+            if(target!=npc)MarketEditor.Save(State,working,target,npc);
             selectedOffers[npc.Id] = offer.Id;
         }
         else if (kind == CatalogueKind.Quest)
@@ -232,7 +236,7 @@ public partial class MainWindow
         if (recordEdit is null)
             return false;
 
-        return CommittedRecord() is not { } stored || !ContentFiles.RecordsMatch(stored, recordEdit) ||
+        return CommittedRecord() is not { } stored || !MarketEditor.Matches(stored, recordEdit,State) ||
                (ActiveWorkspace?.IsVisible == true &&
                 Descendants(ActiveWorkspace).OfType<FrameworkElement>().Any(Validation.GetHasError));
     }
@@ -278,16 +282,43 @@ public partial class MainWindow
         }
 
         var committed = CommittedRecord();
-        if (committed is not null && ContentFiles.RecordsMatch(committed, edit))
+        if (committed is not null && MarketEditor.Matches(committed, edit,State))
         {
             ActiveWorkspace?.SetStatus("Already saved in the workspace.");
             return true;
         }
 
+        if(edit is Quest {Festival:not null} seasonal){
+            try{
+                SeasonalQuests.Save(State,working,[seasonal]);
+                var cards=FestivalCards().ToArray();
+                var list=QuestCatalogue();
+                ActiveWorkspace!.Reload(edit.Id,()=>{
+                    foreach(var card in cards){
+                        int index=list.IndexOf(list.Single(q=>q.Id==card.Id));
+                        list[index]=card;
+                    }
+                });
+                recordEdit=ContentFiles.CopyRecord(list.Single(q=>q.Id==edit.Id));
+                RenderRecordCard(recordTabs?.SelectedIndex??0);
+                draftDirty=true;
+                PersistDraftQuietly();
+                Status.Text="Quest saved. Sync Frostlight settings to publish the text.";
+                return true;
+            }catch(System.IO.InvalidDataException ex){ShowText("Check the quest",ex.Message);return false;}
+        }
         var copy = ContentFiles.CopyRecord(edit);
+        if(copy is Npc vendor && committed is Npc stored && IRLMMO.Authoring.ShopRules.Seasonal(vendor.Id)){
+            try { MarketEditor.Save(State,working,vendor,stored); }
+            catch(System.IO.InvalidDataException ex){ShowText("Check the shop",ex.Message);return false;}
+        }
         var records = Records(ActiveKind);
         var update = () =>
         {
+            if(copy is Quest quest){
+                if(committed is Quest original)working.Quests[working.Quests.IndexOf(original)]=quest;
+                else working.Quests.Add(quest);
+            }
             if (committed is null)
                 records.Add(copy);
             else
@@ -306,7 +337,7 @@ public partial class MainWindow
         PersistDraftQuietly();
 
         ActiveWorkspace?.SetStatus("Saved to the workspace.");
-        Status.Text = $"Saved · {copy.Name}";
+        Status.Text = IRLMMO.Authoring.ShopRules.Seasonal(copy.Id)?"Shop saved. Sync Frostlight settings to publish.":$"Saved · {copy.Name}";
         return true;
     }
 
@@ -319,7 +350,7 @@ public partial class MainWindow
         var wasNew = committed is null;
         var tab = recordTabs?.SelectedIndex ?? 0;
         committed ??= LastRecord(ActiveKind);
-        recordEdit = committed is null ? null : ContentFiles.CopyRecord(committed);
+        recordEdit = committed is null ? null : MarketEditor.ForEditing(committed,State);
         afterCreation = null;
         RenderRecordCard(wasNew ? 0 : tab);
         ActiveWorkspace?.SelectRecord(committed?.Id);
@@ -389,8 +420,11 @@ public partial class MainWindow
 
         var edit = recordEdit;
         IReadOnlyList<StoryDialogue> chapterEdits = [];
+        npcSeasonEdits=[];
+        npcSeasonGreeting=null;
         var (graph, title) = edit switch
         {
+            Quest {Festival:not null} q => ((FrameworkElement)Tabs(("Quest flow",QuestGraph(q)),("Dialogue",SeasonalWords(q))),"Advanced Quest Editor"),
             Quest quest => (QuestGraph(quest), "Advanced Quest Editor"),
             Enemy enemy => ((FrameworkElement)EnemyMechanicsEditor(enemy), "Mechanics Editor"),
             Npc npc => (NpcDialogueWorkspace(npc, selectedNode, out chapterEdits), "Dialogue Editor"),
@@ -409,11 +443,11 @@ public partial class MainWindow
         advancedWindow = popup;
         questFromDialogue = null;
         sourceAfterAdvancedEditor = null;
-        if (chapterEdits.Count > 0)
+        if (chapterEdits.Count > 0 || npcSeasonEdits.Length>0 || npcSeasonGreeting!=null)
         {
             popup.Closing += (_, args) =>
             {
-                args.Cancel = !CommitEdits() || !ConfirmNpcChapterEdits(popup, chapterEdits);
+                args.Cancel = !CommitEdits() || !ConfirmNpcChapterEdits(popup, chapterEdits) || !SaveNpcQuestWords(popup);
                 if (args.Cancel)
                 {
                     questFromDialogue = null;

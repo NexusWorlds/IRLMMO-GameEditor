@@ -6,6 +6,10 @@ namespace IRLMMO.GameEditor;
 
 internal enum DungeonRepeatAxis { Both, Horizontal, Vertical }
 
+// Built-in presets live outside the working draft. Only a placed copy belongs
+// to a project and uses the standard dungeon export format.
+internal sealed record DungeonMapPack(DungeonArtSheet Sheet, DungeonTileFamily[] Families, DungeonDefinition[] Prefabs);
+
 internal sealed record DungeonTileFamily(string Category, string Name, int[] Frames, int[][]? Pattern = null,
     bool SmartWall = false, DungeonWallProfile? WallProfile = null, bool SmartPerimeter = false,
     DungeonCell[]? Passage = null, bool Placeable = false, bool BlocksMovement = false, DungeonLayer? PreferredLayer = null,
@@ -27,9 +31,11 @@ internal sealed record DungeonArtSheet(string Pack, string Series, string Name, 
     internal bool IsBaseArtwork => BaseSeries is "Dungeon" or "TownInterior" or "Town" or "Grassland";
     internal string Label => $"{BaseSeries}{(Color.Match(Series) is { Success: true } match ? $" palette {match.Groups[1].Value}" : "")} · {Width}px";
     internal DungeonAsset Asset => new($"{Sha256}_{Width}x{Height}", Name, Sha256 + ".png", Width, Height, Columns, Rows, Sha256);
+    public Dictionary<int,DungeonAnimation>? Sequences {get;init;}
 
     internal DungeonAnimation? AnimationFor(int frame)
     {
+        if(Sequences?.TryGetValue(frame,out var sequence)==true) return sequence;
         var (first, offsets, duration) = BaseSeries switch
         {
             "Flame" => (0, new[] { 0, 1, 2, 3, 4, 5 }, 105),
@@ -48,17 +54,32 @@ internal sealed class DungeonArtLibrary
     private readonly Dictionary<string, DungeonArtSheet> byAsset;
     private readonly Dictionary<string, DungeonTileFamily[]> families;
     internal IReadOnlyList<DungeonArtSheet> Sheets { get; }
+    internal Dictionary<DungeonDefinition,DungeonAsset> Presets {get;}=new();
 
     internal DungeonArtLibrary(string root)
     {
         Sheets = File.Exists(Path.Combine(root, "dungeon-art-sheets.json"))
             ? JsonSerializer.Deserialize<DungeonArtSheet[]>(File.ReadAllText(Path.Combine(root, "dungeon-art-sheets.json")), Json) ?? []
             : [];
-        byAsset = Sheets.DistinctBy(sheet => sheet.Asset.Id).ToDictionary(sheet => sheet.Asset.Id, StringComparer.Ordinal);
         families = File.Exists(Path.Combine(root, "dungeon-tile-families.json"))
             ? JsonSerializer.Deserialize<Dictionary<string, DungeonTileFamily[]>>(
                 File.ReadAllText(Path.Combine(root, "dungeon-tile-families.json")), Json) ?? []
             : [];
+        var packs=Path.Combine(root,"MapPacks");
+        if(Directory.Exists(packs))
+        foreach(var file in Directory.EnumerateFiles(packs,"*.map-pack.json").Order(StringComparer.Ordinal)){
+            var pack=JsonSerializer.Deserialize<DungeonMapPack>(File.ReadAllText(file),Json)
+                ?? throw new InvalidDataException($"Empty map pack {file}");
+            var sheet=pack.Sheet;
+            var asset=sheet.Asset;
+            if(sheet.Frames.Any(i=>i<0||i>=asset.Count) ||
+               sheet.Sequences?.Any(p=>p.Key<0||p.Key>=asset.Count||!p.Value.IsValid(asset.Count))==true)
+                throw new InvalidDataException($"Invalid artwork index in {file}");
+            families.Add($"{sheet.Pack}/{sheet.BaseSeries}",pack.Families);
+            Sheets=[..Sheets,sheet];
+            foreach(var p in pack.Prefabs)Presets.Add(p,asset);
+        }
+        byAsset = Sheets.DistinctBy(sheet => sheet.Asset.Id).ToDictionary(sheet => sheet.Asset.Id, StringComparer.Ordinal);
     }
 
     internal DungeonArtSheet? Sheet(string id) => byAsset.GetValueOrDefault(id);

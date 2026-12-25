@@ -39,7 +39,7 @@ public sealed class Goal
 
 public sealed class Award
 {
-    public static readonly string[] Categories = ["General", "Auction House", "Combat", "Companions", "Crafting", "Economy", "Gathering", "Guild", "Housing", "Mail", "Quests", "Social", "Village"];
+    public static readonly string[] Categories = ["General", "Frostlight", "Auction House", "Combat", "Companions", "Crafting", "Economy", "Gathering", "Guild", "Housing", "Mail", "Quests", "Social", "Village"];
     public static readonly Dictionary<string,string> Statistics = new()
     {
         ["stat.combat.enemies_defeated.v1"] = "Enemies Defeated",
@@ -59,6 +59,12 @@ public sealed class Award
         ["stat.combat.deaths.v1"] = "Deaths",
         ["stat.general.time_played_seconds.v1"] = "Time Played (seconds)",
     };
+    static Award(){
+        foreach(var (activity,label) in FestivalRules.Labels)
+            Statistics[FestivalRules.Stat(activity)]="Festival · "+label;
+    }
+    [JsonIgnore(Condition=JsonIgnoreCondition.WhenWritingNull)]
+    public string? Honor {get;set;}
     public string Key { get; set; } = "";
     public string Title { get; set; } = "New achievement";
     public string Category { get; set; } = "General";
@@ -96,6 +102,12 @@ public sealed class Award
             foreach(var g in r.Requirements)
                 Require(Statistics.ContainsKey(g.Statistic) && g.Target is >0 and <=1000000000000
                     && (r.Scope=="account" || !g.Statistic.StartsWith("stat.housing.") && !g.Statistic.StartsWith("stat.village.")),"Check statistic, scope and positive target. Housing and village are account only.");
+            if(r.Requirements.Any(g=>g.Statistic.StartsWith(FestivalRules.Prefix)))
+                Require(r.Scope=="character","Seasonal goals track one character.");
+            if(r.Requirements.Any(g=>g.Statistic==FestivalRules.Stat("annual")))
+                Require(r.Key.Length<=70&&r.Title.Length<=47&&r.Requirements.Count==1&&r.Target==1&&r.Prerequisites.Count==0&&
+                    !rows.Any(other=>other.Prerequisites.Contains(r.Key)),"Annual badges need one action, a short key and no prerequisite links.");
+            Require(string.IsNullOrEmpty(r.Honor)||r.Scope=="character"&&r.Honor.Length<=32&&r.Honor.All(c=>char.IsLetterOrDigit(c)||" \u2019'-".Contains(c)),"Use a character title of up to 32 letters and spaces.");
             Require(r.Gold is >=0 and <=1000000 && r.Quantity is >=1 and <=99,"Check gold (0–1,000,000) and item quantity (1–99).");
             Require(r.Prerequisites.Distinct().Count()==r.Prerequisites.Count,"Remove duplicate prerequisites.");
         }

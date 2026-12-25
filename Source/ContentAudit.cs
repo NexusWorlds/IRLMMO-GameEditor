@@ -216,6 +216,8 @@ internal sealed partial class ContentAudit
             if(i.Id.StartsWith("companion_pet_")){
                 var key="pet."+i.Id["companion_pet_".Length..];
                 if(key=="pet.mini_bramble")key="pet.titan";
+                else if(i.IconKey.StartsWith("companion.pet.")&&Visual(key)==null)
+                    key=i.IconKey["companion.".Length..];
                 Link(row,Visual(key),"Companion artwork");
                 if(visuals.Count>0&&Visual(key)==null)row.Problems.Add("Missing companion "+key);
             }

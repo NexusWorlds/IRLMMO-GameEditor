@@ -25,6 +25,25 @@ internal partial class SceneCheck
         var snow=Ground("Frostlight");
         var project=new DungeonProject();
         TerrainStroke Stroke(DungeonDefinition m,TerrainBrush b)=>new(m,b,images,[b],1,b.Fills,30,false,12);
+        var workshop=Ground("Workshop");
+        var workshopWall=library.Families(workshop.Art).First(f=>f.SmartWall);
+        foreach(int width in new[]{11,16}){
+            var plan=new DungeonConstruction(new(){Width=64,Height=56},new(workshop.Art,workshopWall),library,Stroke);
+            Check(plan.Connect(new(13,13),new(47,40),workshop,width,true),plan.Message);
+            Check(plan.Passage!.All(plan.Draft.IsWalkable),"Wide corner blocked");
+            DungeonDefinition Half(){
+                var half=new DungeonDefinition{Width=32,Height=32};
+                foreach(var p in TerrainBrush.Cells(DungeonPrefabs.Bounds(half)))
+                    half.Paint(p,DungeonLayer.Floor,new(){Layer=DungeonLayer.Floor,Cell=p,AssetId=workshop.Art.Id,Index=0});
+                return half;
+            }
+            var joined=new DungeonStitch(Half(),Half(),StitchSide.East,6,width,new(20,15),new(11,15),
+                workshop,new(workshop.Art,workshopWall),library,Stroke);
+            Check(joined.Ready,joined.Error);
+            joined.Create(new DungeonProject(),"Wide hall");
+            for(int x=32;x<38;x++)Check(Enumerable.Range(0,32).Count(y=>joined.Map.IsWalkable(new(x,y)))==width,"Stitch width changed");
+        }
+        Console.WriteLine("PASS 11- and 16-tile corridors, corners and stitched passages");
         int rooms=0;
         foreach (var sheet in sheets)
         foreach (var wall in library.Families(sheet.Asset).Where(f=>f.SmartWall))
@@ -212,6 +231,7 @@ internal partial class SceneCheck
         Check(Map().Rooms.Count==2,"Second room "+Status());
         Shot(view,1350,810,"room.png");canvas.Fit();Shot(view,1350,810,"room.png");
         Choose("Corridor");
+        Check(Field<ComboBox>("routeWidth").Items.Contains(16),"Wide corridor option");
         int before=Map().Tiles.Count;
         Drag(7,6,7,6);Check(Map().Tiles.Count==before,"First click changed map");
         canvas.HoverCell!(new(34,19));

@@ -95,6 +95,7 @@ internal partial class SeasonWorkspace : UserControl
         ServerNote.Text="Reload from server to load the published event. Refresh progress keeps your edits.";
         guildSnapshot=null;
         doc=value;
+        ShowFestivalQuests();
         newSeason=false;
         ShowProject();
         ShowGuildProject();
@@ -133,6 +134,7 @@ internal partial class SeasonWorkspace : UserControl
     void Collect()
     {
         if(doc.ServerRevision!=null&&EventId.Text.Trim()!=doc.Id)throw new InvalidDataException("Start a new event to use another event ID.");
+        CollectFestivalQuests();
         CheckProjectFields();
         CheckGuildProject();
         doc.Title=EventName.Text.Trim();
@@ -145,6 +147,7 @@ internal partial class SeasonWorkspace : UserControl
         doc.World=World.IsChecked==true;
         doc.Home=Home.IsChecked==true;
         doc.Guild=Guild.IsChecked==true;
+        if(doc.Id=="frostlight" && doc.QuestBook==null)SeasonalQuests.Prepare(doc,snapshot());
         doc.Validate();
     }
     void CheckTime(object sender,RoutedEventArgs e) => Try(() => {

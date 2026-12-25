@@ -7,7 +7,7 @@ internal static class SheetCatalog
     internal static readonly string[][] Views=[["Choose adventurer","Empty roster","Customize character · Face","Customize character · Hair","Create adventurer · Face","Create adventurer · Hair","Change class","Loading adventurers","Adventurer error"],
 ["Enemy animations","Pet animations"],
 ["Report queue","Moderation case","Staff operations"],
-["Character progress","Account progress","Character empty","Account empty","Loading progress","Offline progress","Error progress","About progress"],
+["Character progress","Account progress","Character empty","Account empty","Loading progress","Offline progress","Error progress","About progress","Event Journal","Adventure Journal","Dungeon story","Dungeon guide","Dungeon rewards","Dungeon objective"],
 ["Wanted Board","Dungeon role","Dungeon unavailable","World boss board","Boss finder · outside","Boss finder · waiting","Boss finder · grouped","Boss finder · confirm","Boss finder · ready","Boss finder · staged","Dungeon queue","Dungeon release","World Boss staging","Dungeon confirmation"],
 ["Notice · SOCIAL","Notice · PARTY","Notice · GUILD","Notice · TRADE","Notice · REVIVAL","Notice · SAFETY","Notice · SYSTEM","Notice · ACHIEVEMENT","Notice · BOSS","Notice · READY","Bottom message","Class level up","Profession level up","Phase change · Slime Bloom","Phase change · Bone Rising"],
 ["Window · Settings","Window · Mailbox","Window · Trade","Window · HomeServices","Window · VisitorAccess","Window · DungeonCompletion","Window · WorldEventReward","Window · PatchNotes","Window · MovingStorage","Window · Party","Window · Social","Window · Guild","Window · WalkingSummary","Window · HomeCrafting","Window · ObjectiveJournal","Window · Privacy","Window · General","Window · Sounds","Window · Mail detail","Window · Compose","Window · Form controls","Appearance studio"],
@@ -36,6 +36,7 @@ public partial class MainWindow
     {
         private readonly int sheetIndex;
         private bool sheetUi=>sheetIndex>=0;
+        public void ShowDungeonLayouts()=>scenes.SelectedItem="Dungeon story";
         private WrapPanel SheetTools(){
             canvas.Activate=PreviewAction;
             scenes.ItemsSource=SheetCatalog.Views[sheetIndex];
@@ -48,12 +49,23 @@ public partial class MainWindow
                 Refresh(true);
                 Status("Offline sample · "+canvas.Preview.State);
             };
+            if(ScreenName=="Progress"){
+                Button Jump(string name,string scene)=>Btn(name,"Edit "+scene+" in Progress",()=>scenes.SelectedItem=scene);
+                return Row(Label("View"),scenes,Jump("Story","Dungeon story"),Jump("Guide","Dungeon guide"),
+                    Jump("Rewards","Dungeon rewards"),Jump("Objective","Dungeon objective"),Jump("Journal","Adventure Journal"));
+            }
             if(ScreenName=="Mercenaries")
                 return Row(Label("View"),scenes,Btn("Mercenary settings","Edit prices, terms, names, hair and dialogue",()=>new MercenarySettingsWindow{Owner=owner}.ShowDialog()));
             return Row(Label("View"),scenes,Label("Offline preview"));
         }
         private int lastProgress;
         private void SheetAction(string key){
+            if(ScreenName=="Progress"&&scenes.SelectedItem is string state&&state.StartsWith("Dungeon ")){
+                if(state=="Dungeon story"&&key is "ui.next" or "ui.skip")scenes.SelectedItem="Dungeon guide";
+                else if(state=="Dungeon guide"&&key=="ui.frame")ShowDungeonLayouts();
+                else if(state=="Dungeon rewards"&&key=="ui.next")scenes.SelectedItem="Dungeon guide";
+                return;
+            }
             if(ScreenName=="Projects"){if(key.StartsWith("ui.tab")&&int.TryParse(key[6..],out var n))scenes.SelectedIndex=n;else if(key=="ui.action"&&scenes.SelectedIndex==1)scenes.SelectedIndex=5;else if(key=="ui.close")scenes.SelectedIndex=0;return;}
             if(ScreenName=="Mercenaries"){
                 scenes.SelectedIndex=key switch{
@@ -78,6 +90,9 @@ public partial class MainWindow
             }
             if(ScreenName=="Progress" && scenes.SelectedIndex<4)lastProgress=scenes.SelectedIndex;
             var next=key switch{
+                "ui.adventures" when ScreenName=="Progress"=>9,
+                "ui.events" when ScreenName=="Progress"=>8,
+                "ui.refresh" when ScreenName=="Progress"&&scenes.SelectedIndex==9=>9,
                 "ui.about" when ScreenName=="Progress"=>7,
                 "ui.refresh" or "ui.retry" or "ui.back" when ScreenName=="Progress"=>lastProgress,
                 "ui.retry" when ScreenName=="Adventurers"=>0,

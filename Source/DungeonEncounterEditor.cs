@@ -82,10 +82,42 @@ public partial class MainWindow
             var fields = new StackPanel();
             fields.Children.Add(owner.Labeled("Encounter name", name));
             fields.Children.Add(owner.Labeled("Starts on", start));
+        var wave=Options("Previous wave", new[]{new Choice("", "None")}.Concat(dungeon.Encounters.Where(e=>e!=encounter).Select(e=>new Choice(e.Id,e.Name))).ToArray(),encounter?.AfterEncounter??"");
+        var lever=Options("Switch",new[]{new Choice("", "None")}.Concat(dungeon.Objects.Where(o=>o.Kind==DungeonObjectKind.Switch).Select(o=>new Choice(o.Id,o.Name+" "+o.Cell))).ToArray(),encounter?.AfterSwitch??"");
+        var pattern=Options("Boss rotation",new[]{new Choice("", "Standard"),new Choice("barrage","Barrage and heavy strike"),new Choice("repair","Overcharge and repair"),new Choice("winter","Deep freeze and thaw")},encounter?.Pattern??"");
+        var required=new CheckBox{Content="Must defeat to finish",IsChecked=encounter?.Required==true};
+        var prize=encounter?.Victory;
+        var xp=new TextBox{Text=prize?.BaseXp?.ToString()??""};
+        var tokens=new TextBox{Text=(prize?.Tokens??0).ToString()};
+        var chance=new TextBox{Text=(prize?.ChancePercent??0).ToString()};
+        ComboBox? drop=null;
+        static int Amount(TextBox b)=>int.TryParse(b.Text,out var n)?n:-1;
+        bool ValidPrize()=>drop==null||((string.IsNullOrWhiteSpace(xp.Text)||Amount(xp) is >=0 and <=1000000)&&
+            Amount(tokens) is >=0 and <=10000&&Amount(chance) is >=0 and <=100&&
+            (drop.SelectedValue is string {Length:>0})==(Amount(chance)>0));
+        if(dungeon.Kind==MapKind.Dungeon){
+            fields.Children.Add(owner.Labeled("Reveal after victory",wave));
+            fields.Children.Add(owner.Labeled("Also requires switch",lever));
+            fields.Children.Add(owner.Labeled("Rotation (single enemy)",pattern));
+            fields.Children.Add(required);
+            drop=Options("Personal drop",new[]{new Choice("","None")}.Concat(owner.working.Items
+                .Where(i=>i.Category!="companions"&&i.Id!=dungeon.FirstClearItem).OrderBy(i=>i.Name)
+                .Select(i=>new Choice(i.Id,i.Name+" ("+i.Id+")"))).ToArray(),prize?.ItemId??"");
+            var wins=new StackPanel();
+            wins.Children.Add(owner.Labeled("Base XP override (blank = game formula)",xp));
+            wins.Children.Add(owner.Hint("Blank uses base XP at the real class level. Zero disables XP. The highest difficulty applies once before bonuses. Easy x0.8, Medium x1, Hard x1.2, Elite x1.5, Nightmare x1.75, Boss x2. Each eligible player rolls once."));
+            var extras=new StackPanel();
+            extras.Children.Add(owner.Labeled("Frostlight tokens per player",tokens));
+            extras.Children.Add(owner.Labeled("Personal drop",drop));
+            extras.Children.Add(owner.Labeled("Drop chance (1-100%, 0 for None)",chance));
+            wins.Children.Add(extras);
+            fields.Children.Add(new Expander{Header="Victory rewards",Content=wins,IsExpanded=prize!=null});
+            fields.Children.Add(owner.Hint("Once revealed, reinforcements use their normal aggro radius."));
+        }
             fields.Children.Add(owner.Labeled("Enemy placements", enemies));
             fields.Children.Add(owner.Hint("Selecting an enemy from another encounter moves it here."));
             if (!Prompt(encounter is null ? "New encounter" : "Edit encounter", fields,
-                    () => !string.IsNullOrWhiteSpace(name.Text) && enemies.SelectedItems.Count > 0, "Save encounter"))
+                    () => !string.IsNullOrWhiteSpace(name.Text) && enemies.SelectedItems.Count > 0 && ValidPrize(), "Save encounter"))
                 return;
 
             var members = enemies.SelectedItems.Cast<ListBoxItem>().Select(item => (DungeonObject)item.Tag).ToHashSet();
@@ -94,7 +126,14 @@ public partial class MainWindow
                 encounter = new DungeonEncounter { Id = Id() };
                 dungeon.Encounters.Add(encounter);
             }
-            encounter.Name = name.Text.Trim();
+            static string? Key(ComboBox box)=>box.SelectedValue is string {Length:>0} id?id:null;
+        encounter.AfterEncounter=Key(wave);
+        encounter.AfterSwitch=Key(lever);
+        encounter.Pattern=Key(pattern);
+        encounter.Required=required.IsChecked==true;
+        encounter.Victory=drop!=null&&(!string.IsNullOrWhiteSpace(xp.Text)||Amount(tokens)>0||Amount(chance)>0)
+            ?new(Amount(tokens),Key(drop),Amount(chance),string.IsNullOrWhiteSpace(xp.Text)?null:Amount(xp)):null;
+        encounter.Name = name.Text.Trim();
             encounter.Start = (DungeonEncounterStart)start.SelectedValue;
             foreach (var enemy in MapEnemies())
                 if (members.Contains(enemy))
@@ -113,7 +152,10 @@ public partial class MainWindow
             if (MessageBox.Show(owner, $"Remove {encounter.Name} and its linked rules? Its enemies stay on the map.",
                     "Remove encounter", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
-            dungeon.Encounters.Remove(encounter);
+            if(dungeon.Encounters.Any(e=>e.AfterEncounter==encounter.Id)){
+            MessageBox.Show(owner,"Change the following wave's prerequisite before removing this encounter.");return;
+        }
+        dungeon.Encounters.Remove(encounter);
             dungeon.Rules.RemoveAll(rule => (rule.Trigger == DungeonTrigger.EncounterDefeated && rule.SourceId == encounter.Id) ||
                 (rule.Action == DungeonAction.StartEncounter && rule.TargetId == encounter.Id));
             foreach (var enemy in MapEnemies().Where(enemy => enemy.EncounterId == encounter.Id))

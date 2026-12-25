@@ -30,6 +30,12 @@ internal sealed class SeasonDefinition
     public IRLMMO.Activities.ArenaRules? Arena {get;set;}
     public IRLMMO.Activities.ProjectRules? Project {get;set;}
     public IRLMMO.Activities.GuildProjectRules? GuildProject {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Authoring.FestivalQuest[]? FestivalQuests {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Authoring.FestivalBook? QuestBook {get;set;}
+    [System.Text.Json.Serialization.JsonIgnore(Condition=System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public IRLMMO.Authoring.MarketListing[]? MarketOffers {get;set;}
     public int Snow { get; set; } = 60;
     public bool World { get; set; } = true;
     public bool Home { get; set; } = true;
@@ -56,6 +62,19 @@ internal sealed class SeasonDefinition
         if(Id!="frostlight"&&(Arena!=null||Project!=null||GuildProject!=null||Links.Count!=0)&&Enabled)
             throw new InvalidDataException("Only Frostlight has linked gameplay. Start a new seasonal preset for weather and artwork.");
         Plan.Validate(false);
+        if(FestivalQuests!=null){
+            if(Id!="frostlight")throw new InvalidDataException("Festival quests need the Frostlight preset.");
+            IRLMMO.Authoring.FestivalQuest.Validate(FestivalQuests);
+        }
+        if(MarketOffers!=null){
+            if(Id!="frostlight")throw new InvalidDataException("Choose the correct event for these market offers.");
+            IRLMMO.Authoring.ShopRules.Validate(MarketOffers);
+        }
+        if(QuestBook!=null){
+            if(Id!="frostlight" || WorkspaceState.Hash(QuestBook.Routes)!=WorkspaceState.Hash(FestivalQuests))
+                throw new InvalidDataException("Check the quest list in Seasonal Events.");
+            QuestBook.Validate(Links.Where(l=>l.Kind=="Quest").Select(l=>l.Id));
+        }
         Arena?.Validate();
         GuildProject?.Validate();
         if(Enabled)Project?.Validate(StartsUtc,EndsUtc);
@@ -137,6 +156,7 @@ internal sealed class SeasonDefinition
     }
     internal string Export(string path,string? baseRevision=null)
     {
+        if(Id=="frostlight" && QuestBook==null)SeasonalQuests.Prepare(this);
         Validate();
         static void Add(ZipArchive zip,string name,byte[] bytes)
         {
@@ -160,7 +180,7 @@ internal sealed class SeasonDefinition
             if(Enabled && Arena is {Layout:null})throw new InvalidDataException("Attach a Map Editor arena before publishing this legacy draft.");
             Plan.Validate(Enabled);
             if(Enabled&&Project!=null&&Plan.ProjectMap==null)throw new InvalidDataException("Select a community tree map in Maps & entry.");
-            var header=JsonSerializer.SerializeToUtf8Bytes(new { schema=MapPlan==null?1:2,Id,Title,Enabled,StaffOnly,StartsUtc,EndsUtc,Links,MapPlan,Arena,Project,GuildProject,sha256,bytes=data.Length,baseRevision },Json);
+            var header=JsonSerializer.SerializeToUtf8Bytes(new { schema=MapPlan==null?1:2,Id,Title,Enabled,StaffOnly,StartsUtc,EndsUtc,Links,MapPlan,Arena,Project,GuildProject,FestivalQuests,QuestBook,MarketOffers,sha256,bytes=data.Length,baseRevision },Json);
             if(header.Length>65536)throw new InvalidDataException("Arena and activity metadata exceed 64 KiB. Reduce layout complexity.");
             Add(zip,"definition.json",header);
             Add(zip,sha256+".irlseason",data);

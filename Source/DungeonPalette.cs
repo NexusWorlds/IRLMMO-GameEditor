@@ -325,7 +325,8 @@ public partial class MainWindow
             {
                 Cell = point, Layer = Layer, AssetId = art?.Id, Index = art is null ? 0 : index, Animation = animation,
                 ImpassableTerrain = impassable, WalkableSurface = surface, ShadowOverWalls = aboveWalls,
-                CollisionOverride = collision ?? previous?.CollisionOverride ?? (cosmeticOverlay ? false : null)
+                CollisionOverride = collision ?? (Layer==DungeonLayer.FloorOverlay && family?.BlocksMovement==true && family.Frames.Contains(index)
+                    ? true : previous?.CollisionOverride ?? (cosmeticOverlay ? false : null))
             });
         }
 

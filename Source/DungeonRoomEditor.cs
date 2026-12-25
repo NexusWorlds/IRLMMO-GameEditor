@@ -258,6 +258,8 @@ public partial class MainWindow
             var destinationArea = new DungeonArea(destination, destination.Offset(new DungeonCell(content.Area.Width - 1, content.Area.Height - 1)));
             var styles = content.SmartWalls.Concat(dungeon.IndexedTiles.Where(tile => tile.WallFamily is not null && destinationArea.Contains(tile.Cell)))
                 .DistinctBy(tile => (tile.AssetId, tile.WallFamily)).ToArray();
+            if(!moving && stamping!=null && artLibrary.Presets.TryGetValue(stamping,out var presetArt))
+                RememberArtwork(presetArt);
             SetSelectedArea(moving ? content.Move(dungeon, destination) : content.Paste(dungeon, destination, Id));
             foreach (var wall in styles)
             {

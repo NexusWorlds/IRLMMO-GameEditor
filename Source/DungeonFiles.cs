@@ -112,6 +112,25 @@ internal sealed partial class DungeonImages(string directory)
 
 internal static partial class DungeonFiles
 {
+    internal static void ExportWalk(DungeonDefinition dungeon,DungeonObject leader,System.Text.Json.Nodes.JsonObject item)
+    {
+        if(leader.Patrol is {} patrol){
+            var times=new List<int>();
+            var stops=new Dictionary<int,int>();
+            var steps=patrol.Path(dungeon,leader,out var problem,times,stops);
+            if(problem!=null)throw new InvalidDataException(leader.Name+" - "+problem);
+            item["walkPath"]=JsonSerializer.SerializeToNode(steps,Json);
+            if(patrol.Waits is {Count:>0} waits){
+                var expanded=waits.OrderBy(p=>p.Key).SelectMany(p=>{
+                    int step=stops[p.Key];
+                    int[] visits=dungeon.Escort!=leader&&!patrol.Loop&&p.Key>0&&p.Key<patrol.Points.Count?[step,steps.Length-step]:[step];
+                    return visits.Select(index=>new{index,point=p.Key,wait=p.Value});
+                }).OrderBy(p=>p.index).ToArray();
+                item["walkStops"]=JsonSerializer.SerializeToNode(expanded,Json);
+            }
+            if(times.Any(ms=>ms!=1000))item["walkTimes"]=JsonSerializer.SerializeToNode(times,Json);
+        }
+    }
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     internal static List<string> Check(DungeonDefinition dungeon, DungeonProject project, ContentSnapshot content, DungeonImages images)
@@ -123,11 +142,45 @@ internal static partial class DungeonFiles
         }
         else if(dungeon.Objects.Any(o=>o.ArenaRole!=null))issues.Add("Use arena props on arena maps only.");
         if(!dungeon.CombatTools&&dungeon.HasCombat)issues.Add("Enable combat or remove enemies and encounters.");
+        if(dungeon.Escort is {} escort&&StoryRoutes.Validate(dungeon,escort) is {} routeIssue)issues.Add(routeIssue);
+        if(dungeon.Stories!=null)try{dungeon.ValidateStories();}catch(InvalidDataException ex){issues.Add(ex.Message);}
         if(dungeon.WorldEvents!=null)try{ZoneEventDesigner.Validate(dungeon,project);}catch(InvalidDataException ex){issues.Add(ex.Message);}
         if(dungeon.ProjectSite is {} site && ProjectDesigner.Error(dungeon,site) is {} errorSite)issues.Add(errorSite);
         issues.AddRange(MapTravel.Errors(dungeon,project));
         if(dungeon.Id=="frostlight_bellrunner")
             CheckVillageDaily(dungeon,content,issues);
+        if(dungeon.FrostlightTokens<0||dungeon.FrostlightTokens!=0&&dungeon.Kind!=MapKind.Dungeon)
+            issues.Add("Enter a non-negative Frostlight token reward on a dungeon.");
+        if(dungeon.CombatLevel is <0 or >50 || (dungeon.CombatLevel!=0||!string.IsNullOrEmpty(dungeon.FirstClearItem))&&dungeon.Kind!=MapKind.Dungeon)
+            issues.Add("Use combat sync (1–50) and first-clear rewards on dungeons only.");
+        if(!string.IsNullOrEmpty(dungeon.FirstClearItem)&&!content.Items.Any(i=>i.Id==dungeon.FirstClearItem&&i.Category!="companions"))
+            issues.Add("Choose an existing item. Use a pet cage or present for companions.");
+        foreach(var battle in dungeon.Encounters){
+            if(battle.Victory is not {} prize)continue;
+            if(dungeon.Kind!=MapKind.Dungeon||prize.BaseXp is <0 or >1000000||
+               prize.Tokens is <0 or >10000||prize.ChancePercent is <0 or >100||
+               (prize.ItemId!=null)!=(prize.ChancePercent>0)||
+               prize.ItemId!=null&&!content.Items.Any(i=>i.Id==prize.ItemId&&i.Category!="companions"&&i.Id!=dungeon.FirstClearItem))
+                issues.Add(battle.Name+" needs valid personal victory rewards. Choose a repeatable item with a chance of 1 to 100 percent.");
+        }
+        foreach(var e in dungeon.Encounters.Where(e=>e.Victory!=null||e.AfterEncounter!=null||e.AfterSwitch!=null||e.Required||e.Pattern!=null)){
+            if(dungeon.Kind!=MapKind.Dungeon||e.Start!=DungeonEncounterStart.AggroOrEngage)
+                issues.Add(e.Name+" needs a dungeon with aggro or manual engagement.");
+            if(dungeon.Objects.Any(o=>o.EncounterId==e.Id&&o.Kind==DungeonObjectKind.Enemy&&o.StartsAs!=DungeonDisposition.Hostile))
+                issues.Add(e.Name+" needs hostile enemies.");
+            if(e.Pattern!=null&&(e.Pattern is not ("barrage" or "repair" or "winter")||dungeon.Objects.Count(o=>o.EncounterId==e.Id)!=1))
+                issues.Add(e.Name+" needs one enemy for its rotation.");
+            if(e.AfterSwitch!=null&&!dungeon.Objects.Any(o=>o.Id==e.AfterSwitch&&o.Kind==DungeonObjectKind.Switch&&o.Interactable))
+                issues.Add(e.Name+" needs an interactive switch.");
+            var visited=new HashSet<string>{e.Id};
+            var key=e.AfterEncounter;
+            while(key!=null){
+                if(!visited.Add(key)||dungeon.Encounters.FirstOrDefault(x=>x.Id==key) is not {} previous){
+                    issues.Add(e.Name+" has a missing or circular wave prerequisite.");break;
+                }
+                key=previous.AfterEncounter;
+            }
+        }
         var encounterIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var encounter in dungeon.Encounters)
         {
@@ -202,6 +255,17 @@ internal static partial class DungeonFiles
             issues.Add("Use at most 32 moving or speaking actors on one map.");
         foreach (var obj in dungeon.Objects)
         {
+            if (obj.FinderService is { } service)
+            {
+                if (dungeon.Zone == null || obj.Kind != DungeonObjectKind.Npc || !obj.Interactable ||
+                    !content.Npcs.Any(n => n.Id == obj.ContentId && n.Enabled))
+                    issues.Add(obj.Name+" needs an enabled, interactive NPC on an event or adventure map for Dungeon Finder.");
+                if (!project.Dungeons.Any(m => m.Kind == MapKind.Dungeon && m.Id == service.DungeonId))
+                    issues.Add(obj.Name+" needs a valid Dungeon Finder destination.");
+                if (service.MinimumLevel is < 1 or > 50 || string.IsNullOrWhiteSpace(service.Title) || service.Title.Length > 60 ||
+                    string.IsNullOrWhiteSpace(service.Introduction) || service.Introduction.Length > 600)
+                    issues.Add(obj.Name+" needs a Dungeon Finder title, introduction and minimum level from 1 to 50.");
+            }
             if(obj.Kind==DungeonObjectKind.Npc && content.Npcs.FirstOrDefault(n=>n.Id==obj.ContentId)?.SpeechIntervalSeconds is <5 or >600)
                 issues.Add(obj.Name+" - enter 5 to 600 seconds between remarks.");
             if(obj.Kind==DungeonObjectKind.Npc && content.Npcs.FirstOrDefault(n=>n.Id==obj.ContentId)?.LocalRemarks is {} remarks &&
@@ -303,7 +367,7 @@ internal static partial class DungeonFiles
                 objects.GetValueOrDefault(condition)?.Kind != DungeonObjectKind.Switch))
                 issues.Add($"{label} needs a valid trigger, action, and condition.");
         }
-        if(issues.Count==0 && dungeon.UsesPrizes() && dungeon.Entrance is {} start){
+        if(issues.Count==0 && (dungeon.UsesPrizes()||dungeon.Encounters.Any(e=>e.Required)) && dungeon.Entrance is {} start){
             var run=new DungeonPlaytest(dungeon,start){AssumeInventory=true};
             var path=run.AnalyzeProgression();
             if(!path.ExitReachable)issues.Add("Connect the entrance to the exit with walkable tiles, gates or linked portals.");
@@ -367,6 +431,12 @@ internal static partial class DungeonFiles
         if (!string.IsNullOrWhiteSpace(dungeon.UnlockQuestId) && !content.Quests.Any(quest => quest.Id == dungeon.UnlockQuestId))
             throw new InvalidDataException("Select an Unlock Quest from this content snapshot before exporting.");
         var layout = JsonSerializer.SerializeToNode(dungeon, Json)!.AsObject();
+        if(dungeon.Escort is {} guide){
+            if(StoryRoutes.Validate(dungeon,guide) is {} problem)throw new InvalidDataException(problem);
+            var node=layout["escort"]!.AsObject();
+            node.Remove("patrol");
+            ExportWalk(dungeon,guide,node);
+        }
         if(dungeon.EventMap!=true)layout.Remove("eventMap");
         layout.Remove("eventCombat");
         // Generated shadows are standard tiles at runtime. Ownership only matters in a draft.
@@ -387,13 +457,7 @@ internal static partial class DungeonFiles
             var npc=obj.Kind==DungeonObjectKind.Npc?content.Npcs.FirstOrDefault(n=>n.Id==obj.ContentId):null;
             var item=placements[i]!.AsObject();
             if(leader!=obj){item["patrolLeader"]=leader.Id;continue;}
-            if(leader.Patrol is {} patrol){
-                var times=new List<int>();
-                var steps=patrol.Path(dungeon,leader,out var problem,times);
-                if(problem!=null)throw new InvalidDataException(obj.Name+" - "+problem);
-                item["walkPath"]=JsonSerializer.SerializeToNode(steps,Json);
-                if(times.Any(ms=>ms!=1000))item["walkTimes"]=JsonSerializer.SerializeToNode(times,Json);
-            }
+            ExportWalk(dungeon,leader,item);
             if(npc?.LocalRemarks is {Length:>0} lines){
                 if(lines.Length>64||lines.Any(l=>string.IsNullOrWhiteSpace(l)||l.Length>160))
                     throw new InvalidDataException(obj.Name+" - use up to 64 local lines of 160 characters each.");
@@ -525,6 +589,9 @@ internal static partial class DungeonFiles
                     links.Add(("item", item));
             }
         }
+        foreach(var fight in dungeon.Encounters)
+            if(fight.Victory?.ItemId is {} prizeId&&content.Items.FirstOrDefault(i=>i.Id==prizeId) is {} prize)links.Add(("item",prize));
+        if(!string.IsNullOrEmpty(dungeon.FirstClearItem)&&content.Items.FirstOrDefault(i=>i.Id==dungeon.FirstClearItem) is {} first)links.Add(("item",first));
         foreach (var reward in dungeon.Rewards)
             if (content.Items.FirstOrDefault(item => item.Id == reward.ItemId) is { } item)
                 links.Add(("item", item));

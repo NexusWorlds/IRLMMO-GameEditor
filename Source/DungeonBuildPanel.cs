@@ -13,7 +13,7 @@ public partial class MainWindow
         private readonly ComboBox buildPack=new(), buildFloor=new(), buildWall=new(), buildTrim=new();
         private readonly ComboBox roomDoor=new() {ItemsSource=Enum.GetValues<RoomOpening>(),SelectedIndex=0};
         private readonly TextBox roomName=new() {MaxLength=64};
-        private readonly ComboBox routeWidth=Numbers(1,9,2), scatterWidth=Numbers(1,32,5), scatterGap=Numbers(0,8,1);
+        private readonly ComboBox routeWidth=Numbers(1,DungeonRoute.MaxWidth,2), scatterWidth=Numbers(1,32,5), scatterGap=Numbers(0,8,1);
         private readonly Slider scatterRate=new() {Minimum=1,Maximum=100,Value=15,IsSnapToTickEnabled=true,TickFrequency=1};
         private readonly CheckBox linePassage=new() {Content="Wall off empty space",IsChecked=true};
         private readonly CheckBox scatterSolid=new() {Content="Use each prop’s collision",IsChecked=true};
@@ -188,7 +188,7 @@ public partial class MainWindow
             void Item(string name,int[][] pattern,bool solid,bool chosen)
             {
                 var check=new CheckBox {Content=new Image {Source=PatternArtwork(entry.Asset,pattern,false),Width=50,Height=50},
-                    Tag=new Decoration(name,PatternPieces(pattern),solid), Margin=new Thickness(3),IsChecked=chosen,
+                    Tag=new Decoration(name,PatternPieces(pattern,i=>artLibrary.Sheet(entry.Asset.Id)?.Sequences?.GetValueOrDefault(i)),solid), Margin=new Thickness(3),IsChecked=chosen,
                     VerticalContentAlignment=VerticalAlignment.Center,ToolTip=name+(solid ? " · blocks movement" : " · walkable")};
                 AutomationProperties.SetName(check,name);
                 scatterGallery.Children.Add(check);

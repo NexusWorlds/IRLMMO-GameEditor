@@ -20,7 +20,9 @@ internal static class DungeonUpload
         request.Headers.Add("X-Dungeon-Key",key);
         request.Content=new ByteArrayContent(payload);
         request.Content.Headers.ContentType=new MediaTypeHeaderValue("application/zip");
-        using var result=await client.SendAsync(request).ConfigureAwait(false);
+        // Receipt callbacks save the WPF workspace and may read the current editor controls.
+        // Resume on the caller's UI context before invoking them.
+        using var result=await client.SendAsync(request).ConfigureAwait(confirmed!=null);
         if((int)result.StatusCode is 401 or 403)
             throw new UnauthorizedAccessException("Get a new dungeon upload code and check Manage dungeon releases.");
         if(!result.IsSuccessStatusCode){
@@ -31,7 +33,7 @@ internal static class DungeonUpload
             }catch(JsonException){}
             throw new InvalidOperationException(error);
         }
-        using var response=JsonDocument.Parse(await result.Content.ReadAsStringAsync().ConfigureAwait(false));
+        using var response=JsonDocument.Parse(await result.Content.ReadAsStringAsync().ConfigureAwait(confirmed!=null));
         var receipt=response.RootElement;
         var hash=Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(payload));
         if(receipt.GetProperty("revision").GetString()!=hash||receipt.GetProperty("id").GetString()!=id)

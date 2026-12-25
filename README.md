@@ -1,4 +1,8 @@
-# IRLMMO Game Editor 0.82.0
+# IRLMMO Game Editor 0.97.0
+
+Use **Map Editor → Map → Storytelling** on dungeons, adventure zones and event maps. The [Adventure Journal guide](Docs/Frostlight/Workshop/Adventure-Journal.md) covers authoring, playtest, the four workshop samples and the Progress layout. Use GameServer 778, Android 771 and Windows 0.0.180 for story maps. The schema and installer live under Stories778. Keep the MapStory.cs copies identical.
+
+The [Workshop pack](Docs/Frostlight/Workshop/README.md) adds four example maps, built-in prefabs, animated machinery and seasonal terrain. Select **Workshop** in Map Editor. Built-in stamps and draft prefabs share the existing **Reusable prefabs** controls. A placed copy belongs to the draft. The bundled definitions stay separate.
 
 Choose **Dungeon Editor > Linked maps** to create or fix a two-way route between separate maps. **How to link maps** walks through placement, access, testing and publication. See [Building maps](Docs/Map-Building.md) for the full guide.
 

@@ -124,7 +124,11 @@ internal static partial class WorldReview
                 foreach(var name in a.EnumerateObject().Concat(b.EnumerateObject()).Select(p=>p.Name).Distinct())
                 {
                     string child=path==""?name:path+"/"+name;
-                    if(child is "appearance/actorEffect" or "server/weaponCoating" && Eligible(kind,id,child))
+                    if(name=="currencyType" && kind=="npc" && path.StartsWith("shop/")){
+                        var gold=JsonSerializer.SerializeToElement("gold");
+                        Walk(a.TryGetProperty(name,out var fromCurrency)?fromCurrency:gold,b.TryGetProperty(name,out var toCurrency)?toCurrency:gold,child);
+                    }
+                    else if(child is "appearance/actorEffect" or "server/weaponCoating" && Eligible(kind,id,child))
                     {
                         var empty=JsonSerializer.SerializeToElement<object?>(null);
                         Walk(a.TryGetProperty(name,out var prev)?prev:empty,b.TryGetProperty(name,out var next)?next:empty,child);

@@ -45,7 +45,8 @@ internal sealed class DungeonAreaContent(DungeonArea area, DungeonTile[] tiles, 
         }).Select(rule => CopyRule(rule, rule.Id, rule.SourceId, rule.TargetId, rule.RequiredSwitchId, rule.Group, default)).ToArray();
         var selectedRooms = dungeon.Rooms.Where(room => area.Contains(room.Area.Start) && area.Contains(room.Area.End)).ToArray();
         return new(area, selectedTiles, selectedObjects, completeEncounters.Select(encounter => new DungeonEncounter
-            { Id = encounter.Id, Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds }).ToArray(), internalRules, selectedRooms, completeGroups);
+            { Id = encounter.Id, Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds,
+          AfterEncounter=encounter.AfterEncounter,AfterSwitch=encounter.AfterSwitch,Pattern=encounter.Pattern,Required=encounter.Required,Victory=encounter.Victory }).ToArray(), internalRules, selectedRooms, completeGroups);
     }
 
     internal string? CheckDestination(DungeonDefinition dungeon, DungeonCell destination, bool moving, out int overwrittenTiles)
@@ -93,6 +94,9 @@ internal sealed class DungeonAreaContent(DungeonArea area, DungeonTile[] tiles, 
             obj.Cell = obj.Cell.Offset(delta);
             obj.Patrol=obj.Patrol?.Shift(delta.X,delta.Y);
         }
+        if(dungeon.Stories!=null)dungeon.Stories=dungeon.Stories.Select(p=>p.Trigger=="area"&&
+            Area.Contains(new(p.X,p.Y))&&Area.Contains(new(p.X+p.Width-1,p.Y+p.Height-1))
+            ? p with{X=p.X+delta.X,Y=p.Y+delta.Y}:p).ToArray();
         if(dungeon.ProjectSite is {} marker&&ContainsSite(marker)){
             marker.X+=delta.X;marker.Y+=delta.Y;
         }
@@ -109,19 +113,28 @@ internal sealed class DungeonAreaContent(DungeonArea area, DungeonTile[] tiles, 
         return Area.Offset(delta);
     }
 
-    internal DungeonArea Paste(DungeonDefinition dungeon, DungeonCell destination, Func<string> makeId)
+    internal DungeonArea Paste(DungeonDefinition dungeon, DungeonCell destination, Func<string> makeId, Action<Dictionary<string,string>>? remap=null)
     {
         var delta = Delta(destination);
         dungeon.ReplaceTiles([], tiles.Select(tile => CopyTile(tile, delta)).ToArray());
         var objectIds = objects.ToDictionary(obj => obj.Id, _ => makeId(), StringComparer.Ordinal);
+        remap?.Invoke(objectIds);
         var encounterIds = encounters.ToDictionary(encounter => encounter.Id, _ => makeId(), StringComparer.Ordinal);
         var groupIds = groups.ToDictionary(group => group, group => $"{group} ({makeId()})", StringComparer.Ordinal);
         foreach (var encounter in encounters)
-            dungeon.Encounters.Add(new DungeonEncounter { Id = encounterIds[encounter.Id], Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds });
+            dungeon.Encounters.Add(new DungeonEncounter { Id = encounterIds[encounter.Id], Name = encounter.Name, Start = encounter.Start, RespawnSeconds = encounter.RespawnSeconds,
+                AfterEncounter=encounterIds.GetValueOrDefault(encounter.AfterEncounter??""),
+                AfterSwitch=objectIds.GetValueOrDefault(encounter.AfterSwitch??""), Pattern=encounter.Pattern,Required=encounter.Required,Victory=encounter.Victory });
         foreach (var obj in objects)
             {
             dungeon.Objects.Add(obj.CopyPlacement(objectIds[obj.Id], obj.Cell.Offset(delta),
                 obj.EncounterId is { } id ? encounterIds.GetValueOrDefault(id) : null, groupIds.GetValueOrDefault(obj.Group, "")));
+            if(dungeon.Objects[^1].Patrol is {Waits:{} waits} patrol){
+                string? Ref(string? id)=>id==null?null:objectIds.GetValueOrDefault(id,id);
+                patrol.Waits=waits.ToDictionary(row=>row.Key,row=>row.Value with{
+                    Switch=Ref(row.Value.Switch),Gate=Ref(row.Value.Gate),Enemy=Ref(row.Value.Enemy),
+                    Encounter=row.Value.Encounter is {} fight?encounterIds.GetValueOrDefault(fight,fight):null});
+            }
             if(dungeon.Objects[^1].Passage is {} p){
                 p.Landing=objectIds.GetValueOrDefault(p.Landing,p.Landing);
                 p.Switch=objectIds.GetValueOrDefault(p.Switch,p.Switch);

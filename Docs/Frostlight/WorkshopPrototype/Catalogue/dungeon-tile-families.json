@@ -1,0 +1,895 @@
+{
+  "Workshop/Dungeon": [
+    {
+      "category": "Terrain",
+      "name": "Honey oak",
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false,
+      "terrain": {
+        "fills": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15
+        ],
+        "wideBank": false,
+        "chance": 95
+      }
+    },
+    {
+      "category": "Walls",
+      "name": "Timber and stone",
+      "frames": [
+        16,
+        17,
+        18,
+        19,
+        20
+      ],
+      "pattern": [
+        [
+          18,
+          16,
+          18
+        ],
+        [
+          20,
+          17,
+          20
+        ],
+        [
+          19,
+          17,
+          19
+        ]
+      ],
+      "smartWall": true,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false,
+      "frontWall": {
+        "horizontal": [
+          16,
+          17
+        ],
+        "vertical": 20,
+        "corners": [
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ]
+        ],
+        "ends": [
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ],
+          [
+            18,
+            19
+          ]
+        ]
+      }
+    },
+    {
+      "category": "Terrain",
+      "name": "Rime ice",
+      "frames": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78
+      ],
+      "pattern": [
+        [
+          53,
+          64,
+          59
+        ],
+        [
+          57,
+          32,
+          75
+        ],
+        [
+          49,
+          71,
+          67
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": true,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false,
+      "terrain": {
+        "fills": [
+          32
+        ],
+        "maskStart": 32,
+        "border": [
+          [
+            53,
+            64,
+            59
+          ],
+          [
+            57,
+            32,
+            75
+          ],
+          [
+            49,
+            71,
+            67
+          ]
+        ],
+        "wideBank": false,
+        "chance": 30
+      }
+    },
+    {
+      "category": "Shadows",
+      "name": "Wall shading",
+      "frames": [
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 4,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Lever on",
+      "frames": [
+        79
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Brass steam line",
+      "frames": [
+        21,
+        22,
+        23
+      ],
+      "pattern": [
+        [
+          21,
+          22,
+          23
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 4,
+      "repeatAxis": 1,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Door header",
+      "frames": [
+        24,
+        25
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Inlaid cog",
+      "frames": [
+        26,
+        27,
+        28,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "pattern": [
+        [
+          26,
+          27,
+          28
+        ],
+        [
+          80,
+          81,
+          82
+        ],
+        [
+          83,
+          84,
+          85
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "West end",
+      "frames": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Eastbound belt",
+      "frames": [
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "East end",
+      "frames": [
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "North end",
+      "frames": [
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Southbound belt",
+      "frames": [
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "South end",
+      "frames": [
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": true,
+      "preferredLayer": 3,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Train on eastbound belt",
+      "frames": [
+        86
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 2,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Train on southbound belt",
+      "frames": [
+        89
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 2,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Presents on eastbound belt",
+      "frames": [
+        87,
+        88
+      ],
+      "pattern": [
+        [
+          87,
+          88
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": false,
+      "blocksMovement": false,
+      "preferredLayer": 2,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Stamping press",
+      "frames": [
+        160,
+        161,
+        162,
+        176,
+        177,
+        178,
+        192,
+        193,
+        194
+      ],
+      "pattern": [
+        [
+          160,
+          161,
+          162
+        ],
+        [
+          176,
+          177,
+          178
+        ],
+        [
+          192,
+          193,
+          194
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Furnace",
+      "frames": [
+        164,
+        165,
+        166,
+        180,
+        181,
+        182,
+        196,
+        197,
+        198
+      ],
+      "pattern": [
+        [
+          164,
+          165,
+          166
+        ],
+        [
+          180,
+          181,
+          182
+        ],
+        [
+          196,
+          197,
+          198
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Workshop gate",
+      "frames": [
+        168,
+        169,
+        170,
+        184,
+        185,
+        186,
+        200,
+        201,
+        202
+      ],
+      "pattern": [
+        [
+          168,
+          169,
+          170
+        ],
+        [
+          184,
+          185,
+          186
+        ],
+        [
+          200,
+          201,
+          202
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Toy bench",
+      "frames": [
+        172,
+        173,
+        174,
+        188,
+        189,
+        190
+      ],
+      "pattern": [
+        [
+          172,
+          173,
+          174
+        ],
+        [
+          188,
+          189,
+          190
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Wrapped presents",
+      "frames": [
+        224,
+        225
+      ],
+      "pattern": [
+        [
+          224,
+          225
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Frozen press",
+      "frames": [
+        228,
+        229,
+        230,
+        244,
+        245,
+        246,
+        260,
+        261,
+        262
+      ],
+      "pattern": [
+        [
+          228,
+          229,
+          230
+        ],
+        [
+          244,
+          245,
+          246
+        ],
+        [
+          260,
+          261,
+          262
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Toy engine",
+      "frames": [
+        232
+      ],
+      "pattern": [
+        [
+          232
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Brass lantern",
+      "frames": [
+        236
+      ],
+      "pattern": [
+        [
+          236
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Workshop seal",
+      "frames": [
+        288,
+        289,
+        290,
+        304,
+        305,
+        306,
+        320,
+        321,
+        322
+      ],
+      "pattern": [
+        [
+          288,
+          289,
+          290
+        ],
+        [
+          304,
+          305,
+          306
+        ],
+        [
+          320,
+          321,
+          322
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Power lever",
+      "frames": [
+        292
+      ],
+      "pattern": [
+        [
+          292
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Evergreen swag",
+      "frames": [
+        296,
+        297
+      ],
+      "pattern": [
+        [
+          296,
+          297
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": false,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    },
+    {
+      "category": "Workshop",
+      "name": "Rimeglass",
+      "frames": [
+        300,
+        301,
+        316,
+        317
+      ],
+      "pattern": [
+        [
+          300,
+          301
+        ],
+        [
+          316,
+          317
+        ]
+      ],
+      "smartWall": false,
+      "smartPerimeter": false,
+      "placeable": true,
+      "blocksMovement": true,
+      "repeatAxis": 0,
+      "impassableTerrain": false,
+      "walkableSurface": false
+    }
+  ]
+}

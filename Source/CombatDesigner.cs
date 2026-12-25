@@ -208,6 +208,7 @@ public partial class MainWindow
             {
                 var sample=CombatLayout.Open(baseline);
                 if(legacy)next.Upgrade(sample);
+                if(ScreenName=="Progress")next.RestoreDungeonScenes(sample);
                 foreach(var pair in sample.Images)next.Images.TryAdd(pair.Key,pair.Value);
             }
             next.Version=5;

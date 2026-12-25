@@ -90,8 +90,7 @@ public partial class MainWindow
         BackToNpcButton.Visibility = Visibility.Visible;
         BeginNewItem("New shop item", item =>
         {
-            var offer = Add(npc.Shop, new ShopOffer { Id = NewId("offer"), ItemId = item.Id });
-            selectedOffers[npc.Id] = offer.Id;
+            LinkNewRecordToNpc(CatalogueKind.Item,npc.Id)(item);
         });
     }
 

@@ -23,6 +23,8 @@ public sealed partial class DungeonDefinition
     internal string? ChangeType(MapKind type,DungeonProject project)
     {
         if(type==Kind)return null;
+        if(Stories is {Length:>0} && (type==MapKind.Arena || type!=MapKind.Dungeon && Stories.Any(p=>p.Trigger=="complete")))
+            return "Remove incompatible story triggers before changing the map type.";
         if(WorldEvents is {Length:>0})return "Remove the world event sites before changing map type.";
         bool shared=type is MapKind.AdventureZone or MapKind.Event;
         if((shared!=(Zone!=null)||type==MapKind.Arena) && MapTravel.Routes(this,project).Any())
@@ -118,6 +120,7 @@ public partial class MainWindow
                 panel.Children.Add(owner.Hint("Snowball Fight uses match rules and team sizes. Choose 12–64 tiles per side."));
                 panel.Children.Add(owner.Button("Arena tools and queues",()=>{inspectorTab=8;RenderInspector();}));
             }else panel.Children.Add(owner.Hint("Private party instance. Enemy placements use fixed levels. The recommended range guides party selection."));
+            if(d.Arena==null) StoryTools(panel,d);
         }
     }
 }

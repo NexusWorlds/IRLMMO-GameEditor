@@ -13,8 +13,35 @@ internal partial class SceneCheck {
         using var stream=File.Create(file);encoder.Save(stream);
     }
     [STAThread] static void Main() {
+        if(Environment.GetCommandLineArgs() is [_, "--festival-readiness",var app791,var output791]){
+            CheckFestivalReadiness(Path.GetFullPath(app791),Path.GetFullPath(output791));return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--festival788",var folder788,var output788]){
+            Festival788(Path.GetFullPath(folder788),output788);return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--escort",var escortApp, var escortOut]){EscortCheck(Path.GetFullPath(escortApp),escortOut);return;}
+        if(Environment.GetCommandLineArgs() is [_, "--story-preview",var storyFolder]){JournalPreview(storyFolder);return;}
+        if(Environment.GetCommandLineArgs() is [_, "--services",var baseDir,var testDraft,var serviceOutput]){
+            Services(Path.GetFullPath(baseDir),testDraft,serviceOutput);return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--factory",var appDir,var source,var factoryOut]){
+            Factory(Path.GetFullPath(appDir),source,factoryOut);return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--check-toy-picker"]){CheckToyRoomPicker();return;}
+        if(Environment.GetCommandLineArgs() is [_, "--toy-workshop",var prototype]){
+            ToyWorkshop(Path.GetFullPath(prototype));return;
+        }
         var app=new App{ShutdownMode=ShutdownMode.OnExplicitShutdown};
         if(Environment.GetCommandLineArgs().Contains("--feed-rehearsal")){CheckQuickWindow(true);app.Shutdown();return;}
+        if(Environment.GetCommandLineArgs() is [_, "--shop-editors",var input790,var output790]){
+            CheckShopEditors(Path.GetFullPath(input790),Path.GetFullPath(output790));app.Shutdown();return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--quest-editors",var input789,var output789]){
+            CheckQuestEditors(Path.GetFullPath(input789),Path.GetFullPath(output789));app.Shutdown();return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--npc-finder",var draftPath]){
+            VerifyNpcFinder(draftPath);app.Shutdown();return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--quick-window")){CheckQuickWindow();app.Shutdown();return;}
         if(Environment.GetCommandLineArgs().Contains("--quick-release")){CheckQuickRelease();app.Shutdown();return;}
         if(Environment.GetCommandLineArgs().Contains("--locations")){CheckLocations();app.Shutdown();return;}

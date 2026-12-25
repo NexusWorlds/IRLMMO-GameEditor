@@ -49,6 +49,7 @@ internal static class Exploration
         return (Wall(0,1)||Wall(0,-1))&&!Wall(1,0)&&!Wall(-1,0)?1:0;
     }
     internal static bool Enabled(this DungeonDefinition d) => d.ExplorationEnabled || d.FogRadius!=0 ||
+        (d.Stories is {Length:>0} && MapTravel.Linked(d)) ||
         d.Objects.Any(o=>o.Objective || o.IsReward || o.Passage!=null || o.Kind is DungeonObjectKind.Teleport or DungeonObjectKind.Landing)
         || d.Rooms.Any(r=>r.NoFog||r.Music!="DUNGEON");
     internal static DungeonDefinition CopyMap(DungeonDefinition original,string id)

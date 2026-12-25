@@ -58,10 +58,14 @@ internal sealed class RecordDelivery
         };
         var (kind, records) = group;
         category=kind;
+        if(edit is Quest { Festival:not null }){
+            wholeRecord=new(DeliveryKind.Server,"Server · Seasonal settings","Save the quest and sync Frostlight settings. Send Village map changes for the idol quest journal.");
+            return;
+        }
         structures=WorldReview.CanCreate(snapshot);
         var original = records.FirstOrDefault(r => r.Id == edit.Id);
-        if (original == null && (edit is Quest q && DungeonQuestRules.Uses(q) ||
-            edit is Npc or Enemy or Quest && dungeonOnly(kind)))
+        if ((original == null && edit is Quest q && DungeonQuestRules.Uses(q)) ||
+            ((original == null || ContentFiles.BundledNpc(original)) && edit is (Npc or Enemy or Quest) && dungeonOnly(kind)))
         {
             wholeRecord = FieldDelivery.Dungeon;
             return;
@@ -104,6 +108,9 @@ internal sealed class RecordDelivery
     internal FieldDelivery For(object context, string property)
     {
         string field = string.Join("/", property.Split('.').Select(JsonNamingPolicy.CamelCase.ConvertName));
+        if(context is ShopOffer && IRLMMO.Authoring.ShopRules.Seasonal(current.Id))
+            return new(DeliveryKind.Server,"Server · Seasonal settings","Save this NPC and sync Frostlight settings.");
+        if(context is ShopOffer && field=="tender")field="currencyType";
         var path = PathFor(context, field);
         if((wholeRecord==null || creation || authored) && structures && path!=null)
         {
