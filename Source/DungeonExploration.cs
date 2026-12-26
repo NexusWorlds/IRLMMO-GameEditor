@@ -172,7 +172,7 @@ public partial class MainWindow
             int cols=extent.Length>0?extent.Max(c=>c.X)-minX+1:d.Width,rows=extent.Length>0?extent.Max(c=>c.Y)-minY+1:d.Height;
             double k=Math.Min(254.0/Math.Max(1,cols),154.0/Math.Max(1,rows));
             double ox=(270-cols*k)/2-minX*k,oy=(170-rows*k)/2-minY*k;
-            var nav=new Canvas{Width=270,Height=170,Background=new SolidColorBrush(Color.FromRgb(16,29,48)),ClipToBounds=true};
+            var nav=new Canvas{Width=270,Height=170,Background=WebsiteTheme.Panel,ClipToBounds=true};
             Point At(DungeonCell cell)=>new(ox+(cell.X+.5)*k,oy+(cell.Y+.5)*k);
             var geometry=new StreamGeometry();
             using(var g=geometry.Open())

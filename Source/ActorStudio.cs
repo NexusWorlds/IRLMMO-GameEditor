@@ -35,7 +35,7 @@ internal sealed class ActorStudio : Window
     {
         Title="Animated effects";Width=880;Height=690;MinWidth=710;MinHeight=530;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        Background=Brushes.WhiteSmoke;FontSize=14;
+        Background = WebsiteTheme.Card;FontSize=14;
         var root=new DockPanel{Margin=new Thickness(18)};
         Content=root;
         void Dock(UIElement e,System.Windows.Controls.Dock dock){DockPanel.SetDock(e,dock);root.Children.Add(e);}

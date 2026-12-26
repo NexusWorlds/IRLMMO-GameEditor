@@ -88,8 +88,8 @@ public partial class MainWindow
         if(!Guides.TryGetValue(section,out var guide))return;
         GuideText.Children.Clear();
         foreach(var (name,description) in new[]{("Start",guide.Start),("Check",guide.Verify),("Save and release",guide.Release)}){
-            var line=new TextBlock{Foreground=Brush("#E4EDF7"),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};
-            line.Inlines.Add(new System.Windows.Documents.Run(name+"    "){Foreground=Brush("#94E9D9"),FontWeight=FontWeights.Bold});
+            var line=new TextBlock{Foreground = WebsiteTheme.Solid(0xE4EDF7),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};
+            line.Inlines.Add(new System.Windows.Documents.Run(name+"    "){Foreground = WebsiteTheme.Solid(0x94E9D9),FontWeight=FontWeights.Bold});
             line.Inlines.Add(description);
             GuideText.Children.Add(line);
         }

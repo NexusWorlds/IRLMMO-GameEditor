@@ -43,6 +43,7 @@ public partial class MainWindow
                 case "friend":p.Index=i;next=8;break;
                 case "member" when i is 0 or 3:return;
                 case "member":p.Index=i;next=p.Page==21?23:10;break;
+                case "discordFriends":next=24;break;
                 case "add":case "nameMode":case "change":next=7;break;
                 case "codeMode":next=15;break;
                 case "match":next=20;break;
@@ -59,7 +60,8 @@ public partial class MainWindow
                 case "nearby" when i==8:next=9;break;
                 case "nearby" when i==9:next=0;break;
                 case "joinVoice":next=14;break;
-                case "leaveVoice":next=6;break;
+                case "leaveVoice":p.VoiceLevel=100;p.Muted=p.Deaf=false;next=6;break;
+                case "voicePeer":p.VoiceLevel=p.VoiceLevel switch {100=>50,50=>0,_=>100};break;
                 case "muteVoice":p.Muted=!p.Muted;break;
                 case "deafen":p.Deaf=!p.Deaf;break;
                 case "teleport":p.Return=p.Page;p.Operation="Teleport to";next=11;break;

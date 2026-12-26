@@ -32,6 +32,20 @@ internal partial class SceneCheck {
             ToyWorkshop(Path.GetFullPath(prototype));return;
         }
         var app=new App{ShutdownMode=ShutdownMode.OnExplicitShutdown};
+        if(Environment.GetCommandLineArgs() is [_, "--website-theme",var themeOut]){
+            app.InitializeComponent();
+            VerifyWebsiteTheme(Path.GetFullPath(themeOut));
+            app.Shutdown();
+            return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--achievements",var awardDraft,var awardOutput]){
+            try{CheckAchievementCatalogue(Path.GetFullPath(awardDraft),Path.GetFullPath(awardOutput));}
+            catch(Exception ex){Console.Error.WriteLine(ex);Environment.ExitCode=1;}
+            app.Shutdown();return;
+        }
+        if(Environment.GetCommandLineArgs() is [_, "--discord-settings",var discordOutput]){
+            CheckDiscordSettings(discordOutput);app.Shutdown();return;
+        }
         if(Environment.GetCommandLineArgs().Contains("--feed-rehearsal")){CheckQuickWindow(true);app.Shutdown();return;}
         if(Environment.GetCommandLineArgs() is [_, "--shop-editors",var input790,var output790]){
             CheckShopEditors(Path.GetFullPath(input790),Path.GetFullPath(output790));app.Shutdown();return;

@@ -68,7 +68,7 @@ public partial class MainWindow
             if(canvas.Fight!=null)return;
             var files=backups.Files();
             var window=new Window{Title="Recover a layout",Width=520,Height=406,Owner=owner,
-                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=System.Windows.Media.Brushes.White};
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card};
             var body=new DockPanel{Margin=new(15)};window.Content=body;
             DockAt(body,Readout("Recovery copies",18,"#153D4D",true),Dock.Top);
             DockAt(body,Label("Changed layouts are backed up every 15 seconds. The eight newest copies are kept. Open a copy to review it, then save it under a new name."),Dock.Top);

@@ -170,15 +170,15 @@ public partial class MainWindow
             if(source.Arena!=null){status.Text="Arenas use matchmaking. Open a dungeon or adventure zone to link maps.";return;}
             CommitHistory();
             var win=new Window {Owner=owner,Title="Linked maps - "+source.Name,Width=1100,Height=790,
-                MinWidth=840,MinHeight=620,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brushes.WhiteSmoke,Foreground=Brushes.Black};
+                MinWidth=840,MinHeight=620,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card,Foreground=WebsiteTheme.Ink};
             win.Content=BuildTravel(source,win.Close);
             win.ShowDialog();
         }
 
         DockPanel BuildTravel(DungeonDefinition source,Action close)
         {
-            var root=new DockPanel{Background=Brush("#F1F5F8"),Margin=new Thickness(10)};
-            var ink=Brush("#173650");var good=Brush("#11664D");var bad=Brush("#AA3424");
+            var root=new DockPanel{Background = WebsiteTheme.Panel,Margin=new Thickness(10)};
+            var ink=Brush("#E6EDF9");var good=Brush("#8FE6B0");var bad=Brush("#FFAAA0");
             var bar=new StackPanel();DockPanel.SetDock(bar,Dock.Top);root.Children.Add(bar);
             var bottom=new StackPanel();DockPanel.SetDock(bottom,Dock.Bottom);root.Children.Add(bottom);
             var gap=new Thickness(5,3,5,3);
@@ -218,7 +218,7 @@ public partial class MainWindow
             foreach(var control in new[]{fit,newLink}){DockPanel.SetDock(control,Dock.Right);row.Children.Add(control);}
             row.Children.Add(Row(Text("1   Choose a link",true),picker));bar.Children.Add(row);
             var help=new Expander{Header="How to link maps",Margin=gap,Foreground=ink};
-            help.Content=new Border{Padding=new Thickness(5),Background=Brushes.White,Child=new StackPanel{Children={
+            help.Content=new Border{Padding=new Thickness(5),Background = WebsiteTheme.Card,Child=new StackPanel{Children={
                 Text("1. Use Sync catalogue to load existing releases. Set an entrance on each map and match their access settings."),
                 Text("2. Choose + New link. Click the tile where players should leave this map. Pick the other map on the right and click its return tile."),
                 Text("3. Check both arrival areas. Create two-way link places both markers. A player or party leader uses one marker to travel to the other."),
@@ -241,7 +241,7 @@ public partial class MainWindow
             var apply=Action("");
             apply.FontWeight=FontWeights.SemiBold;
             var cancel=Action("Cancel",close);cancel.IsCancel=true;
-            bottom.Children.Add(new Border{Background=Brushes.White,Margin=gap,Padding=new Thickness(4),Child=note});
+            bottom.Children.Add(new Border{Background = WebsiteTheme.Card,Margin=gap,Padding=new Thickness(4),Child=note});
             var actions=new DockPanel();
             foreach(var button in new[]{apply,cancel}){DockPanel.SetDock(button,Dock.Right);actions.Children.Add(button);}
             actions.Children.Add(new WrapPanel{Children={suggest,remove}});
@@ -284,7 +284,7 @@ public partial class MainWindow
                 var verb=current==null?"Create two-way link":broken?"Repair link":"Apply changes";
                 apply.Content="4   "+verb;
                 apply.IsEnabled=dest!=null&&!mismatch&&a==null&&b==null&&(current==null||broken||moved);
-                apply.Background=apply.IsEnabled?Brush("#146859"):Brush("#DEE5EB");
+                apply.Background=apply.IsEnabled?Brush("#146859"):Brush("#304363");
                 apply.Foreground=apply.IsEnabled?Brushes.White:ink;
                 suggest.IsEnabled=dest!=null&&!mismatch&&(a!=null||b!=null);
                 if(dest==null)Message(current?.Issue()??"Create or open another dungeon or adventure zone in this draft. Arenas use matchmaking.",true);

@@ -200,7 +200,7 @@ public partial class MainWindow
             var mix = Mix(set);
             var dialog = new Window { Owner = owner, Title = set.Family.Name + " • Ground mix",
                 WindowStartupLocation = WindowStartupLocation.CenterOwner, SizeToContent = SizeToContent.Height,
-                Width = 390, ResizeMode = ResizeMode.NoResize, Background = Brush("#E7EDF4") };
+                Width = 390, ResizeMode = ResizeMode.NoResize, Background = WebsiteTheme.Card };
             var panel = new StackPanel { Margin = new Thickness(16) };
             var detail = set.Family.FillPattern;
             if (detail?.Pattern is { } pattern)

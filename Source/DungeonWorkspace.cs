@@ -52,14 +52,14 @@ public partial class MainWindow
         private readonly ComboBox assets = new() { DisplayMemberPath = nameof(PaletteSheet.Label) };
         private readonly ListBox frames = new()
         {
-            Background = Brush("#22303C"), BorderThickness = new Thickness(0)
+            Background = WebsiteTheme.Card, BorderThickness = new Thickness(0)
         };
         private readonly ComboBox thumbnailSize = new()
         {
             ItemsSource = new[] { 48d, 64d, 88d, 112d }, SelectedIndex = 0, ItemStringFormat = "{0} px"
         };
         private readonly Image tilePreview = new() { Width = 116, Height = 116, Stretch = Stretch.Uniform };
-        private readonly TextBlock tileDetails = new() { Foreground = Brush("#D6E5EB"), VerticalAlignment = VerticalAlignment.Center };
+        private readonly TextBlock tileDetails = new() { Foreground = WebsiteTheme.Solid(0xD6E5EB), VerticalAlignment = VerticalAlignment.Center };
         private readonly TextBlock status;
         private readonly ContentControl inspector = new();
         private readonly ComboBox objects = new();
@@ -101,7 +101,7 @@ public partial class MainWindow
             this.owner = owner;
             status = owner.Hint("Create a dungeon or choose an example under Tools → Workshops.");
             status.Margin = new Thickness(10, 4, 10, 6);
-            var root = new DockPanel { Background = Brush("#E7EDF4"), LastChildFill = true };
+            var root = new DockPanel { Background = WebsiteTheme.Card, LastChildFill = true };
             undo = MapControl("Undo", "Undo map edit (Ctrl+Z)", () => RestoreHistory(false));
             redo = MapControl("Redo", "Redo map edit (Ctrl+Y or Ctrl+Shift+Z)", () => RestoreHistory(true));
             root.PreviewKeyDown += HandleHistoryKey;
@@ -141,7 +141,7 @@ public partial class MainWindow
             var splitter = new GridSplitter
             {
                 ResizeDirection = GridResizeDirection.Columns, ResizeBehavior = GridResizeBehavior.PreviousAndNext,
-                HorizontalAlignment = HorizontalAlignment.Stretch, Background = Brush("#BFCDD8")
+                HorizontalAlignment = HorizontalAlignment.Stretch, Background = WebsiteTheme.Card
             };
             Grid.SetColumn(splitter, 1);
             layout.Children.Add(splitter);

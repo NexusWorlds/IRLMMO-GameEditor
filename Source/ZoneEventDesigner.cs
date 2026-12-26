@@ -69,7 +69,7 @@ public partial class MainWindow
             var body=new StackPanel{Margin=new Thickness(18)};
             foreach(var type in new[]{typeof(TextBox),typeof(ComboBox),typeof(Button),typeof(TextBlock)})body.Resources[type]=owner.FindResource(type);
             var dialog=new Window{Title="World Event POI",Width=480,SizeToContent=SizeToContent.Height,MaxHeight=SystemParameters.WorkArea.Height*.9,
-                Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brushes.White,
+                Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card,
                 Content=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
             TextBox Field(string title,string value){
                 var box=new TextBox{Text=value};

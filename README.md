@@ -1,4 +1,10 @@
-# IRLMMO Game Editor 0.97.0
+# IRLMMO Game Editor 0.108.0
+
+The editor shell, controls, tables and UI previews use the website's navy gradient and gold trim. WebsiteTheme.cs is shared with Windows 0.0.212 and mirrors Android Alpha 0.1.267 (800). Stock swatches are translated during rendering. Explicit colors outside the standard palette remain editable. Existing drafts do not need re-export. Progress now lists Achievements and Housing lists Fine placement.
+
+For offline verification build SceneCheck in Release and run SceneCheck.exe --website-theme with a scratch output directory. The check loads the sheet collections and renders the workspace, form controls and several preview scenes.
+
+## Adventure Journal (0.97.0)
 
 Use **Map Editor → Map → Storytelling** on dungeons, adventure zones and event maps. The [Adventure Journal guide](Docs/Frostlight/Workshop/Adventure-Journal.md) covers authoring, playtest, the four workshop samples and the Progress layout. Use GameServer 778, Android 771 and Windows 0.0.180 for story maps. The schema and installer live under Stories778. Keep the MapStory.cs copies identical.
 

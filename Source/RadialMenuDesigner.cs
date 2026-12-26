@@ -18,7 +18,7 @@ public partial class MainWindow
     {
         private const string FileName="RadialMenu.editor.json";
         private readonly MainWindow owner;
-        internal readonly DockPanel View=new(){Margin=new(6),Background=Brushes.White};
+        internal readonly DockPanel View=new(){Margin=new(6),Background=WebsiteTheme.Card};
         private readonly StackPanel inspector=new(){Margin=new(10)};
         private readonly StackPanel artwork=new(){Margin=new(10)};
         private readonly TabControl inspectorTabs=new();
@@ -73,7 +73,7 @@ public partial class MainWindow
             var host=new Grid();host.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});host.ColumnDefinitions.Add(new(){Width=new GridLength(360)});
             inspectorTabs.Items.Add(new TabItem{Header="Ring & materials",Content=new ScrollViewer{Content=inspector,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});inspectorTabs.Items.Add(new TabItem{Header="Action artwork",Content=new ScrollViewer{Content=artwork,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});Grid.SetColumn(inspectorTabs,1);host.Children.Add(inspectorTabs);
             var stage=new DockPanel{Background=new SolidColorBrush(Color.FromRgb(25,37,42)),Margin=new(2)};
-            var bar=new WrapPanel{Background=Brushes.White,Margin=new(3)};
+            var bar=new WrapPanel{Background=WebsiteTheme.Card,Margin=new(3)};
             var scene=new ComboBox{ItemsSource=Samples.Select(s=>s.Name),SelectedIndex=1,Width=175,Margin=new(4),Padding=new(3)};
             scene.SelectionChanged+=(_,_)=>{if(scene.SelectedIndex>=0){preview.Actions=Samples[scene.SelectedIndex].Actions;preview.InvalidateVisual();}};
             var compact=new CheckBox{Content="Compact ring",Margin=new(5),VerticalAlignment=VerticalAlignment.Center,ToolTip="Preview the exact minimum radius used near viewport edges."};
@@ -175,7 +175,7 @@ public partial class MainWindow
         }
         private void UpdateStatus(){var (i,m,o)=Radii(document);status.Text=$"Effective ring: {o:0.#} dp outer, {m:0.#} dp compact, {i:0.#} dp centre. Selected action: {actionBox.SelectedItem}.";}
         private static double Num(JsonObject d,string k,double fallback)=>d[k]?.GetValue<double>() is double n && double.IsFinite(n)?n:fallback;
-        private static Color Col(JsonObject d,string key){try{return (Color)ColorConverter.ConvertFromString(d["colors"]?[key]?.GetValue<string>()??"#FFFFFF");}catch{return System.Windows.Media.Colors.White;}}
+        private static Color Col(JsonObject d,string key){try{return WebsiteTheme.Radial((Color)ColorConverter.ConvertFromString(d["colors"]?[key]?.GetValue<string>()??"#FFFFFF"));}catch{return System.Windows.Media.Colors.White;}}
         private static (double Inner,double Minimum,double Outer) Radii(JsonObject d){var i=Math.Clamp(Num(d,"innerRadius",62),40,90);var m=Math.Clamp(Num(d,"minimumOuterRadius",108),i+36,180);return(i,m,Math.Clamp(Num(d,"preferredOuterRadius",140),m,200));}
         private static string IconKey(JsonObject d,string id)
         {

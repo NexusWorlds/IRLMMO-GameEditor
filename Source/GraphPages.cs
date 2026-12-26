@@ -490,7 +490,7 @@ public partial class MainWindow
 
     private FrameworkElement GraphPage(GraphSurface graph, StackPanel inspector, params Button[] buttons)
     {
-        var main = new DockPanel { LastChildFill = true, Background = GraphSurface.ColorBrush("#101A28") };
+        var main = new DockPanel { LastChildFill = true, Background = WebsiteTheme.Panel };
         var body = new Grid();
         body.ColumnDefinitions.Add(new());
         var inspectorColumn = new ColumnDefinition { Width = new GridLength(276) };
@@ -512,8 +512,8 @@ public partial class MainWindow
 
         var toolbar = new Border
         {
-            Padding = new Thickness(10, 7, 8, 7), Child = bar, Background = GraphSurface.ColorBrush("#172637"),
-            BorderBrush = GraphSurface.ColorBrush("#334357"), BorderThickness = new Thickness(0, 0, 0, 1)
+            Padding = new Thickness(10, 7, 8, 7), Child = bar, Background = WebsiteTheme.Card,
+            BorderBrush = WebsiteTheme.Gold, BorderThickness = new Thickness(0, 0, 0, 1)
         };
         DockPanel.SetDock(toolbar, Dock.Top);
         main.Children.Add(toolbar);
@@ -522,8 +522,8 @@ public partial class MainWindow
         inspector.Margin = new Thickness(14, 14, 13, 15);
         var form = new Border
         {
-            Background = GraphSurface.ColorBrush("#F2F5FA"), ClipToBounds = true,
-            BorderBrush = GraphSurface.ColorBrush("#31445A"), BorderThickness = new Thickness(1, 0, 0, 0),
+            Background = WebsiteTheme.Panel, ClipToBounds = true,
+            BorderBrush = WebsiteTheme.Gold, BorderThickness = new Thickness(1, 0, 0, 0),
             Child = new ScrollViewer { Content = inspector, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
         };
         Grid.SetColumn(form, 1);

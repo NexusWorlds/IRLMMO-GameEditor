@@ -132,7 +132,7 @@ public partial class MainWindow
         bool ConfirmPacks(Uri portal,FeedResult review)
         {
             var dialog=new Window{Owner=owner,Title="Review client packs",Width=650,Height=565,
-                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brush("#F3F7FA")};
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Panel};
             var panel=new DockPanel{Margin=new Thickness(18)};
             var header=Text($"{portal.Authority}   ·   Revision {review.Revision}",18,true);
             DockPanel.SetDock(header,Dock.Top);panel.Children.Add(header);

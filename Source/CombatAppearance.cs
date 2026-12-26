@@ -79,7 +79,7 @@ public partial class MainWindow
         {
             var dialog=new Window{Title=title,Owner=owner.IsLoaded?owner:null,Width=Math.Min(870,SystemParameters.WorkArea.Width),
                 Height=Math.Min(740,SystemParameters.WorkArea.Height),MinWidth=610,MinHeight=420,
-                Background=Brushes.White,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+                Background=WebsiteTheme.Card,WindowStartupLocation=WindowStartupLocation.CenterOwner};
             var root=new DockPanel();dialog.Content=root;
             var side=new DockPanel{Width=334,Margin=new(14)};
             DockAt(root,side,Dock.Right);
@@ -87,7 +87,7 @@ public partial class MainWindow
             actions.HorizontalAlignment=HorizontalAlignment.Right;DockAt(side,actions,Dock.Bottom);
             settings=new StackPanel();
             side.Children.Add(new ScrollViewer{Content=settings,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-            root.Children.Add(new Border{Background=CombatCanvas.Brush("#202C3B"),Padding=new(14),
+            root.Children.Add(new Border{Background = WebsiteTheme.Card,Padding=new(14),
                 Child=new Viewbox{Stretch=Stretch.Uniform,Child=proof}});
             return dialog;
         }

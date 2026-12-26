@@ -212,8 +212,8 @@ public partial class MainWindow
         layout.ColumnDefinitions.Add(new ColumnDefinition());
         layout.Children.Add(new Border
         {
-            Child = Page(panel), Background = Brush("#E7EEF5"),
-            BorderThickness = new Thickness(0, 0, 1, 0), BorderBrush = Brush("#C4D4E0")
+            Child = Page(panel), Background = WebsiteTheme.Card,
+            BorderThickness = new Thickness(0, 0, 1, 0), BorderBrush = WebsiteTheme.Gold
         });
         var rulePage = Page(details);
         Grid.SetColumn(rulePage, 1);

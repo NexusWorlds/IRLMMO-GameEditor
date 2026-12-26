@@ -156,6 +156,10 @@ internal sealed partial class CombatCanvas : FrameworkElement
     private void Paint(DrawingContext dc,Instance v)
     {
         var p=v.Part; var b=v.Box;
+        if(v.Container?.Part.Id.StartsWith("equipment")==true && (p.Id.StartsWith("eqIcon")||p.Id.StartsWith("gearArt"))){
+            double side=Math.Min(b.Width,b.Height);
+            b=new Rect(b.X+(b.Width-side)/2,b.Y+(b.Height-side)/2,side,side);
+        }
         var style=v.Style??LayerStyle.From(p);
         if(Preview.Training && v.Style==null){
             if(p.Id=="encounter")style=style with{Ink="#FF7065"};
@@ -164,7 +168,7 @@ internal sealed partial class CombatCanvas : FrameworkElement
         dc.PushOpacity(v.Alpha);
         bool health=p.Id is "partyHp" or "enemyHp" or "partyPetHealth" && p.Kind=="Meter";
         if(health)b.Inflate(-Math.Min(1.5,b.Width*.25),-Math.Min(1.5,b.Height*.25));
-        dc.DrawRoundedRectangle(Brush(style.Fill),null,b,style.Radius,style.Radius);
+        dc.DrawRoundedRectangle(WebsiteTheme.Fill(Brush(style.Fill).Color),null,b,style.Radius,style.Radius);
         if(Preview.World is {} world && p.Kind=="Panel")DrawHudControl(dc,world,p,b,style.Ink);
         else if(Preview.Guild is {} guild && p.Binding is "guild.vaultGrid" or "guild.bagGrid")guild.DrawGrid(dc,b,Art,p.Binding=="guild.vaultGrid");
         else if(Preview.Training && p.Id=="enemyActor" && p.Art=="skeleton_warlord")DrawTrainingDummy(dc,b);
@@ -223,7 +227,7 @@ internal sealed partial class CombatCanvas : FrameworkElement
         else if(p.Kind=="Text" && p.Text.Length>0)
         {
             double size=FontSizeFor(v);
-            var caption=Caption(v);
+            var caption=p.Id=="sheetTitle" && p.Text.Contains("{value}") ? p.Text.Replace("{value}","Rowan") : Caption(v);
             var textBounds=b;
             if(p.Binding is "item.discard" or "ui.discardGear" || p.Id is "discardPromptButton1" or "permanentPromptButton1"){
                 var side=Math.Min(22,Math.Min(b.Width*.28,b.Height-4));
@@ -257,7 +261,7 @@ internal sealed partial class CombatCanvas : FrameworkElement
             dc.DrawText(formatted,new Point(b.X,b.Y+(b.Height-formatted.Height)/2));dc.Pop();
             b=textBounds;
         }
-        if(style.Line>0)dc.DrawRoundedRectangle(null,new Pen(Brush(style.Stroke),style.Line),b,style.Radius,style.Radius);
+        if(style.Line>0)dc.DrawRoundedRectangle(null,new Pen(WebsiteTheme.Rim(Brush(style.Stroke).Color),style.Line),b,style.Radius,style.Radius);
         dc.Pop();
     }
     private static Point[] Corners(Rect b)=>[b.TopLeft,b.TopRight,b.BottomRight,b.BottomLeft,
@@ -290,7 +294,17 @@ internal sealed partial class CombatCanvas : FrameworkElement
                 double radius=Math.Max(0,outline.Radius-inset);
                 dc.PushClip(new RectangleGeometry(inside,radius,radius));
             }
-            Paint(dc,v);
+            // The stage clips its intentionally oversized background inside the gold rim.
+            if(v.Part.Id=="sheetScene" && v.Container is {Part.Id:"sheetStage"} stage){
+                var rim=stage.Style??LayerStyle.From(stage.Part);
+                var inside=stage.Box;
+                var inset=Math.Min(rim.Line,Math.Min(inside.Width,inside.Height)/2);
+                inside.Inflate(-inset,-inset);
+                double radius=Math.Max(0,rim.Radius-inset);
+                dc.PushClip(new RectangleGeometry(inside,radius,radius));
+                Paint(dc,v);
+                dc.Pop();
+            }else Paint(dc,v);
             if(v.Part.Binding=="skill.links" && Preview.Skills is {} skills)DrawLinks(dc,v,skills);
             if(framed)dc.Pop();
             if(Fight!=null)FightOverlay(dc,v);

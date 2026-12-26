@@ -3219,6 +3219,36 @@
           "flow": "stack",
           "children": [
             {
+              "id": "memories_returnBook",
+              "name": "returnBook",
+              "kind": "Text",
+              "binding": "ui.returnBook",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Achievements",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
               "id": "memories_back",
               "name": "back",
               "binding": "ui.back",
@@ -3464,6 +3494,36 @@
           "flow": "stack",
           "children": [
             {
+              "id": "adventure_returnBook",
+              "name": "returnBook",
+              "kind": "Text",
+              "binding": "ui.returnBook",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Achievements",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
               "id": "adventure_scope",
               "name": "scope",
               "kind": "Panel",
@@ -3538,6 +3598,36 @@
                   "ax": 100
                 }
               ]
+            },
+            {
+              "id": "adventure_events",
+              "name": "events",
+              "kind": "Text",
+              "binding": "ui.events",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Event Journal",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
             },
             {
               "id": "adventure_noStories",
@@ -4461,6 +4551,1066 @@
       "radius": 80,
       "line": 6.5,
       "children": []
+    },
+    {
+      "id": "awardBook",
+      "name": "Achievements",
+      "kind": "Panel",
+      "binding": "ui.frame",
+      "wp": 100,
+      "w": -20,
+      "hp": 100,
+      "h": -36,
+      "ax": 50,
+      "ay": 50,
+      "maxW": 610,
+      "fill": "#F8101D30",
+      "stroke": "#CB9D56",
+      "line": 1.6,
+      "radius": 18,
+      "when": "Achievements",
+      "rules": {
+        "Compact": {
+          "wp": 100,
+          "w": -12,
+          "hp": 100,
+          "h": -20,
+          "ax": 50,
+          "ay": 50,
+          "maxW": 610
+        },
+        "Landscape": {
+          "wp": 100,
+          "w": -20,
+          "hp": 100,
+          "h": -12,
+          "ax": 50,
+          "ay": 50,
+          "maxW": 610
+        },
+        "Tablet": {
+          "wp": 100,
+          "w": -20,
+          "hp": 100,
+          "h": -104,
+          "ax": 50,
+          "ay": 50,
+          "maxW": 630
+        }
+      },
+      "children": [
+        {
+          "id": "bookHeading",
+          "name": "heading",
+          "kind": "Text",
+          "binding": "ui.heading",
+          "x": 18,
+          "wp": 100,
+          "w": -82,
+          "y": 10,
+          "h": 48,
+          "text": "Achievements",
+          "font": 20,
+          "ink": "#FFDC93",
+          "bold": true,
+          "align": "Left",
+          "children": []
+        },
+        {
+          "id": "bookClose",
+          "name": "close",
+          "kind": "Text",
+          "binding": "ui.close",
+          "x": -10,
+          "wp": 0,
+          "w": 46,
+          "y": 10,
+          "h": 46,
+          "text": "×",
+          "font": 24,
+          "ink": "#EFF6FF",
+          "bold": true,
+          "fill": "#233D58",
+          "stroke": "#50718B",
+          "line": 1,
+          "radius": 10,
+          "ax": 100,
+          "children": []
+        },
+        {
+          "id": "bookList",
+          "name": "list",
+          "kind": "Panel",
+          "binding": "ui.list",
+          "x": 14,
+          "wp": 100,
+          "w": -28,
+          "y": 64,
+          "h": -81,
+          "hp": 100,
+          "scrollHeight": 1800,
+          "flow": "stack",
+          "children": [
+            {
+              "id": "book_tabs",
+              "name": "tabs",
+              "kind": "Panel",
+              "binding": "ui.tabs",
+              "wp": 100,
+              "y": 7,
+              "h": 42,
+              "children": [
+                {
+                  "id": "book_goals",
+                  "name": "goals",
+                  "kind": "Text",
+                  "binding": "ui.goals",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Goals",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 0,
+                  "children": []
+                },
+                {
+                  "id": "book_numbers",
+                  "name": "numbers",
+                  "kind": "Text",
+                  "binding": "ui.numbers",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Statistics",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 50,
+                  "children": []
+                },
+                {
+                  "id": "book_stories",
+                  "name": "stories",
+                  "kind": "Text",
+                  "binding": "ui.stories",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Journal",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 100,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "book_owners",
+              "name": "owners",
+              "kind": "Panel",
+              "binding": "ui.owners",
+              "wp": 100,
+              "y": 7,
+              "h": 42,
+              "children": [
+                {
+                  "id": "book_allOwners",
+                  "name": "allOwners",
+                  "kind": "Text",
+                  "binding": "ui.allOwners",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "All",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 0,
+                  "children": []
+                },
+                {
+                  "id": "book_hero",
+                  "name": "hero",
+                  "kind": "Text",
+                  "binding": "ui.hero",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Character",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 50,
+                  "children": []
+                },
+                {
+                  "id": "book_realm",
+                  "name": "realm",
+                  "kind": "Text",
+                  "binding": "ui.realm",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33.333333333333336,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Account",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 100,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "book_searchBar",
+              "name": "searchBar",
+              "kind": "Panel",
+              "binding": "ui.searchBar",
+              "wp": 100,
+              "y": 7,
+              "h": 42,
+              "children": [
+                {
+                  "id": "book_query",
+                  "name": "query",
+                  "kind": "Text",
+                  "binding": "ui.query",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 67,
+                  "w": -5,
+                  "font": 14,
+                  "text": "Search",
+                  "ink": "#E7EFF8",
+                  "align": "Left",
+                  "fill": "#101F33",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": false,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "children": []
+                },
+                {
+                  "id": "book_find",
+                  "name": "find",
+                  "kind": "Text",
+                  "binding": "ui.find",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 33,
+                  "w": 0,
+                  "font": 14,
+                  "text": "Search",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 100,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "book_filters",
+              "name": "filters",
+              "kind": "Panel",
+              "binding": "ui.filters",
+              "wp": 100,
+              "y": 7,
+              "h": 42,
+              "children": [
+                {
+                  "id": "book_filter",
+                  "name": "filter",
+                  "kind": "Text",
+                  "binding": "ui.filter",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 50,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Filter",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 0,
+                  "children": []
+                },
+                {
+                  "id": "book_reset",
+                  "name": "reset",
+                  "kind": "Text",
+                  "binding": "ui.reset",
+                  "x": 0,
+                  "y": 0,
+                  "h": 42,
+                  "wp": 50,
+                  "w": -4,
+                  "font": 14,
+                  "text": "Clear",
+                  "ink": "#E7EFF8",
+                  "align": "Center",
+                  "fill": "#192D46",
+                  "stroke": "#3D5872",
+                  "line": 1,
+                  "radius": 11,
+                  "bold": true,
+                  "states": {
+                    "Selected": {
+                      "fill": "#164844",
+                      "ink": "#90F4CF",
+                      "stroke": "#5CC6A8",
+                      "line": 1,
+                      "radius": 11
+                    }
+                  },
+                  "ax": 100,
+                  "children": []
+                }
+              ]
+            },
+            {
+              "id": "book_shortcut",
+              "name": "shortcut",
+              "kind": "Text",
+              "binding": "ui.shortcut",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Wilds Veteran   ·   20 / 25",
+              "ink": "#8DEDD0",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_section",
+              "name": "section",
+              "kind": "Text",
+              "binding": "ui.section",
+              "x": 12,
+              "y": 7,
+              "h": 29,
+              "wp": 100,
+              "w": -24,
+              "font": 16,
+              "text": "Nearly there",
+              "ink": "#FFDA91",
+              "align": "Left",
+              "bold": true,
+              "children": []
+            },
+            {
+              "id": "book_group",
+              "name": "group",
+              "kind": "Panel",
+              "binding": "ui.group",
+              "wp": 100,
+              "y": 7,
+              "h": 69,
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "children": [
+                {
+                  "id": "book_groupName",
+                  "name": "groupName",
+                  "kind": "Text",
+                  "binding": "ui.groupName",
+                  "x": 12,
+                  "y": 6,
+                  "h": 26,
+                  "wp": 100,
+                  "w": -92,
+                  "font": 15,
+                  "text": "Combat",
+                  "ink": "#FFDA91",
+                  "align": "Left",
+                  "bold": true,
+                  "children": []
+                },
+                {
+                  "id": "book_tally",
+                  "name": "tally",
+                  "kind": "Text",
+                  "binding": "ui.tally",
+                  "x": -12,
+                  "y": 6,
+                  "h": 26,
+                  "wp": 0,
+                  "w": 72,
+                  "font": 14,
+                  "text": "2 / 3",
+                  "ink": "#8DEDD0",
+                  "align": "Right",
+                  "ax": 100,
+                  "bold": true,
+                  "children": []
+                },
+                {
+                  "id": "book_next",
+                  "name": "next",
+                  "kind": "Text",
+                  "binding": "ui.next",
+                  "x": 12,
+                  "y": 31,
+                  "h": 20,
+                  "wp": 100,
+                  "w": -24,
+                  "font": 12,
+                  "text": "Next milestone",
+                  "ink": "#C5D9ED",
+                  "align": "Left",
+                  "children": []
+                },
+                {
+                  "id": "book_groupMeter",
+                  "name": "groupMeter",
+                  "kind": "Panel",
+                  "binding": "ui.groupMeter",
+                  "wp": 100,
+                  "y": 55,
+                  "h": 6,
+                  "fill": "#08192B",
+                  "radius": 3,
+                  "children": [
+                    {
+                      "id": "book_groupMeterFill",
+                      "name": "groupMeterFill",
+                      "kind": "Panel",
+                      "binding": "ui.groupMeterFill",
+                      "wp": 40,
+                      "hp": 100,
+                      "fill": "#5FDCB3",
+                      "radius": 3,
+                      "children": []
+                    }
+                  ],
+                  "x": 12,
+                  "w": -24
+                }
+              ]
+            },
+            {
+              "id": "book_goal",
+              "name": "goal",
+              "kind": "Panel",
+              "binding": "ui.goal",
+              "wp": 100,
+              "y": 7,
+              "h": 106,
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "children": [
+                {
+                  "id": "book_goalName",
+                  "name": "goalName",
+                  "kind": "Text",
+                  "binding": "ui.goalName",
+                  "x": 12,
+                  "y": 7,
+                  "h": 25,
+                  "wp": 100,
+                  "w": -24,
+                  "font": 16,
+                  "text": "Wilds Veteran",
+                  "ink": "#FFDA91",
+                  "align": "Left",
+                  "bold": true,
+                  "children": []
+                },
+                {
+                  "id": "book_goalText",
+                  "name": "goalText",
+                  "kind": "Text",
+                  "binding": "ui.goalText",
+                  "x": 12,
+                  "y": 33,
+                  "h": 22,
+                  "wp": 100,
+                  "w": -24,
+                  "font": 14,
+                  "text": "Defeat 25 enemies.",
+                  "ink": "#C5D9ED",
+                  "align": "Left",
+                  "children": []
+                },
+                {
+                  "id": "book_goalInfo",
+                  "name": "goalInfo",
+                  "kind": "Text",
+                  "binding": "ui.goalInfo",
+                  "x": 12,
+                  "y": 58,
+                  "h": 29,
+                  "wp": 100,
+                  "w": -24,
+                  "font": 13,
+                  "text": "Character   ·   20 / 25",
+                  "ink": "#8DEDD0",
+                  "align": "Left",
+                  "children": []
+                },
+                {
+                  "id": "book_goalMeter",
+                  "name": "goalMeter",
+                  "kind": "Panel",
+                  "binding": "ui.goalMeter",
+                  "wp": 100,
+                  "y": 91,
+                  "h": 6,
+                  "fill": "#08192B",
+                  "radius": 3,
+                  "children": [
+                    {
+                      "id": "book_goalMeterFill",
+                      "name": "goalMeterFill",
+                      "kind": "Panel",
+                      "binding": "ui.goalMeterFill",
+                      "wp": 40,
+                      "hp": 100,
+                      "fill": "#5FDCB3",
+                      "radius": 3,
+                      "children": []
+                    }
+                  ],
+                  "x": 12,
+                  "w": -24
+                }
+              ]
+            },
+            {
+              "id": "book_hint",
+              "name": "hint",
+              "kind": "Text",
+              "binding": "ui.hint",
+              "x": 12,
+              "y": 8,
+              "h": 34,
+              "wp": 100,
+              "w": -24,
+              "font": 14,
+              "text": "Nothing here yet.",
+              "ink": "#CFDCE9",
+              "align": "Left",
+              "children": []
+            },
+            {
+              "id": "book_goBack",
+              "name": "goBack",
+              "kind": "Text",
+              "binding": "ui.goBack",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Back",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_prize",
+              "name": "prize",
+              "kind": "Text",
+              "binding": "ui.prize",
+              "x": 0,
+              "y": 7,
+              "h": 46,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Title · The Seasoned",
+              "ink": "#FFDE94",
+              "align": "Center",
+              "fill": "#3C3425",
+              "stroke": "#927345",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_conditions",
+              "name": "conditions",
+              "kind": "Text",
+              "binding": "ui.conditions",
+              "x": 12,
+              "y": 7,
+              "h": 32,
+              "wp": 100,
+              "w": -24,
+              "font": 15,
+              "text": "Complete 3 of 4  ·  1 more",
+              "ink": "#FFDA91",
+              "align": "Left",
+              "bold": true,
+              "children": []
+            },
+            {
+              "id": "book_linkedGoal",
+              "name": "linkedGoal",
+              "kind": "Text",
+              "binding": "ui.linkedGoal",
+              "x": 0,
+              "y": 7,
+              "h": 46,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Helping Hand   ·   8 / 10   ›",
+              "ink": "#E3EFFB",
+              "align": "Left",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_component",
+              "name": "component",
+              "kind": "Text",
+              "binding": "ui.component",
+              "x": 12,
+              "y": 8,
+              "h": 31,
+              "wp": 100,
+              "w": -24,
+              "font": 14,
+              "text": "Gather 25 resources",
+              "ink": "#B9D7E8",
+              "align": "Left",
+              "children": []
+            },
+            {
+              "id": "book_pin",
+              "name": "pin",
+              "kind": "Text",
+              "binding": "ui.pin",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Track",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_equip",
+              "name": "equip",
+              "kind": "Text",
+              "binding": "ui.equip",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Equip title",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_pickTitle",
+              "name": "pickTitle",
+              "kind": "Text",
+              "binding": "ui.pickTitle",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "No title",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_discover",
+              "name": "discover",
+              "kind": "Text",
+              "binding": "ui.discover",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Find title rewards",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "book_retryBook",
+              "name": "retryBook",
+              "kind": "Text",
+              "binding": "ui.retryBook",
+              "x": 0,
+              "y": 7,
+              "h": 42,
+              "wp": 100,
+              "w": 0,
+              "font": 14,
+              "text": "Refresh",
+              "ink": "#E7EFF8",
+              "align": "Center",
+              "fill": "#192D46",
+              "stroke": "#3D5872",
+              "line": 1,
+              "radius": 11,
+              "bold": true,
+              "states": {
+                "Selected": {
+                  "fill": "#164844",
+                  "ink": "#90F4CF",
+                  "stroke": "#5CC6A8",
+                  "line": 1,
+                  "radius": 11
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "bk_ui11Body",
+              "name": "category",
+              "kind": "Text",
+              "binding": "ui.category",
+              "x": 4,
+              "wp": 100,
+              "w": -8,
+              "y": 8,
+              "h": 28,
+              "text": "Adventuring",
+              "font": 14,
+              "ink": "#84E1CF",
+              "bold": true,
+              "align": "Left",
+              "children": []
+            },
+            {
+              "id": "bk_ui15",
+              "name": "statistics",
+              "kind": "Panel",
+              "binding": "ui.statistics",
+              "x": 0,
+              "wp": 100,
+              "w": 0,
+              "y": 8,
+              "h": 86,
+              "fill": "#192B42",
+              "stroke": "#46617A",
+              "line": 1,
+              "radius": 12,
+              "children": [
+                {
+                  "id": "bk_ui12Body",
+                  "name": "statRow",
+                  "kind": "Text",
+                  "binding": "ui.statRow",
+                  "x": 14,
+                  "wp": 58,
+                  "w": -16,
+                  "y": 8,
+                  "h": 32,
+                  "text": "Time played",
+                  "font": 16,
+                  "ink": "#FFF3D6",
+                  "bold": true,
+                  "align": "Left",
+                  "children": []
+                },
+                {
+                  "id": "bk_ui13Body",
+                  "name": "value",
+                  "kind": "Text",
+                  "binding": "ui.value",
+                  "x": -13,
+                  "wp": 42,
+                  "w": -16,
+                  "y": 8,
+                  "h": 32,
+                  "text": "2 d  4 h  15 m",
+                  "font": 15,
+                  "ink": "#FFDC93",
+                  "bold": true,
+                  "align": "Right",
+                  "ax": 100,
+                  "children": []
+                },
+                {
+                  "id": "bk_ui14Body",
+                  "name": "statDetail",
+                  "kind": "Text",
+                  "binding": "ui.statDetail",
+                  "x": 14,
+                  "wp": 100,
+                  "w": -28,
+                  "y": 42,
+                  "h": 34,
+                  "text": "Active time in the world with this adventurer.",
+                  "font": 13,
+                  "ink": "#BCCFE2",
+                  "bold": false,
+                  "align": "Left",
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }

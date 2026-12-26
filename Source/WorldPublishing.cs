@@ -196,6 +196,12 @@ public partial class MainWindow
                     notice="\nThis publishes the entire initial achievement catalogue. Rolling back this release will disable all entries in that catalogue.";
                 if(undo && awardChange.After.EnumerateArray().All(row=>!row.GetProperty("enabled").GetBoolean()))
                     notice="\nWarning — this rollback disables every achievement in the published catalogue.";
+                var historical=awardChange.After.EnumerateArray().Count(a=>
+                    a.TryGetProperty("enabled",out var enabled) && enabled.GetBoolean() &&
+                    (a.TryGetProperty("gold",out var gold) && gold.GetInt64()>0 ||
+                     a.TryGetProperty("itemId",out var item) && !string.IsNullOrEmpty(item.GetString())) &&
+                    (!a.TryGetProperty("mailOnFirstSync",out var sync) || sync.ValueKind!=System.Text.Json.JsonValueKind.False));
+                if(historical>0)notice+="\n"+historical+" achievements allow mail for past progress on first sync. Recipient counts are unavailable.";
             }
             var heading=Text((undo?"Rollback":"Publish")+"   ·   "+portal.Host+"   ·   "+preview.Revision+
                 "\n"+preview.Note+"\nThis changes live content for all players. Previous rewards and player progress are kept."+notice+artNotice,15,true);

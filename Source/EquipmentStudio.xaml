@@ -1,25 +1,25 @@
 <Window x:Class="IRLMMO.GameEditor.EquipmentStudio"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:local="clr-namespace:IRLMMO.GameEditor"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:theme="clr-namespace:IRLMMO" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="Equipment • Visual effects and colours" Width="1060" Height="770" MinWidth="800" MinHeight="590"
- WindowStartupLocation="CenterOwner" Background="#F1F4F8" Foreground="#1A3149" FontFamily="Segoe UI" FontSize="14">
+ WindowStartupLocation="CenterOwner" Background="{x:Static theme:WebsiteTheme.Panel}" Foreground="#FFDF98" FontFamily="Segoe UI" FontSize="14">
  <Window.Resources>
-  <Style TargetType="Button">
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
    <Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="12,6"/>
-   <Setter Property="Background" Value="#F0F5FA"/><Setter Property="BorderBrush" Value="#CAD7E4"/>
-   <Setter Property="Foreground" Value="#163551"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Background" Value="{x:Static theme:WebsiteTheme.Panel}"/><Setter Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}"/>
+   <Setter Property="Foreground" Value="#FFDF98"/><Setter Property="Cursor" Value="Hand"/>
   </Style>
-  <Style TargetType="ComboBox"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="7,5"/></Style>
-  <Style TargetType="TextBox"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="6,5"/></Style>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="7,5"/></Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Margin" Value="3"/><Setter Property="Padding" Value="6,5"/></Style>
   <Style TargetType="Slider"><Setter Property="Minimum" Value="0"/><Setter Property="Maximum" Value="100"/>
     <Setter Property="IsSnapToTickEnabled" Value="True"/><Setter Property="Margin" Value="0,6,0,8"/></Style>
-  <Style TargetType="TextBlock" x:Key="sub"><Setter Property="Foreground" Value="#556D82"/>
+  <Style TargetType="TextBlock" x:Key="sub"><Setter Property="Foreground" Value="#BFCDE4"/>
    <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="13"/></Style>
   <Style TargetType="TextBlock" x:Key="title"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/>
    <Setter Property="Margin" Value="0,8,0,6"/></Style>
  </Window.Resources>
- <DockPanel Margin="18" Background="#F1F4F8">
+ <DockPanel Margin="18" Background="{x:Static theme:WebsiteTheme.Panel}">
   <DockPanel DockPanel.Dock="Top" Margin="2,0,0,14">
    <Button DockPanel.Dock="Right" Content="Sandbox" Click="Sandbox"/>
    <Button DockPanel.Dock="Right" Content="Restore original" Click="Reset"/>
@@ -28,13 +28,13 @@
   <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
     <Button IsCancel="True" Content="Cancel"/>
-    <Button x:Name="Confirm" Background="#135994" Foreground="White" BorderBrush="#135994" Content="Apply to item" Click="Accept"/>
+    <Button x:Name="Confirm" Background="{x:Static theme:WebsiteTheme.Card}" Foreground="White" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" Content="Apply to item" Click="Accept"/>
    </StackPanel>
    <TextBlock x:Name="Message" VerticalAlignment="Center" Margin="4,0,10,0" Style="{StaticResource sub}"/>
   </DockPanel>
   <Grid>
    <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*" MinWidth="335"/></Grid.ColumnDefinitions>
-   <Border Background="#16273A" CornerRadius="9" Padding="14">
+   <Border Background="{x:Static theme:WebsiteTheme.Card}" CornerRadius="9" Padding="14">
     <DockPanel>
      <DockPanel DockPanel.Dock="Top">
       <Button DockPanel.Dock="Right" Content="Turn" Click="Turn"/>
@@ -49,7 +49,7 @@
       <Slider x:Name="TimeBar" Minimum="0" Maximum="6000" TickFrequency="1" ValueChanged="Seek" ToolTip="Scrub six seconds of looping animation"/>
      </DockPanel>
      <TextBlock DockPanel.Dock="Bottom" x:Name="Playback" Foreground="#ACCBDF" TextWrapping="Wrap" FontSize="12" Margin="4,8,4,0"/>
-     <Border DockPanel.Dock="Bottom" Background="#223B54" CornerRadius="6" Padding="12">
+     <Border DockPanel.Dock="Bottom" Background="{x:Static theme:WebsiteTheme.Control}" CornerRadius="6" Padding="12">
       <DockPanel>
        <Image DockPanel.Dock="Left" x:Name="Isolated" Width="100" Height="92" Margin="0,0,14,0"/>
        <StackPanel VerticalAlignment="Center">
@@ -81,7 +81,7 @@
      </Grid>
     </DockPanel>
    </Border>
-   <Border Grid.Column="2" Background="White" CornerRadius="9" Padding="14,6,8,10">
+   <Border Grid.Column="2" Background="{x:Static theme:WebsiteTheme.Card}" CornerRadius="9" Padding="14,6,8,10">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
      <StackPanel Margin="0,0,9,0">
       <TextBlock Style="{StaticResource title}" Text="Appearance presets"/>
@@ -100,8 +100,8 @@
         <StackPanel Margin="4">
       <TextBlock Style="{StaticResource title}" Text="Layer tint"/>
       <UniformGrid Columns="2">
-       <Button x:Name="Primary" Click="ChoosePrimary"><StackPanel Orientation="Horizontal"><Border x:Name="MainSwatch" Width="18" Height="18" BorderBrush="Gray" BorderThickness="1" Margin="0,0,6,0"/><TextBlock Text="Main"/></StackPanel></Button>
-       <Button x:Name="Secondary" Click="ChooseSecondary"><StackPanel Orientation="Horizontal"><Border x:Name="AccentSwatch" Width="18" Height="18" BorderBrush="Gray" BorderThickness="1" Margin="0,0,6,0"/><TextBlock x:Name="AccentName"/></StackPanel></Button>
+       <Button x:Name="Primary" Click="ChoosePrimary"><StackPanel Orientation="Horizontal"><Border x:Name="MainSwatch" Width="18" Height="18" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" BorderThickness="1" Margin="0,0,6,0"/><TextBlock Text="Main"/></StackPanel></Button>
+       <Button x:Name="Secondary" Click="ChooseSecondary"><StackPanel Orientation="Horizontal"><Border x:Name="AccentSwatch" Width="18" Height="18" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" BorderThickness="1" Margin="0,0,6,0"/><TextBlock x:Name="AccentName"/></StackPanel></Button>
       </UniformGrid>
       <local:ColourPicker x:Name="TintPicker"/>
       <WrapPanel x:Name="Palette" Margin="0,4"/>

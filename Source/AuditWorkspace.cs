@@ -137,12 +137,12 @@ public partial class MainWindow
             if(group!=null)view.Category.SelectedItem=group;
         }
         if(!dashboard)return view;
-        var panel=new DockPanel{Background=Brush("#F2F5FA")};
+        var panel=new DockPanel{Background = WebsiteTheme.Panel};
         var totals=new UniformGrid{Rows=1,Margin=new Thickness(8,4,8,4)};
         DockPanel.SetDock(totals,Dock.Top);panel.Children.Add(totals);panel.Children.Add(view);
         foreach(var name in new[]{"Unused","Active","Unassigned","Unplaced","Unreachable","Broken","Reserved","Unknown"}){
             var b=Button(name+"\n"+rows.Count(r=>r.Matches(name)).ToString("N0"),()=>Filter("All",name));
-            b.Background=Brush("#E0EDF3");b.Foreground=Brush("#193A50");b.BorderBrush=Brush("#B3C9D4");b.Margin=new Thickness(2);b.Padding=new Thickness(2,6,2,6);
+            b.Background = WebsiteTheme.Card;b.Foreground = WebsiteTheme.Solid(0xE6EDF9);b.BorderBrush = WebsiteTheme.Gold;b.Margin=new Thickness(2);b.Padding=new Thickness(2,6,2,6);
             b.ToolTip=name switch{
                 "Unused"=>"Includes available art, unused definitions, unassigned, unplaced and unreachable entries.",
                 "Unknown"=>"Known data is insufficient. Check server references before reusing.",

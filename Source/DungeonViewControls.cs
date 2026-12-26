@@ -13,14 +13,14 @@ public partial class MainWindow
         private FrameworkElement BuildMapView()
         {
             var view = new DockPanel();
-            var controls = new WrapPanel { Background = Brush("#D9E4EC") };
+            var controls = new WrapPanel { Background = WebsiteTheme.Card };
             var zoomOut = MapControl("−", "Zoom out", () => canvas.Zoom(-1));
             var zoomIn = MapControl("+", "Zoom in", () => canvas.Zoom(1));
             var fit = MapControl("Fit map", "Fit map", canvas.Fit);
             var scale = new TextBlock
             {
                 VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(3, 0, 8, 0),
-                Foreground = Brush("#344D62"), TextWrapping = TextWrapping.NoWrap
+                Foreground = WebsiteTheme.Solid(0xE6EDF9), TextWrapping = TextWrapping.NoWrap
             };
             controls.Children.Add(zoomOut);
             controls.Children.Add(scale);
@@ -146,13 +146,13 @@ public partial class MainWindow
 
             RenderOptions.SetBitmapScalingMode(tilePreview, BitmapScalingMode.NearestNeighbor);
             AutomationProperties.SetName(tilePreview, "Selected tile preview");
-            var selectedFrame = new DockPanel { Margin = new Thickness(0, 6, 0, 0), Background = Brush("#22303C") };
+            var selectedFrame = new DockPanel { Margin = new Thickness(0, 6, 0, 0), Background = WebsiteTheme.Card };
             tilePreview.Margin = new Thickness(4, 4, 8, 4);
             DockPanel.SetDock(tilePreview, Dock.Left);
             selectedFrame.Children.Add(tilePreview);
             var selection = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 2, 4, 2) };
             selection.Children.Add(tileDetails);
-            animateEffects.Foreground = Brush("#D6E5EB");
+            animateEffects.Foreground = WebsiteTheme.Solid(0xD6E5EB);
             animateEffects.Margin = new Thickness(0, 6, 0, 0);
             selection.Children.Add(animateEffects);
             selectedFrame.Children.Add(selection);

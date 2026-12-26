@@ -96,7 +96,7 @@ public partial class MainWindow
             var body=new StackPanel{Margin=new Thickness(18)};
             foreach(var type in new[]{typeof(TextBox),typeof(ComboBox),typeof(Button),typeof(TextBlock)})body.Resources[type]=owner.FindResource(type);
             var win=new Window{Owner=owner,Title="Story page   ·   "+d.Name,Width=550,Height=Math.Min(820,SystemParameters.WorkArea.Height*.92),
-                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Brushes.White,
+                WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card,
                 Content=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}};
             TextBox Field(string name,string value,int max){
                 var box=new TextBox{Text=value,MaxLength=max};

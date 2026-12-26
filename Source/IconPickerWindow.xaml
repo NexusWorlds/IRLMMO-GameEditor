@@ -1,15 +1,15 @@
 <Window x:Class="IRLMMO.GameEditor.IconPickerWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theme="clr-namespace:IRLMMO" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Choose a game icon" Width="920" Height="680" MinWidth="710" MinHeight="470"
-        WindowStartupLocation="CenterOwner" Background="#101A28" Foreground="#E7EFF7" FontFamily="Segoe UI">
+        WindowStartupLocation="CenterOwner" Background="{x:Static theme:WebsiteTheme.Panel}" Foreground="#E7EFF7" FontFamily="Segoe UI">
     <Window.Resources>
         <Style x:Key="IconTile" TargetType="Button">
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="Cursor" Value="Hand" />
             <Setter Property="Foreground" Value="#D6E5F3" />
-            <Setter Property="Background" Value="#19283A" />
-            <Setter Property="BorderBrush" Value="#364C64" />
+            <Setter Property="Background" Value="{x:Static theme:WebsiteTheme.Card}" />
+            <Setter Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}" />
             <Setter Property="Margin" Value="4" />
             <Setter Property="Padding" Value="5" />
             <Setter Property="Height" Value="103" />
@@ -22,11 +22,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Card" Property="Background" Value="#254158" />
-                                <Setter TargetName="Card" Property="BorderBrush" Value="#78BDDE" />
+                                <Setter TargetName="Card" Property="Background" Value="{x:Static theme:WebsiteTheme.Control}" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}" />
                             </Trigger>
                             <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Card" Property="BorderBrush" Value="#78BDDE" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -34,7 +34,7 @@
             </Setter>
         </Style>
     </Window.Resources>
-    <Border Background="#101A28" Padding="22">
+    <Border Background="{x:Static theme:WebsiteTheme.Panel}" Padding="22">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -69,7 +69,7 @@
                 <ColumnDefinition />
                 <ColumnDefinition Width="174" />
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="Tiles" Background="#131F2E" BorderBrush="#354A61" BorderThickness="1" Padding="4"
+            <ListBox x:Name="Tiles" Background="{x:Static theme:WebsiteTheme.Panel}" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" BorderThickness="1" Padding="4"
                      ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
                      HorizontalContentAlignment="Stretch" AutomationProperties.Name="Matching icons"
@@ -117,7 +117,7 @@
             </ListBox>
             <TextBlock x:Name="EmptyLabel" Text="No icons match this search." HorizontalAlignment="Center" VerticalAlignment="Center"
                        Foreground="#CAD9E8" Visibility="Collapsed" IsHitTestVisible="False" />
-            <Border Grid.Column="1" Margin="12,0,0,0" Background="#19283A" BorderBrush="#364C64" BorderThickness="1"
+            <Border Grid.Column="1" Margin="12,0,0,0" Background="{x:Static theme:WebsiteTheme.Card}" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" BorderThickness="1"
                     CornerRadius="8" Padding="12">
                 <StackPanel>
                     <TextBlock Text="Selected icon" Foreground="#9FB7CA" FontWeight="SemiBold" FontSize="12" />
@@ -130,8 +130,8 @@
         <DockPanel Grid.Row="3" Margin="0,13,0,0" LastChildFill="True">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                 <Button Content="Cancel" IsCancel="True" Padding="14,6" Margin="0,0,7,0" />
-                <Button x:Name="UseButton" Content="Use icon" IsDefault="True" Click="UseClicked" Background="#93DEE2"
-                        BorderBrush="#86C2CB" FontWeight="SemiBold" Padding="16,6" IsEnabled="False" />
+                <Button x:Name="UseButton" Content="Use icon" IsDefault="True" Click="UseClicked" Background="{x:Static theme:WebsiteTheme.Control}"
+                        BorderBrush="{x:Static theme:WebsiteTheme.Gold}" FontWeight="SemiBold" Padding="16,6" IsEnabled="False" />
             </StackPanel>
             <TextBlock x:Name="CountLabel" VerticalAlignment="Center" Foreground="#B2C4D6" />
         </DockPanel>

@@ -65,8 +65,8 @@ internal partial class SeasonWorkspace
             var box=new TextBox{Text=value,MaxLength=max,TextWrapping=TextWrapping.Wrap,Padding=new Thickness(5)};
             box.TextChanged+=(_,_)=>{
                 dirty=true;
-                if(!string.IsNullOrWhiteSpace(box.Text)&&change(box.Text)){invalidFestival.Remove(box);box.Background=Brushes.White;Preview();}
-                else{box.Background=Brushes.MistyRose;invalidFestival.Add(box);}
+                if(!string.IsNullOrWhiteSpace(box.Text)&&change(box.Text)){invalidFestival.Remove(box);box.Background=WebsiteTheme.Field;Preview();}
+                else{box.Background=WebsiteTheme.Solid(0x672C3C);invalidFestival.Add(box);}
             };
             panel.Add(box);
         }

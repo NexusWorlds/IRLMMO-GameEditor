@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RollForward>LatestMajor</RollForward>
-    <Version>0.105.1</Version>
+    <Version>0.108.0</Version>
     <ApplicationIcon>IRLMMO.Editor.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

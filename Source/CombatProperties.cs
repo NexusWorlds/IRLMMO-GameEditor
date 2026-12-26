@@ -314,8 +314,8 @@ public partial class MainWindow
                 var b=Btn(tabNames[n],"Show "+tabNames[n].ToLowerInvariant()+" controls.",()=>{
                     inspectorTab=index;right.ScrollToTop();Properties();
                 });
-                b.Background=CombatCanvas.Brush(inspectorTab==n?"#11665F":"#E9F1F4");
-                b.Foreground=inspectorTab==n?Brushes.White:CombatCanvas.Brush("#173A46");
+                b.Background=inspectorTab==n?WebsiteTheme.Control:WebsiteTheme.Card;
+                b.Foreground=inspectorTab==n?Brushes.White:WebsiteTheme.Ink;
                 b.BorderThickness=new(0);b.Padding=new(4,6,4,6);tabs.Children.Add(b);
             }
             for(int i=gameStart;i<fields.Children.Count;i++){

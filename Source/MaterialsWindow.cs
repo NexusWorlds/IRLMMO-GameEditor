@@ -37,7 +37,7 @@ internal sealed class MaterialsWindow : Window
     internal MaterialsWindow(BitmapSource source,IEnumerable<MaterialSwap> original){
         Title="Material colours";Width=865;Height=680;MinWidth=670;MinHeight=550;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;rules=original.ToList();
-        var root=new DockPanel();Content=new Border{Padding=new Thickness(18),Background=new SolidColorBrush(Color.FromRgb(240,244,249)),Child=root};
+        var root=new DockPanel();Content=new Border{Padding=new Thickness(18),Background=WebsiteTheme.Panel,Child=root};
         var bar=new StackPanel{Orientation=Orientation.Horizontal};
         DockPanel.SetDock(bar,Dock.Bottom);root.Children.Add(bar);
         Button Action(string text,Action run){
@@ -53,7 +53,7 @@ internal sealed class MaterialsWindow : Window
         var caption=new TextBlock();
         var hint=new TextBlock{Text="Click a material in the original image. Choose its new colour, then adjust the range to include shadows and highlights. Up to eight colours.",TextWrapping=TextWrapping.Wrap};
         foreach(var control in new UIElement[]{hint,list,caption,tolerance,picker})tools.Children.Add(control);
-        var pair=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Background=new SolidColorBrush(Color.FromRgb(27,47,66))};
+        var pair=new System.Windows.Controls.Primitives.UniformGrid{Columns=2,Background=WebsiteTheme.Card};
         root.Children.Add(pair);
         var before=new Image{Source=source,Cursor=System.Windows.Input.Cursors.Cross};
         var after=new Image();

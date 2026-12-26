@@ -123,7 +123,7 @@ internal sealed class VariationWindow:Window
         string prefix=key.Split('.')[0]+".custom.";
         Title="New creature variation";Width=975;Height=805;MinWidth=760;MinHeight=600;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
-        var root=new DockPanel();Content=new Border{Padding=new Thickness(16),Background=new SolidColorBrush(Color.FromRgb(240,244,249)),Child=root};
+        var root=new DockPanel();Content=new Border{Padding=new Thickness(16),Background=WebsiteTheme.Panel,Child=root};
         var right=new StackPanel();
         var scroll=new ScrollViewer{Content=right,Width=360,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         DockPanel.SetDock(scroll,System.Windows.Controls.Dock.Right);root.Children.Add(scroll);
@@ -146,7 +146,7 @@ internal sealed class VariationWindow:Window
         Dock(status,System.Windows.Controls.Dock.Bottom);
         var bar=new System.Windows.Controls.Primitives.UniformGrid{Columns=3};Dock(bar,System.Windows.Controls.Dock.Bottom);
         Dock(size,System.Windows.Controls.Dock.Bottom);Dock(scaleText,System.Windows.Controls.Dock.Bottom);
-        left.Children.Add(new Border{Background=new SolidColorBrush(Color.FromRgb(21,35,54)),CornerRadius=new CornerRadius(9),Child=actor,ClipToBounds=true});
+        left.Children.Add(new Border{Background=WebsiteTheme.Card,CornerRadius=new CornerRadius(9),Child=actor,ClipToBounds=true});
         void Resize(){actor.Scale=size.Value/180;scaleText.Text=$"Size   {size.Value:0}%";actor.InvalidateVisual();}
         Resize();size.ValueChanged+=(_,_)=>Resize();
         var effects=new EffectControls(false);

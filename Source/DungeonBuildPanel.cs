@@ -115,7 +115,7 @@ public partial class MainWindow
             {
                 button.FontWeight=kind==tool ? FontWeights.Bold : FontWeights.Normal;
                 button.Background=kind==tool ? Brush("#A8E5D6") : Brush("#F5F8FA");
-                button.Foreground=Brush("#18344A");
+                button.Foreground = WebsiteTheme.Solid(0xE6EDF9);
             }
             wallFields.Visibility=buildPage is Tool.Room or Tool.Corridor ? Visibility.Visible : Visibility.Collapsed;
             roomFields.Visibility=buildPage==Tool.Room ? Visibility.Visible : Visibility.Collapsed;

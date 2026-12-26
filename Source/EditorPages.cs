@@ -74,7 +74,7 @@ public partial class MainWindow
             fields.Children.Add(AppearancePicker(tint.Label, selector));
         }
 
-        var stage = new Grid { MinHeight = 260, ClipToBounds = true, Background = Brush("#E8EFF0") };
+        var stage = new Grid { MinHeight = 260, ClipToBounds = true, Background = WebsiteTheme.Card };
         var image = new Image { Margin = new Thickness(16), Stretch = Stretch.Uniform, MaxHeight = 335 };
         var message = Hint("");
         message.HorizontalAlignment = HorizontalAlignment.Center;
@@ -502,7 +502,7 @@ public partial class MainWindow
         var tabs = new TabControl
         {
             BorderThickness = new Thickness(0), Padding = new Thickness(0),
-            Background = Brush("#F2F5FA")
+            Background = WebsiteTheme.Panel
         };
         foreach (var section in sections)
             tabs.Items.Add(new TabItem { Header = section.Title, Content = section.Content, Padding = new Thickness(16, 8, 16, 8) });
@@ -569,8 +569,8 @@ public partial class MainWindow
         {
             ItemsSource = data, AutoGenerateColumns = false, CanUserAddRows = false, CanUserDeleteRows = false,
             SelectionMode = DataGridSelectionMode.Single, GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
-            HorizontalGridLinesBrush = Brush("#D9E4ED"), AlternatingRowBackground = Brush("#F2F6FA"),
-            BorderBrush = Brush("#C5D0DA"), Background = Brushes.White,
+            HorizontalGridLinesBrush = WebsiteTheme.Solid(0x384664), AlternatingRowBackground = WebsiteTheme.Card,
+            BorderBrush = WebsiteTheme.Gold, Background = WebsiteTheme.Card,
             MinHeight = 64, MaxHeight = 240, RowHeight = 29, HeadersVisibility = DataGridHeadersVisibility.Column
         };
         foreach (var column in columns)

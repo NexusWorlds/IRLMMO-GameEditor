@@ -169,7 +169,7 @@ public partial class MainWindow
                 if(canvas.Clean || e.Data.GetData(typeof(LayoutPart)) is not LayoutPart p || !items.ContainsKey(p) ||
                     TreeRow(e.OriginalSource) is not {} row || row.Tag==p)return;
                 int zone=Zone(row,e);hover=row;
-                row.BorderBrush=CombatCanvas.Brush("#008A91");
+                row.BorderBrush = WebsiteTheme.Gold;
                 row.BorderThickness=zone==0?new(2):new(0,zone<0?2:0,0,zone>0?2:0);
                 e.Effects=DragDropEffects.Move;
                 Status(zone==0?"Drop inside "+((LayoutPart)row.Tag).Name:zone<0?"Drop before layer":"Drop after layer");

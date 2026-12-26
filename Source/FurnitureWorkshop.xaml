@@ -1,11 +1,11 @@
-<UserControl x:Class="IRLMMO.GameEditor.FurnitureWorkshop" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:IRLMMO.GameEditor" Background="#F2F6F8" Foreground="#1A3246">
+<UserControl x:Class="IRLMMO.GameEditor.FurnitureWorkshop" x:ClassModifier="internal" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:theme="clr-namespace:IRLMMO" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:IRLMMO.GameEditor" Background="{x:Static theme:WebsiteTheme.Panel}" Foreground="#E6EDF9">
  <UserControl.Resources>
-  <Style TargetType="Button"><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="2"/><Setter Property="Background" Value="White"/><Setter Property="Foreground" Value="#18354A"/><Setter Property="BorderBrush" Value="#BBCBD5"/></Style>
-  <Style TargetType="TextBox"><Setter Property="Padding" Value="5,4"/><Setter Property="Margin" Value="2"/><Setter Property="BorderBrush" Value="#B4C8D4"/></Style>
-  <Style TargetType="ComboBox"><Setter Property="Margin" Value="2"/><Setter Property="Padding" Value="5,4"/></Style>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Padding" Value="8,5"/><Setter Property="Margin" Value="2"/><Setter Property="Background" Value="{x:Static theme:WebsiteTheme.Card}"/><Setter Property="Foreground" Value="#E6EDF9"/><Setter Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}"/></Style>
+  <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Padding" Value="5,4"/><Setter Property="Margin" Value="2"/><Setter Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}"/></Style>
+  <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Margin" Value="2"/><Setter Property="Padding" Value="5,4"/></Style>
   <Style TargetType="TabItem"><Setter Property="Padding" Value="8,7"/></Style>
-  <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Margin" Value="3,8,3,3"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#365164"/></Style>
-  <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="#17665E"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#13594F"/></Style>
+  <Style x:Key="Caption" TargetType="TextBlock"><Setter Property="Margin" Value="3,8,3,3"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#E6EDF9"/></Style>
+  <Style x:Key="Accent" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{x:Static theme:WebsiteTheme.Card}"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="{x:Static theme:WebsiteTheme.Gold}"/></Style>
  </UserControl.Resources>
  <DockPanel Margin="7">
   <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,7">
@@ -17,7 +17,7 @@
    <Button Content="Stage client art…" Click="Stage" ToolTip="Update the permanent interiors pack sources used by Android and Windows. Review before publishing."/>
    <Button Content="Export server…" Click="Export"/>
   </WrapPanel>
-  <Border DockPanel.Dock="Bottom" Padding="8" Background="#DEEEEB" Margin="0,6,0,0"><TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="#12544B" /></Border>
+  <Border DockPanel.Dock="Bottom" Padding="8" Background="{x:Static theme:WebsiteTheme.Card}" Margin="0,6,0,0"><TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="#8FE7D9" /></Border>
   <Grid>
    <Grid.ColumnDefinitions><ColumnDefinition Width="196"/><ColumnDefinition Width="*"/><ColumnDefinition Width="254"/></Grid.ColumnDefinitions>
    <DockPanel Margin="0,0,6,0">
@@ -27,7 +27,7 @@
     </DockPanel>
     <Grid DockPanel.Dock="Top">
      <TextBox x:Name="Search" ToolTip="Search by name, category, collection or ID" AutomationProperties.Name="Search furniture" TextChanged="Filter"/>
-     <TextBlock Text="Search furniture" Foreground="#63788A" Margin="9,0" VerticalAlignment="Center" IsHitTestVisible="False">
+     <TextBlock Text="Search furniture" Foreground="#BFCDE4" Margin="9,0" VerticalAlignment="Center" IsHitTestVisible="False">
       <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
      </TextBlock>
     </Grid>
@@ -35,16 +35,16 @@
     <ComboBox DockPanel.Dock="Top" x:Name="Group" ToolTip="Collection" SelectionChanged="Filter"/>
     <ComboBox DockPanel.Dock="Top" x:Name="LocationFilter" ToolTip="Property and environment" SelectionChanged="Filter"/>
     <ComboBox DockPanel.Dock="Top" x:Name="FeatureFilter" ToolTip="Features and room placement" SelectionChanged="Filter" Margin="2,2,2,6"/>
-    <ListBox x:Name="Library" SelectionChanged="Choose" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="AddRow" BorderBrush="#C8D5DF" Background="White">
+    <ListBox x:Name="Library" SelectionChanged="Choose" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="AddRow" BorderBrush="{x:Static theme:WebsiteTheme.Gold}" Background="{x:Static theme:WebsiteTheme.Card}">
      <ListBox.ItemTemplate>
       <DataTemplate>
        <Grid Margin="2,3">
         <Grid.ColumnDefinitions><ColumnDefinition Width="48"/><ColumnDefinition Width="107"/></Grid.ColumnDefinitions>
         <Image Width="44" Height="48" Source="{Binding Thumb}" Stretch="Uniform"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="4,0,0,0">
-         <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12" Foreground="#193145"/>
-         <TextBlock Text="{Binding Piece.Category}" TextTrimming="CharacterEllipsis" FontSize="11" Foreground="#17665E"/>
-         <TextBlock Text="{Binding Size}" FontSize="11" Foreground="#537287"/>
+         <TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold" FontSize="12" Foreground="#E6EDF9"/>
+         <TextBlock Text="{Binding Piece.Category}" TextTrimming="CharacterEllipsis" FontSize="11" Foreground="#8FE7D9"/>
+         <TextBlock Text="{Binding Size}" FontSize="11" Foreground="#BFCDE4"/>
         </StackPanel>
        </Grid>
       </DataTemplate>
@@ -59,7 +59,7 @@
      <CheckBox x:Name="Lines" Content="Grid" VerticalAlignment="Center" Margin="3" Click="Guides"/>
      <CheckBox x:Name="Outline" Content="Footprints" IsChecked="True" VerticalAlignment="Center" Margin="3" Click="Guides"/>
     </WrapPanel>
-    <TextBlock DockPanel.Dock="Bottom" Text="Drag a piece to move it. Drag the room to pan. Scroll to zoom. Double-click a design to add it." Foreground="#476376" TextWrapping="Wrap" Margin="4,5" FontSize="12"/>
+    <TextBlock DockPanel.Dock="Bottom" Text="Drag a piece to move it. Drag the room to pan. Scroll to zoom. Double-click a design to add it." Foreground="#BFCDE4" TextWrapping="Wrap" Margin="4,5" FontSize="12"/>
     <WrapPanel DockPanel.Dock="Bottom" Margin="0,3,0,0">
      <Button Content="Place copy" Click="Add" Style="{StaticResource Accent}"/>
      <Button x:Name="PreviousTurn" Content="↶" Tag="-15" Click="Rotate" ToolTip="Previous wall, previous facing or −15°"/>
@@ -75,11 +75,11 @@
      <Button Content="Pick up" Click="Pickup"/>
      <Button Content="Clear room" Click="Clear"/>
     </WrapPanel>
-    <Border DockPanel.Dock="Bottom" Background="#20384C" Padding="9,6"><TextBlock x:Name="Assessment" Foreground="#B7F9E2" TextWrapping="Wrap" FontSize="12"/></Border>
+    <Border DockPanel.Dock="Bottom" Background="{x:Static theme:WebsiteTheme.Control}" Padding="9,6"><TextBlock x:Name="Assessment" Foreground="#B7F9E2" TextWrapping="Wrap" FontSize="12"/></Border>
     <local:FurnitureRoom x:Name="Scene" ClipToBounds="True" Cursor="Hand" Focusable="True" KeyDown="FineKey"/>
    </DockPanel>
    <DockPanel Grid.Column="2" Margin="7,0,0,0">
-    <Grid DockPanel.Dock="Top" Background="#1F3549" Height="118" ClipToBounds="True">
+    <Grid DockPanel.Dock="Top" Background="{x:Static theme:WebsiteTheme.Card}" Height="118" ClipToBounds="True">
      <Ellipse x:Name="LightPreview" Width="164" Height="164" Margin="0,-23" IsHitTestVisible="False"/>
      <Border Padding="6">
      <Image x:Name="Icon" Stretch="Uniform" MouseLeftButtonDown="Sample" Cursor="Cross" ToolTip="Click a colour to select it in the Colours tab"/>
@@ -130,8 +130,8 @@
       <ComboBox x:Name="Glow"/>
       <StackPanel x:Name="Strength" Margin="0,8,0,0">
        <DockPanel Margin="3,4">
-        <TextBlock DockPanel.Dock="Right" x:Name="BrightnessValue" Foreground="#17665E" FontWeight="Bold"/>
-        <TextBlock Text="Brightness" Foreground="#365164" FontWeight="SemiBold"/>
+        <TextBlock DockPanel.Dock="Right" x:Name="BrightnessValue" Foreground="#8FE7D9" FontWeight="Bold"/>
+        <TextBlock Text="Brightness" Foreground="#E6EDF9" FontWeight="SemiBold"/>
        </DockPanel>
        <Slider x:Name="Brightness" Minimum="0" Maximum="200" Value="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="1,5" AutomationProperties.Name="Light brightness percent"/>
        <UniformGrid Columns="4" Margin="0,3">
@@ -141,8 +141,8 @@
         <Button Content="200%" Tag="200" Click="PresetLight" Padding="1,5"/>
        </UniformGrid>
       </StackPanel>
-      <TextBlock Text="Choose a glow to light the area around this design. All copies share the same brightness." TextWrapping="Wrap" Margin="4,12" Foreground="#476376"/>
-      <TextBlock Text="Off hides the glow. The painted artwork stays visible." TextWrapping="Wrap" Margin="4,0" Foreground="#476376"/>
+      <TextBlock Text="Choose a glow to light the area around this design. All copies share the same brightness." TextWrapping="Wrap" Margin="4,12" Foreground="#BFCDE4"/>
+      <TextBlock Text="Off hides the glow. The painted artwork stays visible." TextWrapping="Wrap" Margin="4,0" Foreground="#BFCDE4"/>
      </StackPanel></ScrollViewer></TabItem>
      <TabItem Header="Rules"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="5" x:Name="Rules">
       <TextBlock Style="{StaticResource Caption}" Text="ID after item.home.furniture."/><TextBox x:Name="Key" MaxLength="75"/>
@@ -173,13 +173,13 @@
       <CheckBox x:Name="Magnet" Content="Snap within 12 cm of a surface" Margin="3"/>
       <CheckBox x:Name="Supports" Content="Supports decorations" Margin="3"/>
       <StackPanel x:Name="ShelfBox">
-       <TextBlock Text="Drag a rectangle on the artwork to mark the usable surface." TextWrapping="Wrap" Margin="3,4" Foreground="#365164"/>
-       <Canvas Width="212" Height="144" x:Name="SurfaceArea" Background="#233B50" Cursor="Cross" ClipToBounds="True" MouseLeftButtonDown="ShelfDown" MouseMove="ShelfMove" MouseLeftButtonUp="ShelfUp">
+       <TextBlock Text="Drag a rectangle on the artwork to mark the usable surface." TextWrapping="Wrap" Margin="3,4" Foreground="#E6EDF9"/>
+       <Canvas Width="212" Height="144" x:Name="SurfaceArea" Background="{x:Static theme:WebsiteTheme.Card}" Cursor="Cross" ClipToBounds="True" MouseLeftButtonDown="ShelfDown" MouseMove="ShelfMove" MouseLeftButtonUp="ShelfUp">
         <Image x:Name="SurfaceImage" Stretch="Fill"/>
         <Rectangle x:Name="SurfaceRect" Stroke="#71FFDC" StrokeThickness="2" Fill="#3824DDBA" IsHitTestVisible="False"/>
        </Canvas>
       </StackPanel>
-      <TextBlock x:Name="PositionHelp" TextWrapping="Wrap" Margin="3,6" Foreground="#31526A"/>
+      <TextBlock x:Name="PositionHelp" TextWrapping="Wrap" Margin="3,6" Foreground="#E6EDF9"/>
      </StackPanel></ScrollViewer></TabItem>
     </TabControl>
    </DockPanel>

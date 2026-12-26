@@ -141,12 +141,12 @@ public partial class MainWindow
             if(list.SelectedItem is not Delivery r)return;
             centre.Route();body.Children.Clear();
             string destination=active==packRoutes?"CLIENT PACKS   /   .irlpak":active==mapRoutes?"DIRECT TO SERVER   /   Dungeon testing":"MANUAL   /   Integration & backups";
-            body.Children.Add(new TextBlock{Text=destination,FontWeight=FontWeights.Bold,Foreground=Brush(active==packRoutes?"#24588D":active==mapRoutes?"#126724":"#854A0A")});
+            body.Children.Add(new TextBlock{Text=destination,FontWeight=FontWeights.Bold,Foreground=Brush(active==packRoutes?"#A3CEFF":active==mapRoutes?"#91EDAE":"#FFCF85")});
             body.Children.Add(new TextBlock{Text=r.Name,FontSize=21,FontWeight=FontWeights.Bold,TextWrapping=TextWrapping.Wrap});
             body.Children.Add(Hint(r.File));
             foreach(var (label,value) in new[]{("Android",r.Android),("Windows",r.Windows),("Server",r.Server)})
-                body.Children.Add(new Border{Background=Brush(value==unchanged?"#EEF2F5":"#E0F3EF"),CornerRadius=new(6),Margin=new(0,6,0,0),Padding=new(12),
-                    Child=new TextBlock{Foreground=Brush("#143D47"),Text=label+"     "+value,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap}});
+                body.Children.Add(new Border{Background=value==unchanged?WebsiteTheme.Card:WebsiteTheme.Control,CornerRadius=new(6),Margin=new(0,6,0,0),Padding=new(12),
+                    Child=new TextBlock{Foreground = WebsiteTheme.Solid(0xE6EDF9),Text=label+"     "+value,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap}});
             body.Children.Add(Label("Apply"));body.Children.Add(Hint(r.Steps));
             body.Children.Add(Label("Verify"));body.Children.Add(Hint(r.Verify));
             if(r.Run!=null)body.Children.Add(Buttons(ExplainRelease(Button(r.ActionName,r.Run),r.ActionName,r.Steps)));

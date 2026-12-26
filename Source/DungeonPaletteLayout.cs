@@ -90,7 +90,7 @@ public partial class MainWindow
             var fittedSize = FitAtlasTile(asset, new Size(window.MaxWidth - 36, window.MaxHeight - 108));
             var picker = new ListBox
             {
-                SelectionMode = SelectionMode.Extended, ItemsPanel = FramePanel(false, asset.Rows, fittedSize), Background = Brush("#22303C"),
+                SelectionMode = SelectionMode.Extended, ItemsPanel = FramePanel(false, asset.Rows, fittedSize), Background = WebsiteTheme.Card,
                 ItemsSource = visibleFrames.Order().Select(index => FrameItem(asset, index, fittedSize)).ToArray()
             };
             AutomationProperties.SetName(picker, "Full tileset");

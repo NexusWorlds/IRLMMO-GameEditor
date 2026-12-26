@@ -25,7 +25,7 @@ internal sealed class LookSandbox:Window
         var layers=catalogue.Where(l=>l.Equipment).ToArray();
         var main=initial??layers.First(l=>l.Style==1000 && l.Key=="gearRightStyle");
         var engine=new GearMotion(android,main,pack,wide:true);
-        var root=new DockPanel{LastChildFill=true,Background=new SolidColorBrush(Color.FromRgb(240,244,249))};
+        var root=new DockPanel{LastChildFill=true,Background=WebsiteTheme.Panel};
         Content=new Border{Padding=new Thickness(16),Background=root.Background,Child=root};
         var form=new StackPanel();
         var settings=new ScrollViewer{Content=form,Width=305,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Margin=new Thickness(0,0,14,0)};

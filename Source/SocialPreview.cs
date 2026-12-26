@@ -2,16 +2,17 @@ namespace IRLMMO.GameEditor;
 
 internal sealed class SocialPreview
 {
-    internal static readonly string[] Views=["Friends","Friend requests","Private messages","Safety","Party roster","Invitations","Party voice","Find player","Player actions","Report problem","Party member","Confirm action","Social menu"];
-    internal static readonly string[] Examples=[..Views,"No party","Voice connected","Search by code","Report details","Nearby player","Assistant","No friends","Search result","Party tether","Offline member","Member without leadership"];
+    internal static readonly string[] Views=["Friends","Friend requests","Private messages","Safety","Party roster","Invitations","Party voice","Find player","Player actions","Report problem","Party member","Confirm action","Social menu","Discord friends"];
+    internal static readonly string[] Examples=[..Views.Take(13),"No party","Voice connected","Search by code","Report details","Nearby player","Assistant","No friends","Search result","Party tether","Offline member","Member without leadership","Discord friends"];
     static readonly string[] Names=["Alden","Briar","Elowen","Fenn","Kael","Mira","Thorn","Sylvie"];
     static readonly string[] Classes=["Warrior","Hunter","Priest","Bard","Mage","Paladin","Warlock","Chloromancer"];
     static readonly string[] Reasons=["Harassment","Hate or abuse","Sexual content","Threat or violence","Spam or scam","Impersonation","Inappropriate name","Cheating or exploit","Unsafe location","Other"];
     internal int Page,Index,Reason,Return=8;
     internal string Operation="Remove",Feedback="";
+    internal int VoiceLevel=100;
     internal bool Muted,Deaf,Joined,PendingCancelled,InviteDone;
     internal readonly HashSet<int> Responded=[];
-    internal string Scene=>Views[Page switch{13 or 21=>4,22 or 23=>10,14=>6,15 or 20=>7,16=>9,17=>8,18=>10,19=>0,_=>Page}];
+    internal string Scene=>Views[Page switch{24=>13,13 or 21=>4,22 or 23=>10,14=>6,15 or 20=>7,16=>9,17=>8,18=>10,19=>0,_=>Page}];
     readonly Dictionary<string,string> values=[];
     readonly Dictionary<string,double> bars=[];
     string selected="";
@@ -48,8 +49,16 @@ internal sealed class SocialPreview
             selected=page switch{5=>"invites",6 or 14=>"voice",_=>"roster"};
         }else put("back",page switch{10 or 18 or 22 or 23=>"Back to roster",11=>"Cancel",9 or 16=>"Back to safety",17=>"Close",_=>"Back to friends"});
         switch(page){
+            case 24:
+                put("subtitle","Linked account · 2 friends");
+                put("discordNote","Invite friends or respond to a party request.");
+                put("discordOption.0","Share linked activity");
+                put("discordOption.1","Host a party on Discord");
+                put("discordOption.2","Mira   ·   Playing IRLMMO");
+                put("discordOption.3","Briar   ·   Online");
+                break;
             case 0:case 19:
-                put("add","+  Add a friend");put("friendsCount",page==19?"FRIENDS   ·   0":"FRIENDS   ·   6");
+                put("add","+  Add a friend");put("discordFriends","Discord friends & invites");put("friendsCount",page==19?"FRIENDS   ·   0":"FRIENDS   ·   6");
                 if(page==19)put("empty","Find your first friend by name or social code.");
                 else for(int i=0;i<6;i++)row("friend",i,Names[i],Classes[i]+"    ·    Level "+(50-i),i);
                 break;
@@ -82,7 +91,9 @@ internal sealed class SocialPreview
             case 6:case 14:
                 Joined=page==14;
                 put("voiceState",Joined?"Connected to party voice":"Join voice to speak with your party.");
-                if(Joined){put("muteVoice",Muted?"Unmute":"Mute");put("deafen",Deaf?"Undeafen":"Deafen");put("talk","Hold to talk");put("leaveVoice","Leave voice");}
+                if(Joined){put("muteVoice",Muted?"Unmute":"Mute");put("deafen",Deaf?"Undeafen":"Deafen");if(!Muted&&!Deaf)put("talk","Hold to talk");put("leaveVoice","Leave voice");
+                    put("voiceLevels","Tap a name for 50%, mute or full volume. Only you hear the change.");
+                    put("voicePeer.0","Mira   ·   "+(VoiceLevel==0?"Muted":VoiceLevel+"%"));}
                 else put("joinVoice","Join voice");break;
             case 7:case 15:case 20:
                 put("nameMode");put("codeMode");selected=page==15?"codeMode":"nameMode";
@@ -114,10 +125,10 @@ internal sealed class SocialPreview
     internal LayerStyle Style(LayoutPart p,LayerStyle s)=>p.Binding=="social."+selected?s with{Fill="#564023",Stroke="#EBB953",Line=2}:s;
     internal static bool Action(string key)=>key.StartsWith("social.") && key.Split('.')[1] is
         "exit" or "back" or "shortcut" or "friends" or "requests" or "tells" or "safety" or "roster" or "invites" or "voice" or
-        "friend" or "member" or "tell" or "add" or "match" or "nameMode" or "codeMode" or "change" or "send" or "tellCode" or
+        "discordFriends" or "discordOption" or "friend" or "member" or "tell" or "add" or "match" or "nameMode" or "codeMode" or "change" or "send" or "tellCode" or
         "privateTell" or "inviteFriend" or "visit" or "mute" or "remove" or "block" or "report" or "discord" or "unmute" or "unblock" or
         "reason" or "submit" or "changeReason" or "create" or "sendInvite" or "joinVoice" or "leaveVoice" or "muteVoice" or "deafen" or
-        "talk" or "tellMember" or "teleport" or "promote" or "returnMap" or "exitTether" or "kick" or "confirm" or "disband" or "leave" or "nearby" or
+        "talk" or "voicePeer" or "tellMember" or "teleport" or "promote" or "returnMap" or "exitTether" or "kick" or "confirm" or "disband" or "leave" or "nearby" or
         "requestAccept" or "requestDecline" or "inviteAccept" or "inviteDecline" or "pendingCancel";
     private static readonly Lazy<List<LayoutPart>> defaults=new(()=>CombatLayout.Walk(CombatLayout.Open(System.IO.Path.Combine(AppContext.BaseDirectory,"Social.editor.json")).Nodes).ToList());
     internal static IEnumerable<CombatBindings.Choice> Choices(string kind){

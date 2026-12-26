@@ -38,7 +38,7 @@ internal sealed class GearImportWindow : Window
         Title="Custom equipment  /  "+layer.Name;Width=770;Height=820;MinWidth=530;MinHeight=500;
         WindowStartupLocation=WindowStartupLocation.CenterOwner;
         var body=new StackPanel{Margin=new Thickness(22)};
-        Content=new ScrollViewer{Content=body,Background=Brushes.White,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
+        Content=new ScrollViewer{Content=body,Background = WebsiteTheme.Card,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         T Add<T>(T child) where T:FrameworkElement{child.Margin=new Thickness(0,4,0,4);body.Children.Add(child);return child;}
         var title=Add(new TextBlock{Text="New "+layer.Label+"   /   style "+draft.Style,FontWeight=FontWeights.Bold,FontSize=20});
         var label=Add(new TextBox{MaxLength=48,Padding=new Thickness(6),ToolTip="Name in the asset library"});
@@ -62,7 +62,7 @@ internal sealed class GearImportWindow : Window
         options.Children.Add(duplicate);options.Children.Add(swap);options.Children.Add(page);
         var all=Add(new CheckBox{Content="Share this part’s palette across all parts",Visibility=edits.Length>1?Visibility.Visible:Visibility.Collapsed,
             ToolTip="Uncheck to restore the individual palettes."});
-        var panel=Add(new Grid{Height=222,Background=new SolidColorBrush(Color.FromRgb(42,52,67)),ClipToBounds=true});
+        var panel=Add(new Grid{Height=222,Background=WebsiteTheme.Card,ClipToBounds=true});
         var reference=new Image{Opacity=.45,IsHitTestVisible=false};panel.Children.Add(reference);
         var art=new Image{IsHitTestVisible=false};panel.Children.Add(art);
         var overlay=Add(new CheckBox{Content="Show original part underneath   /   drag to align, edges crop to the original size",IsChecked=true});

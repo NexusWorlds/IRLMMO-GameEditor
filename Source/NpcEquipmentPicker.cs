@@ -47,7 +47,7 @@ public partial class MainWindow
                     try { art.Source = atlas!.Isolate(piece.Skin); }
                     catch (Exception error) when (error is not OutOfMemoryException) { tile.ToolTip = error.Message; }
                 };
-                body.Children.Add(new Border { Child = art, Background = Brush("#20344A"), CornerRadius = new CornerRadius(4),
+                body.Children.Add(new Border { Child = art, Background = WebsiteTheme.Card, CornerRadius = new CornerRadius(4),
                     Padding = new Thickness(3), Margin = new Thickness(0,0,6,0) });
                 var caption = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 caption.Children.Add(new TextBlock { Text = piece.Name, FontWeight = FontWeights.SemiBold,
@@ -68,7 +68,7 @@ public partial class MainWindow
         if (missing.Count > 0)
             content.Children.Add(new TextBlock { Text = "Missing custom art for " + string.Join(", ",missing) +
                 ". Select the matching Android project to preview these styles.", TextWrapping = TextWrapping.Wrap,
-                Foreground = Brush("#984F12"), Margin = new Thickness(3,5,3,5) });
+                Foreground = WebsiteTheme.Solid(0x984F12), Margin = new Thickness(3,5,3,5) });
         if (tiles.Children.Count > 0)
             content.Children.Add(new ScrollViewer { Content = tiles, MaxHeight = 180, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
                 HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled });

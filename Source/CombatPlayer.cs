@@ -26,14 +26,14 @@ public partial class MainWindow
         private StackPanel feed=null!;
         private CombatFight.Line? lastLog;
         private readonly List<Action> refreshRows=[];
-        private static TextBlock Readout(string text,double size=12,string ink="#334659",bool bold=false)
+        private static TextBlock Readout(string text,double size=12,string ink="#E6EDF9",bool bold=false)
         {
             return new TextBlock{Text=text,FontSize=size,Foreground=CombatCanvas.Brush(ink),
                 FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new(4)};
         }
-        private static ScrollViewer Side(Panel content,int column,string fill)
+        private static ScrollViewer Side(Panel content,int column)
         {
-            var holder=new ScrollViewer{Content=content,Background=CombatCanvas.Brush(fill),Padding=new(7),
+            var holder=new ScrollViewer{Content=content,Background=WebsiteTheme.Panel,Padding=new(7),
                 VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled};
             Grid.SetColumn(holder,column);return holder;
         }
@@ -93,31 +93,31 @@ public partial class MainWindow
             canvas.Preview=savedPreview with{Width=canvas.Preview.Width,Height=canvas.Preview.Height};
             var fight=new CombatFight(canvas,scenario){Auto=autoplay};canvas.Fight=fight;
             var left=new StackPanel();
-            left.Children.Add(Readout("SIMULATION",11,"#137569",true));
-            left.Children.Add(timerLabel=Readout("00:00",26,"#132E3B",true));
-            left.Children.Add(outcomeLabel=Readout("",13,"#137569",true));
+            left.Children.Add(Readout("SIMULATION",11,"#8DE4CD",true));
+            left.Children.Add(timerLabel=Readout("00:00",26,"#FFDF98",true));
+            left.Children.Add(outcomeLabel=Readout("",13,"#8DE4CD",true));
             refreshRows.Clear();
             void Roster(string title,CombatFight.Unit[] units){
-                left.Children.Add(Readout(title,11,"#536775",true));
+                left.Children.Add(Readout(title,11,"#BFCDE4",true));
                 foreach(var u in units){
-                    var name=Readout("",12,"#1E3544",true);
+                    var name=Readout("",12,"#E6EDF9",true);
                     var hp=new ProgressBar{Height=6,Maximum=u.Max,Margin=new(4,0,4,5),BorderThickness=new(0),
-                        Foreground=CombatCanvas.Brush(u.Foe?"#DA6255":"#15967D"),Background=CombatCanvas.Brush("#CCDCE0")};
+                        Foreground=CombatCanvas.Brush(u.Foe?"#DA6255":"#15967D"),Background = WebsiteTheme.Card};
                     var row=new StackPanel();row.Children.Add(name);row.Children.Add(hp);
                     var button=Btn("",u.Foe?"Focus attacks here.":"Target this ally for support.",()=>FightAction((u.Foe?"enemy:":"party:")+u.Index));
                     button.Content=row;button.HorizontalContentAlignment=HorizontalAlignment.Stretch;button.Padding=new(2);button.BorderThickness=new(1);
                     left.Children.Add(button);
                     refreshRows.Add(()=>{
                         bool chosen=(u.Foe?fight.Target:fight.Ally)==u.Index;
-                        button.BorderBrush=CombatCanvas.Brush(chosen?"#188A83":"#D6E1E3");
-                        button.Background=CombatCanvas.Brush(chosen?"#DDF4F0":"#FFFFFF");
+                        button.BorderBrush=CombatCanvas.Brush(chosen?"#8FE7D9":"#C9A360");
+                        button.Background=chosen?WebsiteTheme.Control:WebsiteTheme.Card;
                         name.Text=u.Name+"   "+(u.Alive?$"{u.Health*100:0}%":"Down");
                         hp.Value=u.HP;
                     });
                 }
             }
             Roster("ENEMIES",fight.Foes);Roster("PARTY",fight.Team);
-            left.Children.Add(Readout("YOUR LOADOUT",11,"#536775",true));
+            left.Children.Add(Readout("YOUR LOADOUT",11,"#BFCDE4",true));
             left.Children.Add(actionLabel=Readout(""));
             shortcutsLive.Clear();
             for(int i=0;i<6;i++){
@@ -125,13 +125,13 @@ public partial class MainWindow
                 left.Children.Add(text);
             }
             left.Children.Add(Readout("Click a target or ally. Keys 1–6 use abilities, 7 drinks a potion and 8 retreats. Press 8 again to confirm.",11));
-            rosterView=Side(left,0,"#F1F6F7");
+            rosterView=Side(left,0);
             var log=new StackPanel();
             log.Children.Add(Readout("Combat log",17,CombatFight.White,true));
             log.Children.Add(totalsLabel=Readout("",12,CombatFight.Blue));
             log.Children.Add(new Separator{Margin=new(4,6,4,6),Opacity=.3});
             log.Children.Add(feed=new StackPanel());
-            logView=Side(log,2,"#162635");lastLog=null;
+            logView=Side(log,2);lastLog=null;
             workspace.Children.Add(rosterView);workspace.Children.Add(logView);
             carry=0;PauseFight(false);playerTimer.Start();Fit();
         }
@@ -157,7 +157,7 @@ public partial class MainWindow
             for(int i=0;i<6;i++){
                 var line=shortcutsLive[i];var reason=f.Blocked(i);
                 line.Text=$"{i+1}   {f.Moves[i].Label}"+(f.Left(i)>0?$"    {f.Left(i):0.0}s":"");
-                line.Foreground=CombatCanvas.Brush(reason==""?"#0D6259":"#647888");
+                line.Foreground=CombatCanvas.Brush(reason==""?"#8DE4CD":"#BBCBE6");
                 line.ToolTip=reason==""?f.Moves[i].Id.Replace('_',' '):reason;
             }
             totalsLabel.Text=$"Your damage   {f.Me.Damage:N0}   ·   {f.Me.Damage/Math.Max(1,f.Seconds):0} DPS\nHealing   {f.Me.Healing:N0}   ·   Blocked   {f.Me.Absorbed:N0}";

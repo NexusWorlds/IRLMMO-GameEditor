@@ -17,7 +17,7 @@ public partial class MainWindow
             Mode(Tool.Select);
             var dialog=new Window {Title="Stitch maps",Owner=owner,WindowStartupLocation=WindowStartupLocation.CenterOwner,
                 Width=Math.Min(1100,SystemParameters.WorkArea.Width-30),Height=Math.Min(820,SystemParameters.WorkArea.Height-30),
-                Background=Brush("#E7EDF4")};
+                Background = WebsiteTheme.Card};
             DungeonDefinition? created=null;
             dialog.Content=BuildStitcher(first,others,floor,d=>{created=d;dialog.DialogResult=true;});
             if (dialog.ShowDialog()!=true || created==null) return;
@@ -29,7 +29,7 @@ public partial class MainWindow
         private DockPanel BuildStitcher(DungeonDefinition first,DungeonDefinition[] others,
             TerrainBrush floor,Action<DungeonDefinition> accept)
         {
-            var layout=new DockPanel {Margin=new Thickness(12),Background=Brush("#E7EDF4")};
+            var layout=new DockPanel {Margin=new Thickness(12),Background = WebsiteTheme.Card};
             var header=new StackPanel();
             header.Children.Add(owner.Label($"A  ·  {first.Name}   →   B"));
             var other=new ComboBox {ItemsSource=others,DisplayMemberPath="Name",SelectedIndex=0};
@@ -52,7 +52,7 @@ public partial class MainWindow
             var summary=owner.Hint("");
             bottom.Children.Add(summary);
             var warning=owner.Hint("");
-            warning.Foreground=Brush("#992D0D");
+            warning.Foreground = WebsiteTheme.Solid(0xFFAAA0);
             bottom.Children.Add(warning);
             var name=new TextBox {MaxLength=96};
             bottom.Children.Add(owner.Labeled("New map name",name));

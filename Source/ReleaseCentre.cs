@@ -95,9 +95,9 @@ public partial class MainWindow
                 "Pick a map and use Send to Test for a new or updated dungeon. Dungeon codes and releases are separate.",
                 "Look up UI, tutorial and radial menu exports and compare the runtime files."];
             foreach(int tab in new[]{4,3,6,0,1,7,2,5}){
-                if(tab==3)advanced.Children.Add(Text("DIRECT TO SERVER",12,true,"#126724"));
-                if(tab==0)advanced.Children.Add(Text("CLIENT PACKS   /   .irlpak",12,true,"#24588D"));
-                if(tab==5)advanced.Children.Add(Text("MANUAL   /   CODE & DATA",12,true,"#854A0A"));
+                if(tab==3)advanced.Children.Add(Text("DIRECT TO SERVER",12,true,"#91EDAE"));
+                if(tab==0)advanced.Children.Add(Text("CLIENT PACKS   /   .irlpak",12,true,"#A3CEFF"));
+                if(tab==5)advanced.Children.Add(Text("MANUAL   /   CODE & DATA",12,true,"#FFCF85"));
                 var button=ActionButton(headings[tab],help[tab],()=>Select(tab));
                 button.HorizontalContentAlignment=HorizontalAlignment.Left;
                 button.Margin=new(0,2,0,2);tabs.Add(tab,button);(tab==4?box:advanced).Children.Add(button);
@@ -116,7 +116,7 @@ public partial class MainWindow
             routes.Visibility=routeFilter.Visibility=lookup?Visibility.Visible:Visibility.Collapsed;
             Draw();page.ScrollToTop();
         }
-        static TextBlock Text(string text,double size=14,bool bold=false,string color="#203949")=>
+        static TextBlock Text(string text,double size=14,bool bold=false,string color="#E6EDF9")=>
             new(){Text=text,FontSize=size,Foreground=Brush(color),TextWrapping=TextWrapping.Wrap,Margin=new(0,6,0,4),
                 FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal};
         void Title(string name,string help){
@@ -129,10 +129,10 @@ public partial class MainWindow
         }
         void Callout(string name,string help,bool warning=false){
             var stack=new StackPanel();
-            stack.Children.Add(Text(name,14,true,warning?"#84480C":"#125F54"));
+            stack.Children.Add(Text(name,14,true,warning?"#FFDC90":"#8FE7D9"));
             stack.Children.Add(Text(help,13));
             body.Children.Add(ExplainRelease(new Border{Margin=new(0,7,0,2),CornerRadius=new(6),Padding=new(12,3,12,5),
-                Background=Brush(warning?"#FFF1DA":"#DFF4F0"),Child=stack},name,help));
+                Background=warning?WebsiteTheme.Control:WebsiteTheme.Card,Child=stack},name,help));
         }
         void Bar(params Button[] entries)=>body.Children.Add(Buttons(entries));
         void Draw(){
@@ -186,8 +186,8 @@ public partial class MainWindow
                 if(preview.DownloadIssue is {} issue)Callout("Client update needed",issue,true);
                 bool restore=preview.Ready && new[]{"Android","Windows"}.Any(os=>!preview.Files.Any(f=>f.Platform==os&&f.Changed));
                 Callout(preview.Summary("Android"),preview.Summary("Windows"),restore);
-                if(restore)body.Children.Add(Text("One platform has no changes from its original build. Publishing replaces any earlier overrides on that platform with bundled content.",13,true,"#914300"));
-                if(job!.Changes.Length!=0)body.Children.Add(Text("Review changed source checksums for "+string.Join(", ",job.Changes)+". This preview leaves the checked-in values alone.",13,true,"#914300"));
+                if(restore)body.Children.Add(Text("One platform has no changes from its original build. Publishing replaces any earlier overrides on that platform with bundled content.",13,true,"#FFCE87"));
+                if(job!.Changes.Length!=0)body.Children.Add(Text("Review changed source checksums for "+string.Join(", ",job.Changes)+". This preview leaves the checked-in values alone.",13,true,"#FFCE87"));
                 var rows=new StackPanel();
                 foreach(var f in preview.Files.OrderByDescending(f=>f.Changed).ThenBy(f=>f.Name)){
                     rows.Children.Add(ExplainRelease(Text($"{f.Platform,-9}   {f.Name,-21}   {f.Bytes/1e6,7:N2} MB    {f.State}",13,f.Changed),

@@ -17,9 +17,9 @@ public partial class MainWindow
         private readonly CombatCanvas canvas = new(){Focusable=true,Authoring=true};
         private readonly TreeView tree = new(){BorderThickness=new(0),Background=Brushes.Transparent};
         private readonly StackPanel fields = new(){Margin=new(9,0,8,12)};
-        private readonly TextBlock status = new(){Margin=new(6,5,4,2),Foreground=CombatCanvas.Brush("#24505C")};
+        private readonly TextBlock status = new(){Margin=new(6,5,4,2),Foreground = WebsiteTheme.Solid(0xE6EDF9)};
         private readonly ScrollViewer viewport = new(){HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,
-            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=CombatCanvas.Brush("#202C3B"),Padding=new(12)};
+            VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background = WebsiteTheme.Card,Padding=new(12)};
         private readonly Dictionary<LayoutPart,TreeViewItem> items=[];
         private readonly ScrollViewer right=new();
         private readonly Grid workspace=new();
@@ -41,7 +41,7 @@ public partial class MainWindow
         private readonly (int W,int H)[] sizes=[(320,640),(412,892),(480,960),(393,945),(800,1280),(673,841),(412,892),(402,900)];
         private bool landscape;
         private int customWidth=412,customHeight=892;
-        internal readonly DockPanel View=new(){Margin=new(6),Background=Brushes.White};
+        internal readonly DockPanel View=new(){Margin=new(6),Background = WebsiteTheme.Card};
         private static Button Btn(string label,string tip,Action action)
         {
             var button=new Button{Content=label,ToolTip=tip,Margin=new(2),Padding=new(8,4,8,4)};
@@ -120,7 +120,7 @@ public partial class MainWindow
             workspace.ColumnDefinitions[1].MinWidth=120;
             workspace.ColumnDefinitions[2].MinWidth=242;
             foreach(int side in new[]{0,2}){
-                var splitter=new GridSplitter{Width=4,Background=CombatCanvas.Brush("#D6E2E6"),
+                var splitter=new GridSplitter{Width=4,Background = WebsiteTheme.Card,
                     HorizontalAlignment=side==0?HorizontalAlignment.Right:HorizontalAlignment.Left,
                     VerticalAlignment=VerticalAlignment.Stretch,ResizeDirection=GridResizeDirection.Columns,
                     ResizeBehavior=side==0?GridResizeBehavior.CurrentAndNext:GridResizeBehavior.PreviousAndCurrent,

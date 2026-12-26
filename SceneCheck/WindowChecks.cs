@@ -6,6 +6,45 @@ using System.Reflection;
 
 partial class SceneCheck
 {
+ static void CheckDiscordSettings(string folder)
+ {
+    Directory.CreateDirectory(folder);
+    var doc=CombatLayout.Open(Path.Combine(AppContext.BaseDirectory,"Windows.editor.json"));
+    var canvas=new CombatCanvas{Roots=doc.Nodes,Art=doc.Decode(),Clean=true};
+    foreach(var (w,h) in new[]{(320,640),(412,892),(800,1280),(640,320)}){
+        canvas.Preview=new(State:"Window · General",Width:w,Height:h);
+        canvas.Compose();
+        double bottom=0;
+        foreach(var role in new[]{"plateHeading","showName","showTitle","showTag","plateInfo","discordTitle","discordStatus","discordSocial","discordLink","discordSharing","discordPreview"}){
+            var row=canvas.VisibleParts.Single(v=>v.Part.Id=="general_"+role);
+            Check(row.Part.Binding=="ui."+role && row.Box.Width>0 && row.Box.Left>=0 && row.Box.Right<=w+1 &&
+                row.Box.Top>=bottom-1 && row.Box.Height>0,$"{w}x{h} invalid {role} {row.Box}");
+            bottom=row.Box.Bottom;
+        }
+        Shot(canvas,w,h,Path.Combine(folder,$"settings-{w}.png"));
+    }
+    var docSocial=CombatLayout.Open(Path.Combine(AppContext.BaseDirectory,"Social.editor.json"));
+    var sample=new SocialPreview();
+    var view=new CombatCanvas{Clean=true,Roots=docSocial.Nodes,Art=docSocial.Decode()};
+    foreach(int page in new[]{0,24,14})foreach(var (w,h) in new[]{(320,640),(412,892),(800,1280),(640,320)}){
+        sample.Open(page);
+        view.Preview=new(State:sample.Scene,Width:w,Height:h,Social:sample);
+        view.ResetScroll();view.Compose();
+        var key=page==0?"social.discordFriends":page==14?"social.voicePeer.0":"social.discordOption.0";
+        var first=view.VisibleParts.Single(v=>v.Part.Binding==key);
+        Check(first.Box.Width>0 && first.Box.Left>=0 && first.Box.Right<=w+1,"Discord friends binding "+key);
+        if(page==14){
+            Check(view.VisibleParts.Any(v=>v.Part.Binding=="social.voiceLevels")&&SocialPreview.Action(key),"Voice mix instructions and action");
+            foreach(int level in new[]{50,0,100}){
+                sample.VoiceLevel=level;sample.Open(page);
+                Check(sample.Value(key)=="Mira   ·   "+(level==0?"Muted":level+"%"),"Voice preview level");
+            }
+        }
+        Shot(view,w,h,Path.Combine(folder,$"friends-{page}-{w}.png"));
+    }
+    Console.WriteLine("Discord settings, friends and voice passed at four sizes.");
+ }
+
  static void TestScenes(string path)
  {
     var doc=CombatLayout.Open(path);

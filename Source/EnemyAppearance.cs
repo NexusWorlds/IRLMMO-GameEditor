@@ -11,7 +11,7 @@ public partial class MainWindow
 {
     private FrameworkElement EnemyAppearanceEditor(Enemy enemy)
     {
-        var panel = new StackPanel { DataContext = enemy, Background=Brush("#FFFFFF") };
+        var panel = new StackPanel { DataContext = enemy, Background = WebsiteTheme.Card };
         var entries = new Dictionary<string, AuditVisual>(StringComparer.Ordinal);
         var variations = new ComboBox { DisplayMemberPath = "Label", SelectedValuePath = "Key", MaxDropDownHeight = 280 };
         var saved = Labeled("Saved variations", variations);
@@ -37,7 +37,7 @@ public partial class MainWindow
         panel.Children.Add(Labeled("Preview pose", animation));
         panel.Children.Add(new Border
         {
-            Child = frame, Background = Brush("#182C40"), CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 10, 0, 6)
+            Child = frame, Background = WebsiteTheme.Card, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 10, 0, 6)
         });
         panel.Children.Add(state);
         panel.Children.Add(Button("Locate Android project…", () =>

@@ -39,7 +39,7 @@ public partial class MainWindow
             panel.Children.Add(Buttons(placeEffect));
             RenderOptions.SetBitmapScalingMode(effectPreview, BitmapScalingMode.NearestNeighbor);
             AutomationProperties.SetName(effectPreview, "Animated object preview");
-            panel.Children.Add(new Border { Background = Brush("#22303C"), Padding = new Thickness(8), Child = effectPreview });
+            panel.Children.Add(new Border { Background = WebsiteTheme.Card, Padding = new Thickness(8), Child = effectPreview });
             effectTypes.SelectionChanged += (_, _) => LoadEffectSheets();
             effectSheets.SelectionChanged += (_, _) => { if (!updatingEffects) LoadEffectObjects(); };
             effectObjects.SelectionChanged += (_, _) =>

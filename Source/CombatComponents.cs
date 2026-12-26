@@ -136,7 +136,7 @@ public partial class MainWindow
                 body.Children.Add(Label("Shared across all interfaces",true));
                 var list=new ListBox{Height=256,Width=228,Margin=new(3),DisplayMemberPath="Name"};
                 var preview=new Viewbox{Width=394,Height=246,Stretch=System.Windows.Media.Stretch.Uniform};
-                var holder=new Border{Child=preview,Margin=new(6),Background=CombatCanvas.Brush("#10161E")};
+                var holder=new Border{Child=preview,Margin=new(6),Background = WebsiteTheme.Panel};
                 body.Children.Add(Row(list,holder));
                 var nested=Tick("Insert inside selected layer",false,"Otherwise add a top-level layer.",_=>{});
                 nested.IsEnabled=canvas.Selected is {Locked:false};

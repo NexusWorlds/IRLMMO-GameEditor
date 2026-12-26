@@ -94,7 +94,7 @@ public partial class MainWindow
         {
             Owner = EditorDialogOwner, Title = DialogueVariablePreview.Render(story.Name), Width = 515, Height = 360,
             MinHeight = 275, MinWidth = 340, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = Brush("#F2F5FA"), Content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
+            Background = WebsiteTheme.Panel, Content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }
         };
         popup.Resources.MergedDictionaries.Add(Resources);
         ShowScreen();

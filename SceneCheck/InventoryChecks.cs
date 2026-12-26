@@ -38,12 +38,19 @@ partial class SceneCheck
             Check(Get("itemScroll").Box.IntersectsWith(Get("help").Box),"Last detail reachable");
             Check(c.ActionAt(Get("close").Box.TopLeft+new Vector(10,10))=="item.close","Close is reachable");
             c.Preview=c.Preview with{State="Character"};c.ResetScroll();c.Compose();
-            Check(!c.VisibleParts.Any(v=>v.Part.Id=="bagFrame") && Get("sheetClose").Box==close,"Matching character frame");
-            Check(c.ActionAt(close.TopLeft+new Vector(10,10))=="sheet.close","Close character");
+            var sheetClose=Get("sheetClose").Box;
+            Check(!c.VisibleParts.Any(v=>v.Part.Id=="bagFrame") && sheetClose.Right==w-20 &&
+                Get("sheetHeader").Box.Contains(sheetClose),"Compact character header");
+            Check(c.ActionAt(sheetClose.TopLeft+new Vector(10,10))=="sheet.close","Close character");
+            if(w<h){
+                var gear=Enumerable.Range(0,14).Select(i=>Get("equipment"+i).Box).ToArray();
+                Check(gear.All(r=>Get("sheetViewport").Box.Contains(r)),"All slots fit above the fold");
+                Check(gear.Select((r,i)=>!gear.Take(i).Any(r.IntersectsWith)).All(ok=>ok),"No slot collisions");
+            }
             if(w==412 && item==0 && bag==0)Shot(c,w,h,"character.png");
             if(w==320 && item==0 && bag==0)Shot(c,w,h,"character-small.png");
             c.Scroll(Get("sheetViewport"),10000);
-            Check(Get("sheetViewport").Box.Contains(Get("equipment13").Box) && Get("sheetClose").Box==close,"Character scroll");
+            Check(Get("sheetViewport").Box.Contains(Get("equipment13").Box) && Get("sheetClose").Box==sheetClose,"Character scroll and fixed header");
             checks++;
         }
         var owner=new MainWindow();

@@ -108,7 +108,7 @@ public partial class MainWindow
 
     Window QueueDialog(string? arenaId){
         var dialog=new Window{Title="Arena queues",Width=730,Height=780,MaxHeight=SystemParameters.WorkArea.Height,MinWidth=560,MinHeight=490,
-            WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=System.Windows.Media.Brushes.White,Foreground=Foreground};
+            WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card,Foreground=Foreground};
         var body=new StackPanel{Margin=new Thickness(18)};
         foreach(var type in new[]{typeof(TextBox),typeof(ComboBox),typeof(Button),typeof(TextBlock)})
             body.Resources[type]=FindResource(type);

@@ -79,8 +79,8 @@ public partial class MainWindow
         {
             comparison=new Window{Title="Compare devices   /   Layout review",Owner=owner.IsLoaded?owner:null,ShowInTaskbar=false,
                 Width=Math.Min(1220,SystemParameters.WorkArea.Width),Height=Math.Min(840,SystemParameters.WorkArea.Height),
-                MinWidth=700,MinHeight=470,Background=Brushes.White,WindowStartupLocation=WindowStartupLocation.CenterOwner};
-            var root=new DockPanel{Background=Brushes.White};comparison.Content=root;
+                MinWidth=700,MinHeight=470,Background = WebsiteTheme.Card,WindowStartupLocation=WindowStartupLocation.CenterOwner};
+            var root=new DockPanel{Background = WebsiteTheme.Card};comparison.Content=root;
             DockAt(root,Readout("Device previews",18,"#143C48",true),Dock.Top);
             DockAt(root,Label("Keep this window open while editing. Click a preview to switch devices or a warning to locate the layer."),Dock.Top);
             warnings=new ListBox{Height=142,BorderThickness=new(0),Margin=new(6,0,6,4)};
@@ -91,11 +91,11 @@ public partial class MainWindow
             };
             DockAt(root,warnings,Dock.Bottom);
             checkTitle=Readout("",14,"#153D4D",true);DockAt(root,checkTitle,Dock.Bottom);
-            var grid=new UniformGrid{Rows=1,Columns=views.Count,Background=CombatCanvas.Brush("#172533")};root.Children.Add(grid);
+            var grid=new UniformGrid{Rows=1,Columns=views.Count,Background = WebsiteTheme.Panel};root.Children.Add(grid);
             for(int idx=0;idx<views.Count;idx++){
                 int i=idx;
                 var view=Proof();samples.Add(view);
-                var pane=new DockPanel{Margin=new(6),Background=CombatCanvas.Brush("#233546")};
+                var pane=new DockPanel{Margin=new(6),Background = WebsiteTheme.Card};
                 var header=new DockPanel{Margin=new(4)};
                 var rotate=Tool(Btn("Rotate","Rotate this preview.",()=>{
                     var d=views[i];views[i]=(d.Device,!d.Rotate);Review();

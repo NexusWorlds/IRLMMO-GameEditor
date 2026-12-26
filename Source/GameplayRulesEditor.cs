@@ -65,7 +65,7 @@ public partial class MainWindow
             details.Children.Add(Hint(rule.Applies));
             var location = new TextBox
             {
-                IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Background = Brush("#F2F5FA"),
+                IsReadOnly = true, TextWrapping = TextWrapping.Wrap, Background = WebsiteTheme.Panel,
                 Text = $"{rule.Repository} / {rule.SourceFile}{Environment.NewLine}{rule.Symbol}"
             };
             details.Children.Add(Labeled("Code source", location));

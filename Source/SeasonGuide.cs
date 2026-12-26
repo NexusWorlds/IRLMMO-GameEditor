@@ -80,7 +80,7 @@ internal partial class SeasonWorkspace
             }
             var topic=new Expander{Header=new TextBlock{Text=title,FontSize=16,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap},
                 Content=body,IsExpanded=expanded,HorizontalContentAlignment=HorizontalAlignment.Stretch,
-                Padding=new Thickness(10),Margin=new Thickness(0,0,0,8),Background=Brushes.White,BorderBrush=Brushes.LightGray,BorderThickness=new Thickness(1)};
+                Padding=new Thickness(10),Margin=new Thickness(0,0,0,8),Background = WebsiteTheme.Card,BorderBrush=Brushes.LightGray,BorderThickness=new Thickness(1)};
             GuideTopics.Children.Add(topic);
             return topic;
         }

@@ -101,7 +101,7 @@ public partial class MainWindow
         void Card(ImageSource art,string label,string tip)
         {
             var tile=new StackPanel();
-            tile.Children.Add(new Border{Background=Brush("#182C40"),CornerRadius=new CornerRadius(5),Padding=new Thickness(8),
+            tile.Children.Add(new Border{Background = WebsiteTheme.Card,CornerRadius=new CornerRadius(5),Padding=new Thickness(8),
                 Child=new Image{Height=height,Width=height,Source=art,Stretch=Stretch.Uniform}});
             tile.Children.Add(new TextBlock{Text=label,TextAlignment=TextAlignment.Center,FontSize=12,Margin=new Thickness(0,4,0,0)});
             panel.Children.Add(ExplainRelease(new Border{Child=tile,Margin=new Thickness(0,0,8,4)},label,tip));

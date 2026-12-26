@@ -19,18 +19,18 @@ public partial class MainWindow
             var content=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
             content.Children.Add(icon);
             if(label!="")content.Children.Add(new TextBlock{Text=label,Margin=new(6,0,0,0),VerticalAlignment=VerticalAlignment.Center});
-            button.Content=content;button.Background=Brushes.Transparent;button.Foreground=CombatCanvas.Brush("#153D4D");
+            button.Content=content;button.Background=Brushes.Transparent;button.Foreground = WebsiteTheme.Solid(0xE6EDF9);
             button.BorderThickness=new(0);button.Height=30;button.Padding=new(7,3,7,3);
             System.Windows.Automation.AutomationProperties.SetName(button,label!=""?label:button.ToolTip?.ToString()??"");
             return button;
         }
-        private static FrameworkElement Divider()=>new Border{Width=1,Background=CombatCanvas.Brush("#CBDADD"),Height=20,Margin=new(5,0,5,0)};
+        private static FrameworkElement Divider()=>new Border{Width=1,Background = WebsiteTheme.Card,Height=20,Margin=new(5,0,5,0)};
         private Button Flyout(string title,string icon,Panel content,bool movable=false,bool upwards=false)
         {
             var button=new Button{Margin=new(2),ToolTip=title,Tag=content};
             Tool(button,icon,title+" ▾");
             var panel=new DockPanel{Margin=new(8)};
-            var frame=new Border{Child=panel,BorderThickness=new(1),BorderBrush=CombatCanvas.Brush("#A6BECA"),Background=Brushes.White};
+            var frame=new Border{Child=panel,BorderThickness=new(1),BorderBrush = WebsiteTheme.Gold,Background = WebsiteTheme.Card};
             var popup=new Popup{PlacementTarget=button,Placement=upwards?PlacementMode.Top:PlacementMode.Bottom,
                 StaysOpen=false,AllowsTransparency=true,Child=frame,PopupAnimation=PopupAnimation.Fade};
             Window? palette=null;
@@ -43,7 +43,7 @@ public partial class MainWindow
                     panel.Children.Remove(content);
                     var host=new Border{Child=content,Padding=new(5)};
                     palette=new Window{Title=title,Owner=owner.IsLoaded?owner:null,ShowInTaskbar=false,WindowStyle=WindowStyle.ToolWindow,
-                        SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize,Content=host,Background=Brushes.White};
+                        SizeToContent=SizeToContent.WidthAndHeight,ResizeMode=ResizeMode.NoResize,Content=host,Background = WebsiteTheme.Card};
                     palettes.Add(palette);
                     palette.Closed+=(_,_)=>{
                         host.Child=null;palettes.Remove(palette!);panel.Children.Add(content);palette=null;
@@ -86,7 +86,7 @@ public partial class MainWindow
                 Flyout("Tools","\uE713",options),Tick("Preview",false,"Try the layout without editing it.",PreviewMode),
                 Tool(Btn("Compare","Compare phone and tablet previews and review layout issues.",()=>Run(Compare)),"\uE8A9","Compare"));
             if(!inventory)SetupPlayer(bar);
-            bar.Background=CombatCanvas.Brush("#E7F0F3");bar.Margin=new(0,0,0,2);
+            bar.Background = WebsiteTheme.Card;bar.Margin=new(0,0,0,2);
             return bar;
         }
         private WrapPanel PreviewTools()
@@ -138,7 +138,7 @@ public partial class MainWindow
             var button=Flyout(inside?"Insert inside":"Add element","\uE710",cells,!inside,true);
             var row=Row(button);
             if(!inside){
-                button.Width=178;button.Background=CombatCanvas.Brush("#D7F1EA");
+                button.Width=178;button.Background = WebsiteTheme.Card;
                 row.Children.Add(Tool(Btn("Components","Save or insert a component.",Templates),"\uE8A5","Components"));
             }
             return row;

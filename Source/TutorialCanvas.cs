@@ -49,7 +49,7 @@ internal sealed partial class TutorialWorkspace
             var slot=hud.VisibleParts.FirstOrDefault(v=>v.Part.Binding=="action."+Math.Max(0,m.Slot))?.Box??throw new InvalidOperationException("Practice tray slot unavailable");
             bool tonic=m.Event=="tonic_target";
             var cell=tonic?new Rect(Math.Clamp(slot.X+slot.Width/2-30,8,w-68),Math.Max(36,slot.Top-70),60,60):new Rect(slot.X,Math.Max(0,slot.Top-72),slot.Width,68);tray=cell;
-            var popup=new Border{CornerRadius=new(8),BorderBrush=CombatCanvas.Brush("#BC9854"),BorderThickness=new(1),Background=CombatCanvas.Brush("#E01A2638")};
+            var popup=new Border{CornerRadius=new(8),BorderBrush = WebsiteTheme.Gold,BorderThickness=new(1),Background=CombatCanvas.Brush("#E01A2638")};
             var stack=new StackPanel{VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Center};popup.Child=stack;
             var iconKey=tonic?"icon_inventory_minor_healing_tonic":course.Id=="necromancer"?"ability_necromancer_command_undead_violet":"ability_art_paw";
             if(!combatArt.ContainsKey(iconKey)&&tonic)iconKey="ability_consumable";
@@ -59,7 +59,7 @@ internal sealed partial class TutorialWorkspace
         }
         if(m.Event=="heavy_warning"&&hud.VisibleParts.FirstOrDefault(v=>v.Part.Id=="stage") is {} stage){
             var box=new Rect(Math.Max(0,stage.Box.Right-224),Math.Max(stage.Box.Top,stage.Box.Bottom-226),150,38);warning=box;
-            var warn=new Border{Background=CombatCanvas.Brush("#E10C1215"),BorderBrush=CombatCanvas.Brush("#FFB84C"),BorderThickness=new(1),CornerRadius=new(10),Child=new TextBlock{Text="HEAVY TELL",Foreground=Brushes.White,FontWeight=FontWeights.Bold,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
+            var warn=new Border{Background=CombatCanvas.Brush("#E10C1215"),BorderBrush = WebsiteTheme.Gold,BorderThickness=new(1),CornerRadius=new(10),Child=new TextBlock{Text="HEAVY TELL",Foreground=Brushes.White,FontWeight=FontWeights.Bold,HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center}};
             Place(layer,warn,box);
         }
         if(p.Target=="interaction"&&m.Event=="ally_target")binding="party.participant";
@@ -134,7 +134,7 @@ internal sealed partial class TutorialWorkspace
         return grid;
     }
     private void Play(){var rows=Rows(false);if(rows.Count==0)return;int index=0;var(w,h)=Size;
-        var window=new Window{Title=$"Play tutorial - {onboarding?.Name??course.Name}",Width=Math.Min(w+62,SystemParameters.WorkArea.Width),Height=Math.Min(h+114,SystemParameters.WorkArea.Height),Owner=Window.GetWindow(this),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=CombatCanvas.Brush("#1D2939")};
+        var window=new Window{Title=$"Play tutorial - {onboarding?.Name??course.Name}",Width=Math.Min(w+62,SystemParameters.WorkArea.Width),Height=Math.Min(h+114,SystemParameters.WorkArea.Height),Owner=Window.GetWindow(this),WindowStartupLocation=WindowStartupLocation.CenterOwner,Background = WebsiteTheme.Card};
         var dock=new DockPanel();var bar=new WrapPanel{Margin=new(4)};var label=new TextBlock{Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,Margin=new(6)};var viewport=new ContentControl{HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Center};
         var sc=new ScrollViewer{Content=viewport,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};DockPanel.SetDock(bar,Dock.Top);dock.Children.Add(bar);dock.Children.Add(sc);window.Content=dock;
         LessonState free=rows.Last().Section.Moment.State;

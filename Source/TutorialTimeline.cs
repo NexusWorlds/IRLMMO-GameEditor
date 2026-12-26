@@ -24,7 +24,7 @@ internal sealed partial class TutorialWorkspace
     private string mode="guided";
     private TutorialGroup? onboarding;
     private TreeViewItem onboardingTree=null!;
-    private readonly TreeView tree=new(){BorderThickness=new(0),Background=Brushes.White};
+    private readonly TreeView tree=new(){BorderThickness=new(0),Background = WebsiteTheme.Card};
     private readonly ListBox timeline=new(){MinHeight=220,BorderThickness=new(1),HorizontalContentAlignment=HorizontalAlignment.Stretch};
     private readonly StackPanel properties=new(){Margin=new(8)};
     private readonly TextBlock title=new(){FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new(8,7,8,4)};
@@ -42,14 +42,14 @@ internal sealed partial class TutorialWorkspace
     private Row? Selected=>timeline.SelectedItem as Row;
     private bool refreshing;
     internal TutorialWorkspace(){
-        Background=Brushes.White;combatArt=combat.Decode();coachArt=style.Decode();
+        Background = WebsiteTheme.Card;combatArt=combat.Decode();coachArt=style.Decode();
         var potionArt=Path.Combine(AppContext.BaseDirectory,"TutorialPotion.png");
         if(File.Exists(potionArt)){var bitmap=new System.Windows.Media.Imaging.BitmapImage(new Uri(potionArt));bitmap.Freeze();combatArt["icon_inventory_minor_healing_tonic"]=bitmap;}
         doc=TutorialDocument.Open(File.Exists(Draft)?Draft:Baseline);
         staged=WorkspaceState.Hash(TutorialDocument.Open(Baseline));
         if(File.Exists(Draft))MergeUpdatedDefaults(doc);
         DockPanel.SetDock(status,Dock.Bottom);Children.Add(status);
-        var tools=new WrapPanel{Margin=new(4),Background=CombatCanvas.Brush("#EAF0F6")};
+        var tools=new WrapPanel{Margin=new(4),Background = WebsiteTheme.Card};
         tools.Children.Add(ButtonFor("▶ Play tutorial",Play));tools.Children.Add(ButtonFor("Save draft",()=>{doc.Write(Draft);status.Text="Saved tutorial draft.";}));
         tools.Children.Add(ButtonFor("Export Android",()=>{var d=new SaveFileDialog{FileName="Tutorials.json",Filter="Tutorials JSON|*.json"};if(d.ShowDialog()==true){doc.Write(d.FileName);doc.Write(Draft);(Window.GetWindow(this) as MainWindow)?.OfferLayout(d.FileName);status.Text="Saved. Open Release Centre to review Tutorials.json.";}}));
         tools.Children.Add(ButtonFor("Import",()=>{var d=new OpenFileDialog{Filter="Tutorials JSON|*.json"};if(d.ShowDialog()==true){var next=TutorialDocument.Open(d.FileName);next.Validate();doc=next;onboarding=null;RefreshOnboardingTree();LoadCourse();}}));
@@ -74,7 +74,7 @@ internal sealed partial class TutorialWorkspace
         var frameTools=new WrapPanel{Margin=new(4)};frameTools.Children.Add(ButtonFor("+ Frame",()=>AddFrame(false)));frameTools.Children.Add(ButtonFor("Duplicate",()=>AddFrame(true)));frameTools.Children.Add(ButtonFor("Delete",DeleteFrame));frameTools.Children.Add(ButtonFor("↑",()=>MoveFrame(-1)));frameTools.Children.Add(ButtonFor("↓",()=>MoveFrame(1)));Grid.SetRow(frameTools,2);middle.Children.Add(frameTools);
         FieldMarkers.Mark(properties, FieldDelivery.Lesson);
         var fields=new ScrollViewer{Content=properties,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};Grid.SetRow(fields,3);middle.Children.Add(fields);Grid.SetColumn(middle,1);columns.Children.Add(middle);
-        var right=new ScrollViewer{Content=preview,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background=CombatCanvas.Brush("#263747")};Grid.SetColumn(right,2);columns.Children.Add(right);Children.Add(columns);
+        var right=new ScrollViewer{Content=preview,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Background = WebsiteTheme.Card};Grid.SetColumn(right,2);columns.Children.Add(right);Children.Add(columns);
         timeline.SelectionChanged+=(_,_)=>{if(!refreshing)Inspect();};alternatives.Click+=(_,_)=>Refresh(Selected?.Page);devices.SelectionChanged+=(_,_)=>Draw();editTool.SelectionChanged+=(_,_)=>Draw();LoadCourse();
     }
     private Button ButtonFor(string name,Action action){var b=new Button{Content=name,Padding=new(8,4,8,4),Margin=new(3)};b.Click+=(_,_)=>{try{action();}catch(Exception e){status.Text=e.Message;MessageBox.Show(e.Message,"Tutorial editor");}};return b;}
